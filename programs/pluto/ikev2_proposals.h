@@ -99,6 +99,8 @@ struct ikev2_proposals *get_v2_IKE_AUTH_child_pfs_info_proposals(const struct ik
 struct ikev2_proposals *get_v2_CREATE_CHILD_SA_new_child_proposals(struct ike_sa *ike,
 								   struct child_sa *larval_child,
 								   struct verbose verbose);
+struct ikev2_proposals *get_v2_CREATE_CHILD_SA_additional_child_proposals(struct child_sa *initial_sa,
+									   struct verbose verbose);
 struct ikev2_proposals *get_v2_CREATE_CHILD_SA_rekey_child_proposals(struct ike_sa *ike,
 								     struct child_sa *established_child,
 								     struct verbose verbose);
