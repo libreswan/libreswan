@@ -532,6 +532,14 @@ struct child_sa *submit_v2_CREATE_CHILD_SA_rekey_child(struct ike_sa *ike,
 	larval_child->sa.st_policy = capture_child_rekey_policy(&child_being_replaced->sa);
 	larval_child->sa.st_v2_rekey_pred = child_being_replaced->sa.st_serialno;
 
+	/*
+	 * RFC 9611 Section 4: the rekeyed Child SA keeps the resource
+	 * binding of the Child SA being rekeyed.
+	 */
+	if (child_being_replaced->sa.st_v2_resource_info.resource_id != RESOURCE_ID_NONE) {
+		larval_child->sa.st_v2_resource_info = child_being_replaced->sa.st_v2_resource_info;
+	}
+
 	larval_child->sa.st_v2_create_child_sa_proposals =
 		get_v2_CREATE_CHILD_SA_rekey_child_proposals(ike, child_being_replaced, verbose);
 	larval_child->sa.st_pfs_kem =
@@ -1008,6 +1016,24 @@ stf_status process_v2_CREATE_CHILD_SA_rekey_child_request(struct ike_sa *ike,
 	struct verbose verbose = VERBOSE(DEBUG_STREAM, larval_child->sa.logger, NULL);
 
 	larval_child->sa.st_v2_rekey_pred = predecessor->sa.st_serialno;
+
+	/*
+	 * RFC 9611 Section 4: During the CREATE_CHILD_SA rekey for the
+	 * Child SA, the SA_RESOURCE_INFO notification MAY be included,
+	 * but regardless of whether or not it is included, the rekeyed
+	 * Child SA should be bound to the same resource(s) as the Child
+	 * SA that is being rekeyed.
+	 */
+	if (predecessor->sa.st_v2_resource_info.resource_id != RESOURCE_ID_NONE) {
+		larval_child->sa.st_v2_resource_info = predecessor->sa.st_v2_resource_info;
+		ldbg(larval_child->sa.logger,
+		     "rekeyed Child SA inherits resource binding %u from "PRI_SO,
+		     larval_child->sa.st_v2_resource_info.resource_id,
+		     pri_so(predecessor->sa.st_serialno));
+	} else if (predecessor->sa.st_v2_resource_info.state == RESOURCE_INFO_DONE) {
+		larval_child->sa.st_v2_resource_info.state = RESOURCE_INFO_DONE;
+	}
+
 	larval_child->sa.st_v2_create_child_sa_proposals =
 		get_v2_CREATE_CHILD_SA_rekey_child_proposals(ike, predecessor, verbose);
 
