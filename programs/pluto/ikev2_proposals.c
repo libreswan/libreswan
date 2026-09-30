@@ -2761,6 +2761,11 @@ struct ikev2_proposals *get_v2_CREATE_CHILD_SA_new_child_proposals(struct ike_sa
 struct ikev2_proposals *get_v2_CREATE_CHILD_SA_additional_child_proposals(struct child_sa *initial_sa,
 									   struct verbose verbose)
 {
+	/*
+	 * The Initial Child SA is fully established whenever an Additional
+	 * Child SA is submitted.
+	 */
+	pexpect(initial_sa->sa.st_v2_accepted_proposal != NULL);
 	return proposals_from_accepted("Additional Child SA",
 				       initial_sa->sa.st_v2_accepted_proposal,
 				       /*default_kem*/&ike_alg_ke_none,
