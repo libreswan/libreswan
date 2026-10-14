@@ -69,6 +69,24 @@ enum auth {
 	AUTH_EDDSA_ED448_BLOB,
 #endif
 
+	/*
+	 * ML-DSA (FIPS 204, draft-ietf-ipsecme-ikev2-pqc-auth).
+	 *
+	 * Only uses the Digital Signature payload, hence _BLOB.
+	 * Like EdDSA, the message is signed directly (the hash is
+	 * IDENTITY).
+	 *
+	 * Order: placed after EdDSA and before RSASSA-PKCS1-v1_5 so
+	 * that, where this enum's order is used as the preference
+	 * (see above), ML-DSA comes after the existing RSASSA-PSS,
+	 * ECDSA and EdDSA methods but ahead of the legacy PKCS#1 v1.5
+	 * methods.  Within ML-DSA, the parameter sets are listed
+	 * smallest first.
+	 */
+	AUTH_MLDSA_44_BLOB,
+	AUTH_MLDSA_65_BLOB,
+	AUTH_MLDSA_87_BLOB,
+
 	AUTH_RSASSA_PKCS1_V1_5_SHA2_512_BLOB,
 	AUTH_RSASSA_PKCS1_V1_5_SHA2_384_BLOB,
 	AUTH_RSASSA_PKCS1_V1_5_SHA2_256_BLOB,
