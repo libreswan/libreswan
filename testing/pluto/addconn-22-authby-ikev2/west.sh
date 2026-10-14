@@ -27,6 +27,12 @@ authby secret
 authby psk
 
 authby eddsa
+authby mldsa
+authby mldsa-44
+authby mldsa-65
+authby mldsa-87
+# combines
+authby mldsa-44,mldsa-65,mldsa-87
 
 authby ecdsa
 authby ecdsa-sha2
@@ -53,6 +59,7 @@ authby rsa-sha2_256,rsa-sha2_384,rsa-sha2_512
 
 leftauth ecdsa
 leftauth eddsa
+leftauth mldsa
 leftauth none
 leftauth null
 leftauth psk
