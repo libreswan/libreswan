@@ -17,28 +17,44 @@
 #
 
 if test $# -lt 1 ; then
-    echo "usage: $0 { state | policy }" 1>&2
+    cat <<EOF 1>&2
+Usage: $0 { state | policy } [--sort] [--nosort] [grep-pattern]"
+
+EOF
     exit 1
 fi
 
-case $1 in
-    state | policy )
-	op=$1 ; shift
-	;;
-    * )
-	echo "$1: unknown operation" 1>&2
-	exit 1
-	;;
-esac
-
-sort=false
-while test "$#" -gt 0 ; do
-    case "$1" in
-	--sort ) sort=true ;;
-	* ) break ;;
+args=true
+while ${args} && test $# -gt 0 ; do
+    case $1 in
+	state )
+	    op=$1
+	    sort=${sort:-false}
+	    shift
+	    ;;
+	policy )
+	    op=$1
+	    sort=${sort:-true}
+	    shift
+	    ;;
+	--sort )
+	    sort=true
+	    shift
+	    ;;
+	--sort=no | --nosort )
+	    sort=false
+	    shift
+	    ;;
+	* )
+	    # assume the remainder of the line is for GREP
+	    args=false
+	    ;;
     esac
-    shift
 done
+
+if test -z "${op}" ; then
+    echo "$0: missing operation" 1>&2
+fi
 
 # Join/Split related lines using <> as the separator so that they can
 # be fed to things like sort.  While at it strip out any trailing
@@ -61,8 +77,16 @@ $ { x; s,\n,<>,g; p; }'
 
 split_lines()
 {
-    sed -e 's,<>,\
+    {
+	if test $# -gt 0 ; then
+	    grep "$@"
+	else
+	    cat
+	fi
+    } | {
+	sed -e 's,<>,\
 ,g'
+    }
 }
 
 # deal with the different systems
@@ -72,17 +96,15 @@ xfrm_state()
     {
 	ip xfrm state
     } | {
+	join_lines
+    } | {
 	if ${sort} ; then
-	    {
-		join_lines
-	    } | {
-		sort -V
-	    } | {
-		split_lines
-	    }
+	    sort -V
 	else
 	    cat
 	fi
+    } | {
+	split_lines "$@"
     }
 }
 
@@ -122,21 +144,19 @@ xfrm_policy()
 	    -e 's/^/4 /' \
 	    -e 's/^4 \(.* | src [0-9a-f:/]* \)/6 \1/'
     } | {
-	# sort by each of the prefixes individually, and then by the
-	# rest of the line.  Shorter forms like -n and -k1,3n don't do
-	# what is wanted.
-	sort -b -k1,1n -k2,2n -k4V
-    } | {
-	# strip the sort prefixes
-	sed -e 's/^.* | //'
-    } | {
-	if test "$#" -gt 0 ; then
-	    grep "$@"
+	if ${sort} ; then
+	    # sort by each of the prefixes individually, and then by
+	    # the rest of the line.  Shorter forms like -n and -k1,3n
+	    # don't do what is wanted.
+	    sort -b -k1,1n -k2,2n -k4V
 	else
 	    cat
 	fi
     } | {
-	split_lines
+	# strip the sort prefixes
+	sed -e 's/^.* | //'
+    } | {
+	split_lines "$@"
     }
 }
 
