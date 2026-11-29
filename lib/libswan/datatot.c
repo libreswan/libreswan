@@ -108,15 +108,10 @@ size_t datatot(const void *src, size_t srclen,
 
 	nreal = strlen(prefix);
 	needed = nreal;                 /* for starters */
-	if (dstlen <= nreal) {          /* prefix won't fit */
-		/* fill_and_terminate */
-		strncpy(dst, prefix, dstlen-1);
-		dst[dstlen-1] = '\0';
-		dst += dstlen - 1;
-	} else {
-		strcpy(dst, prefix); /*dstlen > strlen(prefix) */
-		dst += nreal;
-	}
+	 /* fill_and_terminate; truncates when prefix won't fit */
+	strncpy(dst, prefix, dstlen-1);
+	dst[dstlen-1] = '\0';
+	dst += (dstlen <= nreal ? dstlen - 1 : nreal);
 
 	passert(dst <= stop);
 	sincebreak = 0;
