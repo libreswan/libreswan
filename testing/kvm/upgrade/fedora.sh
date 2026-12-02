@@ -111,6 +111,8 @@ bind-utils
 checksec
 conntrack-tools
 diffstat			# used by NSRUN
+ed				# the one true editor
+emacs
 fping
 gawk
 git				# used by NSRUN
@@ -126,6 +128,7 @@ nftables
 nsd
 ocspd
 openssl
+patch
 python3-netaddr
 python3-pexpect
 rsync

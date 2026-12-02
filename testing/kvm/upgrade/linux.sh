@@ -105,12 +105,16 @@ c++				# Building NSS
 checksec
 conntrack-tools
 diffstat			# used by NSRUN
+ed				# the one true editor
+emacs
 fping
 gawk
 gdb
 git				# used by NSRUN
 gnutls-utils			# used by soft tokens
 gyp				# Building NSS
+https://kojipkgs.fedoraproject.org//packages/strongswan/6.0.7/4.fc44/x86_64/strongswan-6.0.7-4.fc44.x86_64.rpm
+https://kojipkgs.fedoraproject.org//packages/strongswan/6.0.7/4.fc44/x86_64/strongswan-sqlite-6.0.7-4.fc44.x86_64.rpm
 iptables
 jq
 kl2tpd
@@ -123,6 +127,7 @@ ninja				# Building NSS
 nsd
 ocspd
 openssl
+patch
 python3-netaddr
 python3-pexpect
 rsync
@@ -131,8 +136,6 @@ socat
 softhsm-devel			# used by soft tokens
 sshpass				# used by ansible-playbook
 strace
-https://kojipkgs.fedoraproject.org//packages/strongswan/6.0.7/4.fc44/x86_64/strongswan-6.0.7-4.fc44.x86_64.rpm
-https://kojipkgs.fedoraproject.org//packages/strongswan/6.0.7/4.fc44/x86_64/strongswan-sqlite-6.0.7-4.fc44.x86_64.rpm
 systemtap			# performance profiling
 tar
 tcpdump
