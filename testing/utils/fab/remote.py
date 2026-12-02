@@ -99,9 +99,9 @@ def _login(console, logger, login, password, lapsed_time, timeout):
 
     try:
         number = str(random.randrange(10000, 1000000))
-        sync = "sync=" + number + "=cnyc"
-        console.sendline("export TERM=dumb ; unset LS_COLORS ; stty sane -echo -onlcr ; echo " + sync)
-        console.expect(sync.encode() + rb'\s+' + console.prompt.pattern, timeout=virsh.TIMEOUT)
+        sync = f"sync={number}=cnyc"
+        console.sendline(f"export TERM=dumb ; unset LS_COLORS ; stty sane -echo -onlcr ; printf {sync}")
+        console.expect(sync.encode() + console.prompt.pattern, timeout=virsh.TIMEOUT)
     except (pexpect.TIMEOUT, pexpect.EOF) as e:
         logger.error("EXCEPTION while syncing output: %s", e)
         return None
