@@ -46,7 +46,7 @@ adding interface eth1 192.1.2.66:UDP/4500 (NAT)
 forgetting secrets
 loading secrets from "/etc/ipsec.secrets"
 west #
- ipsec up float-east # sanitize-retranmits
+ ipsec up float-east # sanitize-retransmits
 "float-east" #3: initiating IKEv1 Main Mode connection
 "float-east" #3: sent Main Mode request
 "float-east" #3: sent Main Mode I2
