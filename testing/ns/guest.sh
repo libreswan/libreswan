@@ -64,6 +64,9 @@ RUN mkdir -p "${nsdir}"
 # BIND "${nsdir}"/etc.ipsec.d /etc/ipsec.d
 # BIND "${nsdir}"/tmp /tmp
 
+# run with empty /tmp, not the host /tmp
+RUN mount -t tmpfs -o mode=1777 tmpfs /tmp
+
 # empty and bind, swan-prep will fill them
 
 RM_BIND run.nsd /run/nsd
