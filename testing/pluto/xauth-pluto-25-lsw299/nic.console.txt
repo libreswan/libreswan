@@ -5,3 +5,7 @@ nic #
  echo initdone
 initdone
 nic #
+ hostname | grep east > /dev/null && ipsec trafficstatus
+nic #
+ hostname | grep east > /dev/null && ipsec stop
+nic #
