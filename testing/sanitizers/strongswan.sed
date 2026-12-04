@@ -1,10 +1,5 @@
 # Strongswan sanitizer
 
-/ strongswan status$/ b match-strongswan
-/ strongswan status / b match-strongswan
-/ strongswan statusall / b match-strongswan
-/ strongswan up / b match-strongswan
-/ strongswan down / b match-strongswan
 / swanctl / b match-strongswan
 /wait-for.sh.*charon.log/ b match-strongswan
 b end-strongswan
@@ -72,10 +67,27 @@ b end-strongswan
   s/server requested EAP_MD5 authentication.*$/server requested EAP_MD5 authentication XXX/
   s/server requested EAP_TLS authentication.*$/server requested EAP_TLS authentication (id 0xXX)/
 
+  s/libcurl request failed \[[0-9]*\]:.*$/libcurl request failed [XX]: XXX/
+
   s/Failed to connect to nic.testing.libreswan.org port.*$/Failed to connect to nic.testing.libreswan.org XXX/
 
   # strip out our own changing vendor id
   s/received unknown vendor ID: 40:48.*/received unknown vendor ID: LIBRESWAN/
+
+  # swanctl --list-sas
+  #   westnet-eastnet-ikev2: #1, ESTABLISHED, IKEv2, 1a2b3c4d_i* 5e6f7a8b_r
+  s/, IKEv\([12]\), [0-9a-f]*_i\(\**\) [0-9a-f]*_r\(\**\)/, IKEv\1, SPISPI_i\2 SPISPI_r\3/
+  #   established 1s ago, rekeying in 13479s, reauth in 100s
+  #   installed 1s ago, rekeying in 3452s, expires in 3959s
+  s/\(established\|installed\) [0-9]*s ago/\1 XXXs ago/
+  s/\(rekeying\|reauth\|expires\) in [0-9]*s/\1 in XXXs/g
+  #   in  c570e7e2,     84 bytes,     1 packets,     0s ago
+  /^ *\(in\|out\) /{
+        s/^\( *\)\(in\|out\) *[0-9a-f/]*,/\1\2 SPISPI,/
+        s/, *[0-9]* bytes,/, XXX bytes,/
+        s/, *[0-9]* packets/, XX packets/
+        s/, *[0-9]*s ago$/, XXs ago/
+  }
 
   # 01[IKE] -> [IKE]
   s/^[0-9][0-9]*\(\[[A-Z][A-Z]*\]\)/\1/
