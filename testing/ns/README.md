@@ -2,8 +2,8 @@ Running the pluto tests using namespaces
 ========================================
 
 This describes how to run a subset of the `testing/pluto/` tests on a
-single Linux host using namespaces (`testing/utils/nsrun`) instead of
-KVM.  The GitHub Action `.github/workflows/namespace-tests.yml` runs
+single Linux host using namespaces (`testing/utils/namespace-runner.py`)
+The GitHub Action `.github/workflows/namespace-tests.yml` runs
 the same steps.
 
 The steps were validated on Ubuntu 26.04, the same release as the
@@ -32,28 +32,6 @@ Host requirements
   VM or a throwaway machine.
 
 
-Kernel configuration differences
---------------------------------
-
-The reference output is generated with Fedora's kernel.  The test
-tools accept these kernel configuration differences, so that the tests
-also pass on kernels built without these options:
-
-- without `CONFIG_XFRM_SUB_POLICY` (for instance the runner's
-  `linux-azure`), the kernel doesn't report a policy's type, so
-  `ip xfrm policy` prints `dir in priority 1757393` instead of
-  `dir in priority 1757393 ptype main`.  The sanitizer
-  `testing/sanitizers/ipsec-kernel-policy.sed` rewrites such lines to
-  `dir in priority PRIORITY ptype main`, as in the reference output.
-  This hides nothing: libreswan only installs main policies, and
-  without `CONFIG_XFRM_SUB_POLICY` the kernel has no other type.  On a
-  kernel that prints `ptype`, the rule doesn't apply.
-
-- without `CONFIG_XFRM_STATISTICS`, `/proc/net/xfrm_stat` doesn't
-  exist.  nsrun then detects the IPsec stack using
-  `/proc/sys/net/core/xfrm_acq_expires` (only needs `CONFIG_XFRM`)
-  instead of aborting with `no Linux IPsec stack found`.
-
 
 1. Install dependencies
 -----------------------
@@ -67,31 +45,8 @@ also pass on kernels built without these options:
         libaudit-dev systemd-dev \
         git patch python3-pexpect curl tar diffutils \
         gawk diffstat iptables iproute2 iputils-ping kmod openssl \
-        util-linux \
-        libssl-dev libgmp-dev libcap-dev
-
-Beyond the basic build and test lists:
-
-- `--no-install-recommends`: otherwise `xmlto` pulls in hundreds of
-  extra packages
-
-- `systemd-dev`: provides `systemd.pc`; without it `make install`
-  fails with `install: missing destination file operand after
-  ...ipsec.service`
-
-- `libaudit-dev`: see step 4
-
-- `gawk`, `diffstat`: used by the output sanitizers; without `gawk`
-  the sanitized output is silently empty and tests such as
-  `ikev2-04-basic-x509-ckaid` fail
-
-- `iptables`, `iproute2`, `iputils-ping`, `kmod`, `openssl`,
-  `util-linux`: used by nsrun and the test scripts
-
-- `libssl-dev`, `libgmp-dev`, `libcap-dev`: to build strongSwan, see
-  step 3
-
-Do not install the distribution's `strongswan` package, see step 3.
+        util-linux diffstat \
+        libssl-dev libgmp-dev libcap-dev strongswan
 
 
 2. Prepare the host
@@ -101,24 +56,6 @@ Do not install the distribution's `strongswan` package, see step 3.
 
 This loads the kernel modules used by the tests.  It is needed once
 after each boot.
-
-
-3. Build and install strongSwan
--------------------------------
-
-The `interop-*-strongswan-*` tests expect Fedora's strongSwan 6.0.7
-(as used by the KVM tests): the `strongswan` command (Debian/Ubuntu
-call it `ipsec`), `/usr/libexec/strongswan/charon`, configuration in
-`/etc/strongswan/`, the version `U6.0.7` (checked by
-`testing/guestbin/swan-prep`) and the `bypass-lan` and `stroke`
-plugins.  Ubuntu's package (6.0.4, Debian layout) doesn't work, so
-build it from source using Fedora's configure options:
-
-    ./testing/ns/install-strongswan.sh
-
-This downloads, verifies, builds (about 30 seconds) and installs
-strongSwan.  `strongswan version` should print `Linux strongSwan
-U6.0.7/...`.
 
 
 4. Build and install libreswan
@@ -201,10 +138,6 @@ Troubleshooting
     `-05-psk-aes`, `-06-aes192`, `-07-strongswan` and
     `-09-psk-aes-ccm` fail.
 
-`strongswan U6.0.7 must be installed` in the console output
-:   The wrong strongSwan is installed, see step 3.
-
-
 GitHub Actions
 --------------
 
@@ -216,9 +149,6 @@ the job's page; when tests fail, their `OUTPUT/` directories are
 uploaded as the `nsrun-output` artifact.
 
 To save time it caches:
-
-- the strongSwan install (built with `DESTDIR` set into a staging
-  directory, keyed on `install-strongswan.sh`)
 
 - the libreswan object files, using `ccache` (a new entry per commit,
   restoring the most recent one)
