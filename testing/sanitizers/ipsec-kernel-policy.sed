@@ -23,5 +23,7 @@
   s/ reqid [1-9][0-9]\{4,\} / reqid REQID /g
   # dir ... priority 2080718 ptype ...
   s/ priority [1-9][0-9]* ptype / priority PRIORITY ptype /
+  # newer iproute2 (ubuntu) omits the default "ptype main"
+  s/^\([ \t]*dir [a-z]* priority\) [1-9][0-9]*$/\1 PRIORITY ptype main/
 
 }
