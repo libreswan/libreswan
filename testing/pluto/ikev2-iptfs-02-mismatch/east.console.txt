@@ -56,4 +56,4 @@ kernel: IPTFS SA supported by kernel
 east #
  grep -e '^[^|].*USE_AGGFRAG' /tmp/pluto.log
 "ipv4-psk-ikev2" #1: processing IKE_AUTH request from 192.1.2.45:UDP/500 containing SK{IDi,IDr,AUTH,SA,TSi,TSr,N(USE_AGGFRAG)}
-east # 
+east #
