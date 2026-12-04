@@ -22,10 +22,10 @@ west #
  ip addr add 2001:db8:0:1::251/64 dev ipsec1
 west #
  ip --color=never link show ipsec1 # interface
-X: ipsec1@NONE: <NOARP> mtu 1500 qdisc state DOWN qlen 1000
+X: ipsec1@NONE: <NOARP> mtu 1500 qdisc state DOWN
 west #
  ip --color=never addr show ipsec1 # addresses
-X: ipsec1@NONE: <NOARP> mtu 1500 qdisc noop state DOWN group default qlen 1000
+X: ipsec1@NONE: <NOARP> mtu 1500 qdisc noop state DOWN group default
     inet 192.0.1.251/24 scope global ipsec1
        valid_lft forever preferred_lft forever
     inet6 2001:db8:0:1::251/64 scope global 
@@ -38,10 +38,10 @@ west #
 "westnet6-eastnet6": added oriented IKEv2 connection
 west #
  ip --color=never link show ipsec1 # interface
-X: ipsec1@NONE: <NOARP> mtu 1500 qdisc state DOWN qlen 1000
+X: ipsec1@NONE: <NOARP> mtu 1500 qdisc state DOWN
 west #
  ip --color=never addr show ipsec1 # addresses
-X: ipsec1@NONE: <NOARP> mtu 1500 qdisc noop state DOWN group default qlen 1000
+X: ipsec1@NONE: <NOARP> mtu 1500 qdisc noop state DOWN group default
     inet 192.0.1.251/24 scope global ipsec1
        valid_lft forever preferred_lft forever
     inet6 2001:db8:0:1::251/64 scope global 
@@ -116,7 +116,7 @@ west #
  ip link add dev ipsec1 type xfrm if_id 0x1
 west #
  ip --color=never link show ipsec1 # interface
-X: ipsec1@NONE: <NOARP> mtu 1500 qdisc state DOWN qlen 1000
+X: ipsec1@NONE: <NOARP> mtu 1500 qdisc state DOWN
 west #
  ipsec add westnet4-eastnet4
 "westnet4-eastnet4": added oriented IKEv2 connection
@@ -125,10 +125,10 @@ west #
 "westnet6-eastnet6": added oriented IKEv2 connection
 west #
  ip --color=never link show ipsec1 # interface
-X: ipsec1@NONE: <NOARP> mtu 1500 qdisc state DOWN qlen 1000
+X: ipsec1@NONE: <NOARP> mtu 1500 qdisc state DOWN
 west #
  ip --color=never addr show ipsec1 # missing addresses
-X: ipsec1@NONE: <NOARP> mtu 1500 qdisc noop state DOWN group default qlen 1000
+X: ipsec1@NONE: <NOARP> mtu 1500 qdisc noop state DOWN group default
 west #
  ipsec up westnet4-eastnet4 # sanitize-retransmits
 "westnet4-eastnet4" #5: initiating IKEv2 connection to 192.1.2.23 using UDP
@@ -205,10 +205,10 @@ west #
 "westnet6-eastnet6": added oriented IKEv2 connection
 west #
  ip --color=never link show ipsec1 # interface
-X: ipsec1@NONE: <NOARP> mtu 1500 qdisc state DOWN qlen 1000
+X: ipsec1@NONE: <NOARP> mtu 1500 qdisc state DOWN
 west #
  ip --color=never addr show ipsec1 # missing addresses
-X: ipsec1@NONE: <NOARP> mtu 1500 qdisc noop state DOWN group default qlen 1000
+X: ipsec1@NONE: <NOARP> mtu 1500 qdisc noop state DOWN group default
 west #
  ip addr add 192.0.1.251/24 dev ipsec1
 west #

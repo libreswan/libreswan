@@ -7,10 +7,10 @@ west #
  ../../guestbin/ip.sh addr add 192.0.1.251/24 dev ipsec9
 west #
  ../../guestbin/ip.sh link show ipsec9 type xfrm
-X: ipsec9@NONE: <NOARP> mtu 1500 qdisc state DOWN qlen 1000
+X: ipsec9@NONE: <NOARP> mtu 1500 qdisc state DOWN
 west #
  ../../guestbin/ip.sh addr show ipsec9
-X: ipsec9@NONE: <NOARP> mtu 1500 qdisc noop state DOWN group default qlen 1000
+X: ipsec9@NONE: <NOARP> mtu 1500 qdisc noop state DOWN group default
     inet 192.0.1.251/24 scope global ipsec9
        valid_lft forever preferred_lft forever
 west #
@@ -21,10 +21,10 @@ west #
  ../../guestbin/ip.sh link set ipsec9 netns ns
 west #
  ../../guestbin/ip.sh -n ns link show ipsec9 type xfrm
-X: ipsec9@NONE: <NOARP> mtu 1500 qdisc state DOWN qlen 1000
+X: ipsec9@NONE: <NOARP> mtu 1500 qdisc state DOWN
 west #
  ../../guestbin/ip.sh -n ns addr show ipsec9
-X: ipsec9@NONE: <NOARP> mtu 1500 qdisc noop state DOWN group default qlen 1000
+X: ipsec9@NONE: <NOARP> mtu 1500 qdisc noop state DOWN group default
 west #
  # add the address and mark it up
 west #

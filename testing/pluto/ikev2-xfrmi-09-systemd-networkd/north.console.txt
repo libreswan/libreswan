@@ -12,7 +12,7 @@ north #
  cp north.ipsec2.netdev  /etc/systemd/network/ipsec2.netdev
 north #
  ../../guestbin/ip.sh link show ipsec2
-X: ipsec2@lo: <NOARP> mtu 1500 qdisc state DOWN qlen 1000
+X: ipsec2@lo: <NOARP> mtu 1500 qdisc state DOWN
 north #
  echo 0 > /proc/sys/net/ipv4/conf/all/rp_filter
 north #
