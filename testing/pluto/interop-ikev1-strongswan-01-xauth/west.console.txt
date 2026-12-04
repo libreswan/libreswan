@@ -19,13 +19,10 @@ down
 west #
  ipsec start
 Redirecting to: [initsystem]
-ipsec addconn: warning: /etc/ipsec.conf:38: obsolete keyword ignored: dpdaction=clear
-warning: ipsec pluto: /etc/ipsec.conf:38: obsolete keyword ignored: dpdaction=clear
 west #
  ../../guestbin/wait-until-pluto-started
 west #
  ipsec add westnet-eastnet-ikev1
-ipsec add: warning: /etc/ipsec.conf:38: obsolete keyword ignored: dpdaction=clear
 "westnet-eastnet-ikev1": added oriented IKEv1 connection
 west #
  echo "initdone"

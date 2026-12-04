@@ -61,7 +61,6 @@ west #
 [ENC] parsed QUICK_MODE response 0123456789 [ HASH SA No KE ID ID ]
 [CFG] selected proposal: ESP:AES_CBC_128/HMAC_SHA1_96/MODP_1536/NO_EXT_SEQ
 [IKE] CHILD_SA san{1} established with SPIs SPISPI_i SPISPI_o and TS 192.1.2.45/32 === 192.1.2.23/32
-[NET] sending packet: from 192.1.2.45[500] to 192.1.2.23[500] (XXX bytes)
 initiate completed successfully
 west #
  echo "done"
