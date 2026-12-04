@@ -4,15 +4,19 @@ name: namespace-tests
 # Linux namespaces (testing/utils/nsrun) on a GitHub hosted runner.
 # See testing/ns/README.md for the equivalent local steps.
 
+# (C)opyright 2026 Guillaume Winter <guillaume@winter.digital>
+#
+# Modified by Paul Wouters
+
 on:
   push:
   pull_request:
   workflow_dispatch:
     inputs:
       tests:
-        description: "Tests to run (globs matched against testing/pluto/)"
+        description: "Tests to run (globs matched against testing/pluto/); empty runs the default list (see TESTS below)"
         required: false
-        default: "ikev2-0* interop-ikev2-strongswan-0*"
+        # no default: here; the one default list is in TESTS below
 
 permissions:
   contents: read
@@ -27,7 +31,7 @@ defaults:
 
 jobs:
   nsrun:
-    name: nsrun on Ubuntu 26.04
+    name: GitHub Worker CI/CD on Ubuntu 26.04
     runs-on: ubuntu-26.04
     timeout-minutes: 60
     env:
@@ -35,7 +39,10 @@ jobs:
       PYTHONUNBUFFERED: "1"
       # passed through the environment, not ${{ }}, so the input
       # can't inject shell commands
-      TESTS: ${{ github.event.inputs.tests || 'ikev2-0* interop-ikev2-strongswan-0*' }}
+      #
+      # the default lists. We could introduce commit msg keywords, like:  tests: ikev2-*ml-dsa-* to let people add specific tests.
+      #
+      TESTS: ${{ github.event.inputs.tests || 'ikev2-0* interop-ikev2-strongswan-0* ikev1-rw-multiple-subnets x509-pluto-0* ikev2-ike-rekey* ikev2-intermediate-*' }}
 
     steps:
       - name: Checkout repository
@@ -54,7 +61,9 @@ jobs:
             libaudit-dev systemd-dev \
             git patch python3-pexpect curl tar diffutils \
             gawk diffstat iptables iproute2 iputils-ping kmod openssl \
-            util-linux ccache strongswan
+            util-linux ccache diffstat \
+            strongswan strongswan-charon strongswan-swanctl \
+            libstrongswan-standard-plugins libcharon-extauth-plugins
 
       - name: Prepare host
         run: sudo ./testing/ns/prepare-host.sh
@@ -75,7 +84,16 @@ jobs:
 
       # USE_LINUX_AUDIT=true matches the Fedora build used to generate
       # the reference output (pluto logs audit-log=yes)
-      - name: Build libreswan
+      - name: Build libreswan IKEv2 only
+        run: |
+          export CCACHE_DIR="$HOME/.ccache" CCACHE_MAXSIZE=500M
+          export PATH="/usr/lib/ccache:$PATH"
+          ccache --zero-stats
+          make -j"$(nproc)" USE_LINUX_AUDIT=true USE_IKEv1=false OBJDIR=OBJ.ikev1
+          ccache --show-stats
+          echo "::notice title=ccache::$(ccache --print-stats | grep -E '^(direct_cache_hit|preprocessed_cache_hit|cache_miss)' | paste -sd ' ')"
+
+      - name: Build libreswan with IKEv1 and IKEv2
         run: |
           export CCACHE_DIR="$HOME/.ccache" CCACHE_MAXSIZE=500M
           export PATH="/usr/lib/ccache:$PATH"
@@ -95,6 +113,35 @@ jobs:
         run: |
           sudo make USE_LINUX_AUDIT=true install
           ipsec --version
+
+      - name: selftests algparse algorithms
+        run: |
+          ipsec algparse --ta -v
+
+      - name: selftests algparse policies
+        run: |
+          ipsec algparse --tp -v
+
+      - name: pluto --selftest
+        run: |
+          tmpdir=$(mktemp -d /tmp/libreswan-XXXXX)
+          ipsec initnss --nssdir $tmpdir
+          ipsec pluto --selftest --nssdir $tmpdir --rundir $tmpdir
+
+      - name: misc ipsec selftests
+        run: |
+          ipsec _dncheck
+          ipsec _asn1check
+          ipsec _authbycheck
+          ipsec _flagscheck
+          ipsec _hunkcheck
+          ipsec _ipcheck --dns=no
+          ipsec _jambufcheck
+          ipsec _keyidcheck
+          ipsec _namecheck
+          ipsec _timecheck
+          ipsec _vendoridcheck
+
 
       # The certificates are dated relative to when they are generated
       # (valid from 11 months ago; the up-to-date CRL for 360 days), so
@@ -125,12 +172,12 @@ jobs:
             testing/x509/selfsigned
           key: ${{ steps.x509-cache.outputs.cache-primary-key }}
 
-      - name: Run tests
+      - name: Run select namespace based tests
         run: |
-          # leave the globs for namespace-runner.py to expand
           set -f
           # shellcheck disable=SC2086 # split TESTS into words
-          ./testing/utils/namespace-runner.py -j "$(( $(nproc) * 2 ))" --diff ${TESTS} | tee "$RUNNER_TEMP/nsrun.log"
+          # -s disables strongswan version check
+          ./testing/utils/namespace-runner.py -s -j "$(( $(nproc) * 2 ))" --diff ${TESTS} | tee "$RUNNER_TEMP/nsrun.log"
 
       - name: Make test output readable
         if: always()
