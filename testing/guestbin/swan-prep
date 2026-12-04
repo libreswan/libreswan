@@ -77,8 +77,8 @@ def strongswan_is_debian_layout():
     # Fedora keeps everything under /etc/strongswan/{strongswan.conf,
     # strongswan.d,swanctl}; Debian/Ubuntu use /etc/strongswan.conf,
     # /etc/strongswan.d and /etc/swanctl.
-    if os.path.isdir("/etc/strongswan/swanctl"):
-        return False
+    # Do not look at /etc/strongswan/swanctl: swan-prep creates that
+    # (on both layouts) before calling this.
     if os.path.isdir("/etc/swanctl"):
         return True
     try:
@@ -467,7 +467,30 @@ match args.userland:
 
         # Debian/Ubuntu: charon and swanctl look in /etc/swanctl,
         # /etc/strongswan.d and /etc/strongswan.conf
-        if strongswan_is_debian_layout():
+        debian_layout = strongswan_is_debian_layout()
+        if debian_layout:
+            # The AppArmor equivalent of "setenforce 0" above: the
+            # stock profiles deny /tmp/charon.log and sockets in
+            # /run/strongswan; unload them.
+            for profile in ("usr.lib.ipsec.charon", "usr.sbin.swanctl",
+                            "usr.sbin.charon-systemd", "usr.lib.ipsec.stroke"):
+                path = "/etc/apparmor.d/" + profile
+                if os.path.isfile(path):
+                    subprocess.getoutput("apparmor_parser --remove %s" % path)
+            # Debian/Ubuntu default to /run/charon.{pid,vici,ctl}
+            # which is shared between namespaces; use the per-host
+            # /run/strongswan like Fedora does.
+            with open("/etc/strongswan/strongswan.conf", "a") as conf:
+                conf.write("\n"
+                           "charon {\n"
+                           "    pid_file = /run/strongswan/charon.pid\n"
+                           "    plugins {\n"
+                           "        vici { socket = unix:///run/strongswan/charon.vici }\n"
+                           "    }\n"
+                           "}\n"
+                           "swanctl {\n"
+                           "    socket = unix:///run/strongswan/charon.vici\n"
+                           "}\n")
             os.makedirs("/etc/strongswan/strongswan.d", exist_ok=True)
             for name in ("swanctl", "strongswan.d"):
                 strongswan_redirect("/etc/strongswan/" + name, "/etc/" + name)
@@ -481,7 +504,8 @@ match args.userland:
         strongswan_version = "6.0.7"
         if args.strongswan_version:
             strongswan_version = args.strongswan_version
-        if not strongswan_version in output:
+        # Debian/Ubuntu ship an older strongswan; don't nag about it
+        if not debian_layout and not strongswan_version in output:
             print("strongswan %s must be installed" % (strongswan_version))
             print("")
             print(output)
