@@ -20,4 +20,4 @@ s/^\(default .*\) metric 1024 pref medium/\1/g
 /namespace: /d
 
 # too many different qlen 1000 sanitizers :/
-/ qlen 1000/d
+s/ qlen 1000//
