@@ -49,3 +49,9 @@ s/policy_id [1-9][0-9]\{4,\}/policy_id REQID/g
 
 # nsrun needs ipv6 nodad, this shows up in ip output, so filter away
 s/scope global nodad/scope global/g
+
+# strongswan on Debian/Ubuntu is built without (or in a different set
+# of) plugins and, in a namespace, cannot load the agent plugin
+/^plugin '[^']*': failed to load - .*_plugin_create not found and no plugin file available$/d
+/^agent plugin requires CAP_SETUID\/CAP_SETGID capability$/d
+/^plugin 'agent': failed to load - agent_plugin_create returned NULL$/d
