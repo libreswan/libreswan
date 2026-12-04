@@ -10,7 +10,11 @@ west #
  echo "initdone"
 initdone
 west #
- swanctl --initiate --child westnet-eastnet-ikev2 --loglevel 1
+ # omit loglevel 1 since --rekey doesnt support it and leaks into
+west #
+ # the following --terminate cmd (but not always, eg nsrun vs kvm)
+west #
+ swanctl --initiate --child westnet-eastnet-ikev2
 [IKE] initiating IKE_SA westnet-eastnet-ikev2[1] to 192.1.2.23
 [ENC] generating IKE_SA_INIT request 0 [ SA KE No N(NATD_S_IP) N(NATD_D_IP) N(FRAG_SUP) N(HASH_ALG) N(REDIR_SUP) N(IKE_INT_SUP) ]
 [NET] sending packet: from 192.1.2.45[500] to 192.1.2.23[500] (XXX bytes)
@@ -62,7 +66,11 @@ west #
  ../../guestbin/ping-once.sh --up -I 192.0.1.254 192.0.2.254
 up
 west #
- swanctl --terminate --ike westnet-eastnet-ikev2 --loglevel 1
+ # sleep to avoid "terminate failed" on kvm
+west #
+ sleep 3
+west #
+ swanctl --terminate --ike westnet-eastnet-ikev2
 [IKE] deleting IKE_SA westnet-eastnet-ikev2[3] between 192.1.2.45[west]...192.1.2.23[east]
 [IKE] sending DELETE for IKE_SA westnet-eastnet-ikev2[3]
 [ENC] generating INFORMATIONAL request 0 [ D ]
