@@ -69,6 +69,20 @@ RUN mount -t tmpfs -o mode=1777 tmpfs /tmp
 
 # empty and bind, swan-prep will fill them
 
+# give the guest its own /run so daemons (charon on Debian/Ubuntu uses
+# /run/charon.{pid,vici,ctl}) do not leak between guests or onto the
+# host; this needs to come before the binds below that live in /run
+# /etc/resolv.conf is, on Debian/Ubuntu, a symlink into /run (so
+# swan-prep's bind of a file over it needs the target to exist)
+resolv=$(readlink -m /etc/resolv.conf)
+RM_BIND run /run
+case "${resolv}" in
+    /run/* )
+	RUN mkdir -p "$(dirname "${resolv}")"
+	RUN touch "${resolv}"
+	;;
+esac
+
 RM_BIND run.nsd /run/nsd
 RM_BIND etc.strongswan /etc/strongswan
 RM_BIND nss /var/lib/ipsec/nss
