@@ -56,6 +56,10 @@ west #
  swanctl --rekey --child westnet-eastnet-ikev2
 rekey completed successfully
 west #
+ # seems that rekey does break-then-make and async in the background ?
+west #
+ sleep 3
+west #
  ../../guestbin/ping-once.sh --up -I 192.0.1.254 192.0.2.254
 up
 west #
