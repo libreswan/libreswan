@@ -1,6 +1,6 @@
 /testing/guestbin/swan-prep --userland strongswan
 west #
- cp /testing/x509/pki/real/mainca/root.cert /etc/strongswan/ipsec.d/cacerts/mainca.crt
+ cp /testing/x509/pki/real/mainca/root.cert /etc/strongswan/swanctl/x509ca/mainca.crt
 west #
  cp /testing/x509/pki/real/mainca/`hostname`.key /etc/strongswan/swanctl/rsa/`hostname`.key
 west #
@@ -13,6 +13,7 @@ west #
  ../../guestbin/strongswan-start.sh
 loaded certificate from '/etc/strongswan/swanctl/x509/west.crt'
 loaded certificate from '/etc/strongswan/swanctl/x509/east.crt'
+loaded certificate from '/etc/strongswan/swanctl/x509ca/mainca.crt'
 loaded rsa key from '/etc/strongswan/swanctl/rsa/west.key'
 no authorities found, 0 unloaded
 no pools found, 0 unloaded
@@ -22,53 +23,53 @@ west #
  echo "initdone"
 initdone
 west #
- strongswan up westnet-eastnet-ikev2 | grep -v libcurl
-initiating IKE_SA westnet-eastnet-ikev2[1] to 192.1.2.23
-generating IKE_SA_INIT request 0 [ SA KE No N(NATD_S_IP) N(NATD_D_IP) N(FRAG_SUP) N(HASH_ALG) N(REDIR_SUP) ]
-sending packet: from 192.1.2.45[500] to 192.1.2.23[500] (XXX bytes)
-received packet: from 192.1.2.23[500] to 192.1.2.45[500] (XXX bytes)
-parsed IKE_SA_INIT response 0 [ SA KE No N(FRAG_SUP) N((16447)) N(NATD_S_IP) N(NATD_D_IP) N(CHDLESS_SUP) CERTREQ ]
-selected proposal: IKE:AES_GCM_16_256/PRF_HMAC_SHA2_512/ECP_256
-received cert request for "C=CA, ST=Ontario, L=Toronto, O=Libreswan, OU=Test Department, CN=Libreswan test CA for mainca, E=testing@libreswan.org"
-sending cert request for "C=CA, ST=Ontario, L=Toronto, O=Libreswan, OU=Test Department, CN=Libreswan test CA for mainca, E=testing@libreswan.org"
-authentication of 'C=CA, ST=Ontario, L=Toronto, O=Libreswan, OU=Test Department, CN=west.testing.libreswan.org, E=user-west@testing.libreswan.org' (myself) with RSA signature successful
-establishing CHILD_SA westnet-eastnet-ikev2{1}
-generating IKE_AUTH request 1 [ IDi N(INIT_CONTACT) CERTREQ IDr AUTH SA TSi TSr N(MOBIKE_SUP) N(ADD_4_ADDR) N(EAP_ONLY) N(MSG_ID_SYN_SUP) ]
-sending packet: from 192.1.2.45[4500] to 192.1.2.23[4500] (XXX bytes)
-received packet: from 192.1.2.23[4500] to 192.1.2.45[4500] (XXX bytes)
-parsed IKE_AUTH response 1 [ EF(1/5) ]
-received fragment #1 of 5, waiting for complete IKE message
-received packet: from 192.1.2.23[4500] to 192.1.2.45[4500] (XXX bytes)
-parsed IKE_AUTH response 1 [ EF(2/5) ]
-received fragment #2 of 5, waiting for complete IKE message
-received packet: from 192.1.2.23[4500] to 192.1.2.45[4500] (XXX bytes)
-parsed IKE_AUTH response 1 [ EF(3/5) ]
-received fragment #3 of 5, waiting for complete IKE message
-received packet: from 192.1.2.23[4500] to 192.1.2.45[4500] (XXX bytes)
-parsed IKE_AUTH response 1 [ EF(4/5) ]
-received fragment #4 of 5, waiting for complete IKE message
-received packet: from 192.1.2.23[4500] to 192.1.2.45[4500] (XXX bytes)
-parsed IKE_AUTH response 1 [ EF(5/5) ]
-received fragment #5 of 5, reassembled fragmented IKE message (XXX bytes)
-parsed IKE_AUTH response 1 [ IDr CERT AUTH SA TSi TSr ]
-received end entity cert "C=CA, ST=Ontario, L=Toronto, O=Libreswan, OU=Test Department, CN=east.testing.libreswan.org, E=user-east@testing.libreswan.org"
-  using trusted certificate "C=CA, ST=Ontario, L=Toronto, O=Libreswan, OU=Test Department, CN=east.testing.libreswan.org, E=user-east@testing.libreswan.org"
-  using trusted ca certificate "C=CA, ST=Ontario, L=Toronto, O=Libreswan, OU=Test Department, CN=Libreswan test CA for mainca, E=testing@libreswan.org"
-  reached self-signed root ca with a path length of 0
-checking certificate status of "C=CA, ST=Ontario, L=Toronto, O=Libreswan, OU=Test Department, CN=east.testing.libreswan.org, E=user-east@testing.libreswan.org"
-  requesting ocsp status from 'http://nic.testing.libreswan.org:2560' ...
-ocsp request to http://nic.testing.libreswan.org:2560 failed
-ocsp check failed, fallback to crl
-  fetching crl from 'http://nic.testing.libreswan.org/revoked.crl' ...
-crl fetching failed
-certificate status is not available
-authentication of 'C=CA, ST=Ontario, L=Toronto, O=Libreswan, OU=Test Department, CN=east.testing.libreswan.org, E=user-east@testing.libreswan.org' with RSA signature successful
-IKE_SA westnet-eastnet-ikev2[1] established between 192.1.2.45[C=CA, ST=Ontario, L=Toronto, O=Libreswan, OU=Test Department, CN=west.testing.libreswan.org, E=user-west@testing.libreswan.org]...192.1.2.23[C=CA, ST=Ontario, L=Toronto, O=Libreswan, OU=Test Department, CN=east.testing.libreswan.org, E=user-east@testing.libreswan.org]
-scheduling rekeying in XXXs
-maximum IKE_SA lifetime XXXs
-selected proposal: ESP:AES_GCM_16_256/NO_EXT_SEQ
-CHILD_SA westnet-eastnet-ikev2{1} established with SPIs SPISPI_i SPISPI_o and TS 192.0.1.0/24 === 192.0.2.0/24
-connection 'westnet-eastnet-ikev2' established successfully
+ swanctl --initiate --child westnet-eastnet-ikev2 --loglevel 1 | grep -v libcurl
+[IKE] initiating IKE_SA westnet-eastnet-ikev2[1] to 192.1.2.23
+[ENC] generating IKE_SA_INIT request 0 [ SA KE No N(NATD_S_IP) N(NATD_D_IP) N(FRAG_SUP) N(HASH_ALG) N(REDIR_SUP) ]
+[NET] sending packet: from 192.1.2.45[500] to 192.1.2.23[500] (XXX bytes)
+[NET] received packet: from 192.1.2.23[500] to 192.1.2.45[500] (XXX bytes)
+[ENC] parsed IKE_SA_INIT response 0 [ SA KE No N(FRAG_SUP) N((16447)) N(NATD_S_IP) N(NATD_D_IP) N(CHDLESS_SUP) CERTREQ ]
+[CFG] selected proposal: IKE:AES_GCM_16_256/PRF_HMAC_SHA2_512/ECP_256
+[IKE] received cert request for "C=CA, ST=Ontario, L=Toronto, O=Libreswan, OU=Test Department, CN=Libreswan test CA for mainca, E=testing@libreswan.org"
+[IKE] sending cert request for "C=CA, ST=Ontario, L=Toronto, O=Libreswan, OU=Test Department, CN=Libreswan test CA for mainca, E=testing@libreswan.org"
+[IKE] authentication of 'C=CA, ST=Ontario, L=Toronto, O=Libreswan, OU=Test Department, CN=west.testing.libreswan.org, E=user-west@testing.libreswan.org' (myself) with RSA signature successful
+[IKE] establishing CHILD_SA westnet-eastnet-ikev2{1}
+[ENC] generating IKE_AUTH request 1 [ IDi N(INIT_CONTACT) CERTREQ IDr AUTH SA TSi TSr N(MOBIKE_SUP) N(ADD_4_ADDR) N(EAP_ONLY) N(MSG_ID_SYN_SUP) ]
+[NET] sending packet: from 192.1.2.45[4500] to 192.1.2.23[4500] (XXX bytes)
+[NET] received packet: from 192.1.2.23[4500] to 192.1.2.45[4500] (XXX bytes)
+[ENC] parsed IKE_AUTH response 1 [ EF(1/5) ]
+[ENC] received fragment #1 of 5, waiting for complete IKE message
+[NET] received packet: from 192.1.2.23[4500] to 192.1.2.45[4500] (XXX bytes)
+[ENC] parsed IKE_AUTH response 1 [ EF(2/5) ]
+[ENC] received fragment #2 of 5, waiting for complete IKE message
+[NET] received packet: from 192.1.2.23[4500] to 192.1.2.45[4500] (XXX bytes)
+[ENC] parsed IKE_AUTH response 1 [ EF(3/5) ]
+[ENC] received fragment #3 of 5, waiting for complete IKE message
+[NET] received packet: from 192.1.2.23[4500] to 192.1.2.45[4500] (XXX bytes)
+[ENC] parsed IKE_AUTH response 1 [ EF(4/5) ]
+[ENC] received fragment #4 of 5, waiting for complete IKE message
+[NET] received packet: from 192.1.2.23[4500] to 192.1.2.45[4500] (XXX bytes)
+[ENC] parsed IKE_AUTH response 1 [ EF(5/5) ]
+[ENC] received fragment #5 of 5, reassembled fragmented IKE message (XXX bytes)
+[ENC] parsed IKE_AUTH response 1 [ IDr CERT AUTH SA TSi TSr ]
+[IKE] received end entity cert "C=CA, ST=Ontario, L=Toronto, O=Libreswan, OU=Test Department, CN=east.testing.libreswan.org, E=user-east@testing.libreswan.org"
+[CFG]   using trusted certificate "C=CA, ST=Ontario, L=Toronto, O=Libreswan, OU=Test Department, CN=east.testing.libreswan.org, E=user-east@testing.libreswan.org"
+[CFG]   using trusted ca certificate "C=CA, ST=Ontario, L=Toronto, O=Libreswan, OU=Test Department, CN=Libreswan test CA for mainca, E=testing@libreswan.org"
+[CFG]   reached self-signed root ca with a path length of 0
+[CFG] checking certificate status of "C=CA, ST=Ontario, L=Toronto, O=Libreswan, OU=Test Department, CN=east.testing.libreswan.org, E=user-east@testing.libreswan.org"
+[CFG]   requesting ocsp status from 'http://nic.testing.libreswan.org:2560' ...
+[CFG] ocsp request to http://nic.testing.libreswan.org:2560 failed
+[CFG] ocsp check failed, fallback to crl
+[CFG]   fetching crl from 'http://nic.testing.libreswan.org/revoked.crl' ...
+[CFG] crl fetching failed
+[CFG] certificate status is not available
+[IKE] authentication of 'C=CA, ST=Ontario, L=Toronto, O=Libreswan, OU=Test Department, CN=east.testing.libreswan.org, E=user-east@testing.libreswan.org' with RSA signature successful
+[IKE] IKE_SA westnet-eastnet-ikev2[1] established between 192.1.2.45[C=CA, ST=Ontario, L=Toronto, O=Libreswan, OU=Test Department, CN=west.testing.libreswan.org, E=user-west@testing.libreswan.org]...192.1.2.23[C=CA, ST=Ontario, L=Toronto, O=Libreswan, OU=Test Department, CN=east.testing.libreswan.org, E=user-east@testing.libreswan.org]
+[IKE] scheduling rekeying in XXXs
+[IKE] maximum IKE_SA lifetime XXXs
+[CFG] selected proposal: ESP:AES_GCM_16_256/NO_EXT_SEQ
+[IKE] CHILD_SA westnet-eastnet-ikev2{1} established with SPIs SPISPI_i SPISPI_o and TS 192.0.1.0/24 === 192.0.2.0/24
+initiate completed successfully
 west #
  ../../guestbin/ping-once.sh --up -I 192.0.1.254 192.0.2.254
 up
@@ -88,12 +89,16 @@ west #
 west #
  if [ -f /var/run/pluto/pluto.pid ]; then grep " authenticated peer " /tmp/pluto.log ; fi
 west #
- if [ -f /var/run/charon.pid -o -f /var/run/strongswan/charon.pid ]; then strongswan status ; fi
-Shunted Connections:
-Bypass LAN 192.0.1.0/24:  192.0.1.0/24 === 192.0.1.0/24 PASS
-Bypass LAN 192.1.2.0/24:  192.1.2.0/24 === 192.1.2.0/24 PASS
-Security Associations (1 up, 0 connecting):
-westnet-eastnet-ikev2[1]: ESTABLISHED XXX second ago, 192.1.2.45[C=CA, ST=Ontario, L=Toronto, O=Libreswan, OU=Test Department, CN=west.testing.libreswan.org, E=user-west@testing.libreswan.org]...192.1.2.23[C=CA, ST=Ontario, L=Toronto, O=Libreswan, OU=Test Department, CN=east.testing.libreswan.org, E=user-east@testing.libreswan.org]
-westnet-eastnet-ikev2{1}:  INSTALLED, TUNNEL, reqid 1, ESP SPIs: SPISPI_i SPISPI_o
-westnet-eastnet-ikev2{1}:   192.0.1.0/24 === 192.0.2.0/24
+ if [ -f /var/run/charon.pid -o -f /var/run/strongswan/charon.pid ]; then swanctl --list-sas ; fi
+westnet-eastnet-ikev2: #1, ESTABLISHED, IKEv2, SPISPI_i* SPISPI_r
+  local  'C=CA, ST=Ontario, L=Toronto, O=Libreswan, OU=Test Department, CN=west.testing.libreswan.org, E=user-west@testing.libreswan.org' @ 192.1.2.45[4500]
+  remote 'C=CA, ST=Ontario, L=Toronto, O=Libreswan, OU=Test Department, CN=east.testing.libreswan.org, E=user-east@testing.libreswan.org' @ 192.1.2.23[4500]
+  AES_GCM_16-256/PRF_HMAC_SHA2_512/ECP_256
+  established XXXs ago, rekeying in XXXs
+  westnet-eastnet-ikev2: #1, reqid 1, INSTALLED, TUNNEL, ESP:AES_GCM_16-256
+    installed XXXs ago, rekeying in XXXs, expires in XXXs
+    in SPISPI, XXX bytes, XX packets, XXs ago
+    out SPISPI, XXX bytes, XX packets, XXs ago
+    local  192.0.1.0/24
+    remote 192.0.2.0/24
 west #

@@ -51,5 +51,5 @@ src ::/0 dst ::/0 proto ipv6-icmp type 136
 src ::/0 dst ::/0 proto ipv6-icmp type 136
 	dir out priority PRIORITY ptype main
 east #
- if [ -f /var/run/charon.pid -o -f /var/run/strongswan/charon.pid ]; then strongswan status ; fi
+ if [ -f /var/run/charon.pid -o -f /var/run/strongswan/charon.pid ]; then swanctl --list-sas ; fi
 east #

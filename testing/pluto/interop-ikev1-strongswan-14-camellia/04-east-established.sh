@@ -1,1 +1,1 @@
-../../guestbin/wait-for.sh --match ESTABLISHED -- strongswan status
+../../guestbin/wait-for.sh --match ESTABLISHED -- swanctl --list-sas

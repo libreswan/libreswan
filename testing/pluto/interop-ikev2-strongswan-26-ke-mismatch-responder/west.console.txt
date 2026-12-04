@@ -26,32 +26,32 @@ west #
  echo "initdone"
 initdone
 west #
- strongswan up westnet-eastnet-ikev2
-initiating IKE_SA westnet-eastnet-ikev2[1] to 192.1.2.23
-generating IKE_SA_INIT request 0 [ SA KE No N(NATD_S_IP) N(NATD_D_IP) N(FRAG_SUP) N(HASH_ALG) N(REDIR_SUP) ]
-sending packet: from 192.1.2.45[500] to 192.1.2.23[500] (XXX bytes)
-received packet: from 192.1.2.23[500] to 192.1.2.45[500] (XXX bytes)
-parsed IKE_SA_INIT response 0 [ N(INVAL_KE) ]
-peer didn't accept key exchange method MODP_1536, it requested MODP_2048
-initiating IKE_SA westnet-eastnet-ikev2[1] to 192.1.2.23
-generating IKE_SA_INIT request 0 [ SA KE No N(NATD_S_IP) N(NATD_D_IP) N(FRAG_SUP) N(HASH_ALG) N(REDIR_SUP) ]
-sending packet: from 192.1.2.45[500] to 192.1.2.23[500] (XXX bytes)
-received packet: from 192.1.2.23[500] to 192.1.2.45[500] (XXX bytes)
-parsed IKE_SA_INIT response 0 [ SA KE No N(FRAG_SUP) N((16447)) N(HASH_ALG) N(NATD_S_IP) N(NATD_D_IP) N(CHDLESS_SUP) ]
-selected proposal: IKE:AES_CBC_128/HMAC_SHA1_96/PRF_HMAC_SHA1/MODP_2048
-authentication of 'west' (myself) with pre-shared key
-establishing CHILD_SA westnet-eastnet-ikev2{1}
-generating IKE_AUTH request 1 [ IDi N(INIT_CONTACT) IDr AUTH SA TSi TSr N(MOBIKE_SUP) N(ADD_4_ADDR) N(EAP_ONLY) N(MSG_ID_SYN_SUP) ]
-sending packet: from 192.1.2.45[4500] to 192.1.2.23[4500] (XXX bytes)
-received packet: from 192.1.2.23[4500] to 192.1.2.45[4500] (XXX bytes)
-parsed IKE_AUTH response 1 [ IDr AUTH SA TSi TSr ]
-authentication of 'east' with pre-shared key successful
-IKE_SA westnet-eastnet-ikev2[1] established between 192.1.2.45[west]...192.1.2.23[east]
-scheduling rekeying in XXXs
-maximum IKE_SA lifetime XXXs
-selected proposal: ESP:AES_GCM_16_256/NO_EXT_SEQ
-CHILD_SA westnet-eastnet-ikev2{1} established with SPIs SPISPI_i SPISPI_o and TS 192.0.1.0/24 === 192.0.2.0/24
-connection 'westnet-eastnet-ikev2' established successfully
+ swanctl --initiate --child westnet-eastnet-ikev2 --loglevel 1
+[IKE] initiating IKE_SA westnet-eastnet-ikev2[1] to 192.1.2.23
+[ENC] generating IKE_SA_INIT request 0 [ SA KE No N(NATD_S_IP) N(NATD_D_IP) N(FRAG_SUP) N(HASH_ALG) N(REDIR_SUP) ]
+[NET] sending packet: from 192.1.2.45[500] to 192.1.2.23[500] (XXX bytes)
+[NET] received packet: from 192.1.2.23[500] to 192.1.2.45[500] (XXX bytes)
+[ENC] parsed IKE_SA_INIT response 0 [ N(INVAL_KE) ]
+[IKE] peer didn't accept key exchange method MODP_1536, it requested MODP_2048
+[IKE] initiating IKE_SA westnet-eastnet-ikev2[1] to 192.1.2.23
+[ENC] generating IKE_SA_INIT request 0 [ SA KE No N(NATD_S_IP) N(NATD_D_IP) N(FRAG_SUP) N(HASH_ALG) N(REDIR_SUP) ]
+[NET] sending packet: from 192.1.2.45[500] to 192.1.2.23[500] (XXX bytes)
+[NET] received packet: from 192.1.2.23[500] to 192.1.2.45[500] (XXX bytes)
+[ENC] parsed IKE_SA_INIT response 0 [ SA KE No N(FRAG_SUP) N(NATD_S_IP) N(NATD_D_IP) N(CHDLESS_SUP) ]
+[CFG] selected proposal: IKE:AES_CBC_128/HMAC_SHA1_96/PRF_HMAC_SHA1/MODP_2048
+[IKE] authentication of 'west' (myself) with pre-shared key
+[IKE] establishing CHILD_SA westnet-eastnet-ikev2{1}
+[ENC] generating IKE_AUTH request 1 [ IDi N(INIT_CONTACT) IDr AUTH SA TSi TSr N(MOBIKE_SUP) N(ADD_4_ADDR) N(EAP_ONLY) N(MSG_ID_SYN_SUP) ]
+[NET] sending packet: from 192.1.2.45[4500] to 192.1.2.23[4500] (XXX bytes)
+[NET] received packet: from 192.1.2.23[4500] to 192.1.2.45[4500] (XXX bytes)
+[ENC] parsed IKE_AUTH response 1 [ IDr AUTH SA TSi TSr ]
+[IKE] authentication of 'east' with pre-shared key successful
+[IKE] IKE_SA westnet-eastnet-ikev2[1] established between 192.1.2.45[west]...192.1.2.23[east]
+[IKE] scheduling rekeying in XXXs
+[IKE] maximum IKE_SA lifetime XXXs
+[CFG] selected proposal: ESP:AES_GCM_16_256/NO_EXT_SEQ
+[IKE] CHILD_SA westnet-eastnet-ikev2{1} established with SPIs SPISPI_i SPISPI_o and TS 192.0.1.0/24 === 192.0.2.0/24
+initiate completed successfully
 west #
  ../../guestbin/ping-once.sh --up -I 192.0.1.254 192.0.2.254
 up
@@ -63,12 +63,16 @@ west #
 west #
  if [ -f /var/run/pluto/pluto.pid ]; then ipsec _kernel policy ; fi
 west #
- if [ -f /var/run/charon.pid -o -f /var/run/strongswan/charon.pid ]; then strongswan status ; fi
-Shunted Connections:
-Bypass LAN 192.0.1.0/24:  192.0.1.0/24 === 192.0.1.0/24 PASS
-Bypass LAN 192.1.2.0/24:  192.1.2.0/24 === 192.1.2.0/24 PASS
-Security Associations (1 up, 0 connecting):
-westnet-eastnet-ikev2[1]: ESTABLISHED XXX second ago, 192.1.2.45[west]...192.1.2.23[east]
-westnet-eastnet-ikev2{1}:  INSTALLED, TUNNEL, reqid 1, ESP SPIs: SPISPI_i SPISPI_o
-westnet-eastnet-ikev2{1}:   192.0.1.0/24 === 192.0.2.0/24
+ if [ -f /var/run/charon.pid -o -f /var/run/strongswan/charon.pid ]; then swanctl --list-sas ; fi
+westnet-eastnet-ikev2: #1, ESTABLISHED, IKEv2, SPISPI_i* SPISPI_r
+  local  'west' @ 192.1.2.45[4500]
+  remote 'east' @ 192.1.2.23[4500]
+  AES_CBC-128/HMAC_SHA1_96/PRF_HMAC_SHA1/MODP_2048
+  established XXXs ago, rekeying in XXXs
+  westnet-eastnet-ikev2: #1, reqid 1, INSTALLED, TUNNEL, ESP:AES_GCM_16-256
+    installed XXXs ago, rekeying in XXXs, expires in XXXs
+    in SPISPI, XXX bytes, XX packets, XXs ago
+    out SPISPI, XXX bytes, XX packets, XXs ago
+    local  192.0.1.0/24
+    remote 192.0.2.0/24
 west #

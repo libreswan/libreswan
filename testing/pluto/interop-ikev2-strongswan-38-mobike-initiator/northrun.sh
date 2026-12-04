@@ -1,6 +1,6 @@
-strongswan up westnet-eastnet-ikev2
+swanctl --initiate --child westnet-eastnet-ikev2 --loglevel 1
 ../../guestbin/ping-once.sh --up -I 198.18.66.254 192.0.2.254
-strongswan status
+swanctl --list-sas
 # note this end is 192.1.3.33
 ipsec _kernel state
 ipsec _kernel policy
@@ -11,6 +11,6 @@ sleep 5
 sleep 10
 # both ends updated MOBIKE ping should work
 # note this end should be 192.1.3.34
-strongswan status
+swanctl --list-sas
 ../../guestbin/ping-once.sh --up -I 198.18.66.254 192.0.2.254
 echo done

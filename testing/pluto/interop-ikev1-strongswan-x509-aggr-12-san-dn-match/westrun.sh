@@ -1,3 +1,3 @@
 # this should succeed
-strongswan up san | grep -v libcurl
+swanctl --initiate --child san --loglevel 1 | grep -v libcurl
 echo "done"

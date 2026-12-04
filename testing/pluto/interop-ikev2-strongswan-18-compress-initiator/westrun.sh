@@ -1,4 +1,4 @@
-swanctl --initiate --child westnet-eastnet-ikev2 --loglevel 0
+swanctl --initiate --child westnet-eastnet-ikev2 --loglevel 1
 
 # First ping is regular ESP since ping is too small to compress.  This
 # oddly shows up as 0 packets and 4 packets on ipcomp.

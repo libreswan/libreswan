@@ -1,6 +1,6 @@
-strongswan up road-east
+swanctl --initiate --child road-east --loglevel 1
 ../../guestbin/ping-once.sh --up -I 198.18.66.10 192.0.2.254
-strongswan status
+swanctl --list-sas
 # note this end should be 192.1.3.209
 ipsec _kernel state
 ipsec _kernel policy
@@ -13,7 +13,7 @@ sleep 5
 sleep 10
 # both ends updated MOBIKE ping should work
 # note this end should be 192.1.33.222
-strongswan status
+swanctl --list-sas
 ipsec _kernel state
 ipsec _kernel policy
 ../../guestbin/ping-once.sh --up -I 198.18.66.10 192.0.2.254

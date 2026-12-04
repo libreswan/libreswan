@@ -10,28 +10,18 @@ east #
  echo "initdone"
 initdone
 east #
- if [ -f /var/run/charon.pid -o -f /var/run/strongswan/charon.pid ]; then strongswan statusall ; fi
-Status of IKE charon daemon (strongSwan VERSION):
-  uptime: XXX second, since YYY
-  malloc sbrk XXXXXX,mmap X, used XXXXXX, free XXXXX
-Listening IP addresses:
-  192.0.2.254
-  192.1.2.23
-Connections:
-westnet-eastnet-ikev2:  192.1.2.23...192.1.2.45  IKEv2
-westnet-eastnet-ikev2:   local:  [east] uses pre-shared key authentication
-westnet-eastnet-ikev2:   remote: [west] uses pre-shared key authentication
-westnet-eastnet-ikev2:   child:  dynamic === dynamic TRANSPORT
-Shunted Connections:
-Bypass LAN 192.0.2.0/24:  192.0.2.0/24 === 192.0.2.0/24 PASS
-Bypass LAN 192.1.2.0/24:  192.1.2.0/24 === 192.1.2.0/24 PASS
-Security Associations (1 up, 0 connecting):
-westnet-eastnet-ikev2[1]: ESTABLISHED XXX second ago, 192.1.2.23[east]...192.1.2.45[west]
-westnet-eastnet-ikev2[1]: IKEv2 SPIs: SPISPI_i SPISPI_r*, rekeying in 3 hours
-westnet-eastnet-ikev2[1]: IKE proposal: AES_CBC_128/HMAC_SHA1_96/PRF_HMAC_SHA1/MODP_2048
-westnet-eastnet-ikev2{1}:  INSTALLED, TRANSPORT, reqid 1, ESP SPIs: SPISPI_i SPISPI_o
-westnet-eastnet-ikev2{1}:  AES_CBC_128/HMAC_SHA1_96, XXX bytes_i (XX pkts, XXs ago), XX bytes_o, rekeying in XX minutes
-westnet-eastnet-ikev2{1}:   192.1.2.23/32 === 192.1.2.45/32
+ if [ -f /var/run/charon.pid -o -f /var/run/strongswan/charon.pid ]; then swanctl --list-sas ; fi
+westnet-eastnet-ikev2: #1, ESTABLISHED, IKEv2, SPISPI_i SPISPI_r*
+  local  'east' @ 192.1.2.23[500]
+  remote 'west' @ 192.1.2.45[500]
+  AES_CBC-128/HMAC_SHA1_96/PRF_HMAC_SHA1/MODP_2048
+  established XXXs ago, rekeying in XXXs
+  westnet-eastnet-ikev2: #1, reqid 1, INSTALLED, TRANSPORT, ESP:AES_CBC-128/HMAC_SHA1_96
+    installed XXXs ago, rekeying in XXXs, expires in XXXs
+    in SPISPI, XXX bytes, XX packets, XXs ago
+    out SPISPI, XXX bytes, XX packets
+    local  192.1.2.23/32
+    remote 192.1.2.45/32
 east #
  ipsec _kernel state
 src 192.1.2.23 dst 192.1.2.45
