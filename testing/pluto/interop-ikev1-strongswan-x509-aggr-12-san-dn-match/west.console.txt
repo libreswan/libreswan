@@ -1,6 +1,6 @@
 /testing/guestbin/swan-prep --userland strongswan
 west #
- cp /testing/x509/pki/real/mainca/root.cert /etc/strongswan/swanctl/x509ca/mainca.crt
+ cp /testing/x509/pki/real/mainca/root.cert /etc/strongswan/ipsec.d/cacerts/mainca.crt
 west #
  cp /testing/x509/pki/real/mainca/`hostname`.key /etc/strongswan/swanctl/rsa/`hostname`.key
 west #
@@ -8,7 +8,6 @@ west #
 west #
  ../../guestbin/strongswan-start.sh
 loaded certificate from '/etc/strongswan/swanctl/x509/west.crt'
-loaded certificate from '/etc/strongswan/swanctl/x509ca/mainca.crt'
 loaded rsa key from '/etc/strongswan/swanctl/rsa/west.key'
 no authorities found, 0 unloaded
 no pools found, 0 unloaded
@@ -20,49 +19,49 @@ initdone
 west #
  # this should succeed
 west #
- swanctl --initiate --child san --loglevel 1 | grep -v libcurl
-[IKE] sending cert request for "C=CA, ST=Ontario, L=Toronto, O=Libreswan, OU=Test Department, CN=Libreswan test CA for mainca, E=testing@libreswan.org"
-[IKE] initiating Aggressive Mode IKE_SA san[1] to 192.1.2.23
-[ENC] generating AGGRESSIVE request 0 [ SA KE No ID CERTREQ V V V V V ]
-[NET] sending packet: from 192.1.2.45[500] to 192.1.2.23[500] (XXX bytes)
-[NET] received packet: from 192.1.2.23[500] to 192.1.2.45[500] (XXX bytes)
-[ENC] parsed AGGRESSIVE response 0 [ SA KE No ID CERT CERTREQ SIG V V V NAT-D NAT-D ]
-[IKE] received FRAGMENTATION vendor ID
-[IKE] received DPD vendor ID
-[IKE] received NAT-T (RFC 3947) vendor ID
-[IKE] ignoring certificate request without data
-[IKE] received end entity cert "C=CA, ST=Ontario, L=Toronto, O=Libreswan, OU=Test Department, CN=east.testing.libreswan.org, E=user-east@testing.libreswan.org"
-[CFG] selected proposal: IKE:AES_CBC_128/HMAC_SHA1_96/PRF_HMAC_SHA1/MODP_1536
-[CFG]   using certificate "C=CA, ST=Ontario, L=Toronto, O=Libreswan, OU=Test Department, CN=east.testing.libreswan.org, E=user-east@testing.libreswan.org"
-[CFG]   using trusted ca certificate "C=CA, ST=Ontario, L=Toronto, O=Libreswan, OU=Test Department, CN=Libreswan test CA for mainca, E=testing@libreswan.org"
-[CFG]   reached self-signed root ca with a path length of 0
-[CFG] checking certificate status of "C=CA, ST=Ontario, L=Toronto, O=Libreswan, OU=Test Department, CN=east.testing.libreswan.org, E=user-east@testing.libreswan.org"
-[CFG]   requesting ocsp status from 'http://nic.testing.libreswan.org:2560' ...
-[CFG] ocsp request to http://nic.testing.libreswan.org:2560 failed
-[CFG] ocsp check failed, fallback to crl
-[CFG]   fetching crl from 'http://nic.testing.libreswan.org/revoked.crl' ...
-[CFG] crl fetching failed
-[CFG] certificate status is not available
-[IKE] authentication of 'C=CA, ST=Ontario, L=Toronto, O=Libreswan, OU=Test Department, CN=east.testing.libreswan.org, E=user-east@testing.libreswan.org' with RSA_EMSA_PKCS1_NULL successful
-[IKE] authentication of 'C=CA, ST=Ontario, L=Toronto, O=Libreswan, OU=Test Department, CN=west.testing.libreswan.org, E=user-west@testing.libreswan.org' (myself) successful
-[IKE] IKE_SA san[1] established between 192.1.2.45[C=CA, ST=Ontario, L=Toronto, O=Libreswan, OU=Test Department, CN=west.testing.libreswan.org, E=user-west@testing.libreswan.org]...192.1.2.23[C=CA, ST=Ontario, L=Toronto, O=Libreswan, OU=Test Department, CN=east.testing.libreswan.org, E=user-east@testing.libreswan.org]
-[IKE] scheduling rekeying in XXXs
-[IKE] maximum IKE_SA lifetime XXXs
-[IKE] sending end entity cert "C=CA, ST=Ontario, L=Toronto, O=Libreswan, OU=Test Department, CN=west.testing.libreswan.org, E=user-west@testing.libreswan.org"
-[ENC] generating AGGRESSIVE request 0 [ CERT NAT-D NAT-D SIG ]
-[ENC] splitting IKE message (XXX bytes) into 2 fragments
-[ENC] generating AGGRESSIVE request 0 [ FRAG(1) ]
-[ENC] generating AGGRESSIVE request 0 [ FRAG(2/2) ]
-[NET] sending packet: from 192.1.2.45[500] to 192.1.2.23[500] (XXX bytes)
-[NET] sending packet: from 192.1.2.45[500] to 192.1.2.23[500] (XXX bytes)
-[ENC] generating QUICK_MODE request 0123456789 [ HASH SA No KE ID ID ]
-[NET] sending packet: from 192.1.2.45[500] to 192.1.2.23[500] (XXX bytes)
-[NET] received packet: from 192.1.2.23[500] to 192.1.2.45[500] (XXX bytes)
-[ENC] parsed QUICK_MODE response 0123456789 [ HASH SA No KE ID ID ]
-[CFG] selected proposal: ESP:AES_CBC_128/HMAC_SHA1_96/MODP_1536/NO_EXT_SEQ
-[IKE] CHILD_SA san{1} established with SPIs SPISPI_i SPISPI_o and TS 192.1.2.45/32 === 192.1.2.23/32
-[NET] sending packet: from 192.1.2.45[500] to 192.1.2.23[500] (XXX bytes)
-initiate completed successfully
+ strongswan up san | grep -v libcurl
+sending cert request for "C=CA, ST=Ontario, L=Toronto, O=Libreswan, OU=Test Department, CN=Libreswan test CA for mainca, E=testing@libreswan.org"
+sending cert request for "C=CA, ST=Ontario, L=Toronto, O=Libreswan, OU=Test Department, CN=Libreswan test CA for mainca, E=testing@libreswan.org"
+initiating Aggressive Mode IKE_SA san[1] to 192.1.2.23
+generating AGGRESSIVE request 0 [ SA KE No ID CERTREQ CERTREQ V V V V V ]
+sending packet: from 192.1.2.45[500] to 192.1.2.23[500] (XXX bytes)
+received packet: from 192.1.2.23[500] to 192.1.2.45[500] (XXX bytes)
+parsed AGGRESSIVE response 0 [ SA KE No ID CERT CERTREQ SIG V V V NAT-D NAT-D ]
+received FRAGMENTATION vendor ID
+received DPD vendor ID
+received NAT-T (RFC 3947) vendor ID
+ignoring certificate request without data
+received end entity cert "C=CA, ST=Ontario, L=Toronto, O=Libreswan, OU=Test Department, CN=east.testing.libreswan.org, E=user-east@testing.libreswan.org"
+selected proposal: IKE:AES_CBC_128/HMAC_SHA1_96/PRF_HMAC_SHA1/MODP_1536
+  using certificate "C=CA, ST=Ontario, L=Toronto, O=Libreswan, OU=Test Department, CN=east.testing.libreswan.org, E=user-east@testing.libreswan.org"
+  using trusted ca certificate "C=CA, ST=Ontario, L=Toronto, O=Libreswan, OU=Test Department, CN=Libreswan test CA for mainca, E=testing@libreswan.org"
+  reached self-signed root ca with a path length of 0
+checking certificate status of "C=CA, ST=Ontario, L=Toronto, O=Libreswan, OU=Test Department, CN=east.testing.libreswan.org, E=user-east@testing.libreswan.org"
+  requesting ocsp status from 'http://nic.testing.libreswan.org:2560' ...
+ocsp request to http://nic.testing.libreswan.org:2560 failed
+ocsp check failed, fallback to crl
+  fetching crl from 'http://nic.testing.libreswan.org/revoked.crl' ...
+crl fetching failed
+certificate status is not available
+authentication of 'C=CA, ST=Ontario, L=Toronto, O=Libreswan, OU=Test Department, CN=east.testing.libreswan.org, E=user-east@testing.libreswan.org' with RSA_EMSA_PKCS1_NULL successful
+authentication of 'C=CA, ST=Ontario, L=Toronto, O=Libreswan, OU=Test Department, CN=west.testing.libreswan.org, E=user-west@testing.libreswan.org' (myself) successful
+IKE_SA san[1] established between 192.1.2.45[C=CA, ST=Ontario, L=Toronto, O=Libreswan, OU=Test Department, CN=west.testing.libreswan.org, E=user-west@testing.libreswan.org]...192.1.2.23[C=CA, ST=Ontario, L=Toronto, O=Libreswan, OU=Test Department, CN=east.testing.libreswan.org, E=user-east@testing.libreswan.org]
+scheduling rekeying in XXXs
+maximum IKE_SA lifetime XXXs
+sending end entity cert "C=CA, ST=Ontario, L=Toronto, O=Libreswan, OU=Test Department, CN=west.testing.libreswan.org, E=user-west@testing.libreswan.org"
+generating AGGRESSIVE request 0 [ CERT NAT-D NAT-D SIG ]
+splitting IKE message (XXX bytes) into 2 fragments
+generating AGGRESSIVE request 0 [ FRAG(1) ]
+generating AGGRESSIVE request 0 [ FRAG(2/2) ]
+sending packet: from 192.1.2.45[500] to 192.1.2.23[500] (XXX bytes)
+sending packet: from 192.1.2.45[500] to 192.1.2.23[500] (XXX bytes)
+generating QUICK_MODE request 0123456789 [ HASH SA No KE ID ID ]
+sending packet: from 192.1.2.45[500] to 192.1.2.23[500] (XXX bytes)
+received packet: from 192.1.2.23[500] to 192.1.2.45[500] (XXX bytes)
+parsed QUICK_MODE response 0123456789 [ HASH SA No KE ID ID ]
+selected proposal: ESP:AES_CBC_128/HMAC_SHA1_96/MODP_1536/NO_EXT_SEQ
+CHILD_SA san{1} established with SPIs SPISPI_i SPISPI_o and TS 192.1.2.45/32 === 192.1.2.23/32
+connection 'san' established successfully
 west #
  echo "done"
 done

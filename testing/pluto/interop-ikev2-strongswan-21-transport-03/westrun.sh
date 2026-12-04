@@ -1,2 +1,2 @@
-swanctl --initiate --child westnet-eastnet-ikev2 --loglevel 1
+strongswan up westnet-eastnet-ikev2
 echo done

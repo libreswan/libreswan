@@ -1,6 +1,6 @@
 /testing/guestbin/swan-prep --userland strongswan
 east #
- cp /testing/x509/pki/real/mainca/root.cert /etc/strongswan/swanctl/x509ca/mainca.crt
+ cp /testing/x509/pki/real/mainca/root.cert /etc/strongswan/ipsec.d/cacerts/mainca.crt
 east #
  cp /testing/x509/pki/real/mainca/`hostname`.key /etc/strongswan/swanctl/rsa/`hostname`.key
 east #
@@ -8,7 +8,6 @@ east #
 east #
  ../../guestbin/strongswan-start.sh
 loaded certificate from '/etc/strongswan/swanctl/x509/east.crt'
-loaded certificate from '/etc/strongswan/swanctl/x509ca/mainca.crt'
 loaded rsa key from '/etc/strongswan/swanctl/rsa/east.key'
 no authorities found, 0 unloaded
 no pools found, 0 unloaded

@@ -73,35 +73,6 @@ def mount_bind(src, dst, mode=None, touch_src_file=False, mkdir_src=False, wipe_
 
     return o.returncode
 
-def strongswan_is_debian_layout():
-    # Fedora keeps everything under /etc/strongswan/{strongswan.conf,
-    # strongswan.d,swanctl}; Debian/Ubuntu use /etc/strongswan.conf,
-    # /etc/strongswan.d and /etc/swanctl.
-    if os.path.isdir("/etc/strongswan/swanctl"):
-        return False
-    if os.path.isdir("/etc/swanctl"):
-        return True
-    try:
-        with open("/etc/os-release", encoding="utf-8") as f:
-            ids = [l.split("=", 1)[1].strip().strip('"').split()
-                   for l in f if l.startswith(("ID=", "ID_LIKE="))]
-    except OSError:
-        return False
-    return any(i in ("debian", "ubuntu") for l in ids for i in l)
-
-def strongswan_redirect(canonical, distro):
-    # The tests use the Fedora layout (/etc/strongswan/...); make the
-    # distro's own location refer to the same thing.  In a namespace
-    # that is a bind mount; otherwise a symlink.
-    if args.namespace:
-        mount_bind(canonical, distro, fatal=True)
-    else:
-        if os.path.islink(distro) or os.path.isfile(distro):
-            os.unlink(distro)
-        elif os.path.isdir(distro):
-            shutil.rmtree(distro)
-        os.symlink(canonical, distro)
-
 def lsw_init_dir(src, dst):
     if args.namespace:
         print(f"namespace: bind {src} {dst}")
@@ -442,10 +413,26 @@ match args.userland:
 
     case "strongswan":
 
+        # check version and spew all over test output
+        output = subprocess.getoutput("strongswan version")
+        strongswan_version = "U6.0.7"
+        if args.strongswan_version:
+            strongswan_version = args.strongswan_version
+        if not strongswan_version in output:
+            print("strongswan %s must be installed" % (strongswan_version))
+            print("")
+            print(output)
+
         # required to write log file in /tmp
         subprocess.getoutput("setenforce 0")
 
-        for directory in ("swanctl/",
+        for directory in ("ipsec.d/",
+                          "ipsec.d/aacerts/",
+                          "ipsec.d/ocspcerts/",
+                          "ipsec.d/cacerts/",
+                          "ipsec.d/private/",
+                          "ipsec.d/certs/",
+                          "swanctl/",
                           "swanctl/x509",
                           "swanctl/x509ac",
                           "swanctl/x509ca",
@@ -463,28 +450,9 @@ match args.userland:
                 shutil.rmtree(dst)
             os.mkdir(dst)
         copy_config_file(hostname, testpath, "/etc/strongswan/strongswan.conf", strict=True)
+        copy_config_file(hostname, testpath, "/etc/strongswan/ipsec.conf", optional=True)
+        copy_config_file(hostname, testpath, "/etc/strongswan/ipsec.secrets", optional=True)
         copy_config_file(hostname, testpath, "/etc/strongswan/swanctl/swanctl.conf", strict=True, optional=True)
-
-        # Debian/Ubuntu: charon and swanctl look in /etc/swanctl,
-        # /etc/strongswan.d and /etc/strongswan.conf
-        if strongswan_is_debian_layout():
-            os.makedirs("/etc/strongswan/strongswan.d", exist_ok=True)
-            for name in ("swanctl", "strongswan.d"):
-                strongswan_redirect("/etc/strongswan/" + name, "/etc/" + name)
-            strongswan_redirect("/etc/strongswan/strongswan.conf",
-                                "/etc/strongswan.conf")
-
-        # check version and spew all over test output; this needs to
-        # wait until strongswan.conf is in place as swanctl aborts
-        # without it
-        output = subprocess.getoutput("swanctl --help 2>/dev/null | head -1 | awk '{ print $2}'")
-        strongswan_version = "6.0.7"
-        if args.strongswan_version:
-            strongswan_version = args.strongswan_version
-        if not strongswan_version in output:
-            print("strongswan %s must be installed" % (strongswan_version))
-            print("")
-            print(output)
 
 # test specific files
 xauthpasswd = "%s/%s.passwd" % (testpath, hostname)

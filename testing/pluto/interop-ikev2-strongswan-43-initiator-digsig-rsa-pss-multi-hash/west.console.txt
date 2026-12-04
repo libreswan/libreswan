@@ -1,6 +1,6 @@
 /testing/guestbin/swan-prep --userland strongswan
 west #
- cp /testing/x509/pki/real/mainca/root.cert /etc/strongswan/swanctl/x509ca/mainca.crt
+ cp /testing/x509/pki/real/mainca/root.cert /etc/strongswan/ipsec.d/cacerts/mainca.crt
 west #
  cp /testing/x509/pki/real/mainca/`hostname`.key /etc/strongswan/swanctl/rsa/`hostname`.key
 west #
@@ -31,7 +31,6 @@ west #
  ../../guestbin/strongswan-start.sh
 loaded certificate from '/etc/strongswan/swanctl/x509/west.crt'
 loaded certificate from '/etc/strongswan/swanctl/x509/east.crt'
-loaded certificate from '/etc/strongswan/swanctl/x509ca/mainca.crt'
 loaded rsa key from '/etc/strongswan/swanctl/rsa/west.key'
 no authorities found, 0 unloaded
 no pools found, 0 unloaded
@@ -41,7 +40,7 @@ west #
  echo "initdone"
 initdone
 west #
- swanctl --initiate --child westnet-eastnet-ikev2 --loglevel 1
+ strongswan up westnet-eastnet-ikev2
 initiating IKE_SA westnet-eastnet-ikev2[1] to 192.1.2.23
 generating IKE_SA_INIT request 0 [ SA KE No N(NATD_S_IP) N(NATD_D_IP) N(FRAG_SUP) N(HASH_ALG) N(REDIR_SUP) ]
 sending packet: from 192.1.2.45[500] to 192.1.2.23[500] (XXX bytes)
@@ -76,11 +75,11 @@ received end entity cert "C=CA, ST=Ontario, L=Toronto, O=Libreswan, OU=Test Depa
   reached self-signed root ca with a path length of 0
 checking certificate status of "C=CA, ST=Ontario, L=Toronto, O=Libreswan, OU=Test Department, CN=east.testing.libreswan.org, E=user-east@testing.libreswan.org"
   requesting ocsp status from 'http://nic.testing.libreswan.org:2560' ...
-libcurl request failed [XX]: XXX
+libcurl request failed [7]: Failed to connect to nic.testing.libreswan.org XXX
 ocsp request to http://nic.testing.libreswan.org:2560 failed
 ocsp check failed, fallback to crl
   fetching crl from 'http://nic.testing.libreswan.org/revoked.crl' ...
-libcurl request failed [XX]: XXX
+libcurl request failed [7]: Failed to connect to nic.testing.libreswan.org XXX
 crl fetching failed
 certificate status is not available
 authentication of 'C=CA, ST=Ontario, L=Toronto, O=Libreswan, OU=Test Department, CN=east.testing.libreswan.org, E=user-east@testing.libreswan.org' with RSA_EMSA_PSS_SHA2_512_SALT_64 successful
@@ -107,7 +106,7 @@ west #
 west #
  if [ -f /var/run/pluto/pluto.pid ]; then grep " authenticated peer " /tmp/pluto.log ; fi
 west #
- if [ -f /var/run/charon.pid -o -f /var/run/strongswan/charon.pid ]; then swanctl --list-sas ; fi
+ if [ -f /var/run/charon.pid -o -f /var/run/strongswan/charon.pid ]; then strongswan status ; fi
 Shunted Connections:
 Bypass LAN 192.0.1.0/24:  192.0.1.0/24 === 192.0.1.0/24 PASS
 Bypass LAN 192.1.2.0/24:  192.1.2.0/24 === 192.1.2.0/24 PASS

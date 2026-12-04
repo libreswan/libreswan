@@ -1,6 +1,6 @@
 /testing/guestbin/swan-prep --userland strongswan
 
-cp /testing/x509/pki/real/mainca/root.cert /etc/strongswan/swanctl/x509ca/mainca.crt
+cp /testing/x509/pki/real/mainca/root.cert /etc/strongswan/ipsec.d/cacerts/mainca.crt
 cp /testing/x509/pki/real/mainca/east.end.cert /etc/strongswan/swanctl/x509/east.crt
 
 # confirm that the network is alive

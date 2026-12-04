@@ -15,26 +15,26 @@ west #
  echo "initdone"
 initdone
 west #
- swanctl --initiate --child westnet-eastnet-ikev2 --loglevel 1
-[IKE] initiating IKE_SA westnet-eastnet-ikev2[1] to 192.1.2.23
-[ENC] generating IKE_SA_INIT request 0 [ SA KE No N(NATD_S_IP) N(NATD_D_IP) N(FRAG_SUP) N(HASH_ALG) N(REDIR_SUP) ]
-[NET] sending packet: from 192.1.2.45[500] to 192.1.2.23[500] (XXX bytes)
-[NET] received packet: from 192.1.2.23[500] to 192.1.2.45[500] (XXX bytes)
-[ENC] parsed IKE_SA_INIT response 0 [ SA KE No N(FRAG_SUP) N((16447)) N(HASH_ALG) N(NATD_S_IP) N(NATD_D_IP) N(CHDLESS_SUP) ]
-[CFG] selected proposal: IKE:AES_CBC_128/HMAC_SHA1_96/PRF_HMAC_SHA1/MODP_2048
-[IKE] authentication of 'west' (myself) with pre-shared key
-[IKE] establishing CHILD_SA westnet-eastnet-ikev2{1}
-[ENC] generating IKE_AUTH request 1 [ IDi N(INIT_CONTACT) IDr AUTH SA TSi TSr N(MOBIKE_SUP) N(ADD_4_ADDR) N(EAP_ONLY) N(MSG_ID_SYN_SUP) ]
-[NET] sending packet: from 192.1.2.45[4500] to 192.1.2.23[4500] (XXX bytes)
-[NET] received packet: from 192.1.2.23[4500] to 192.1.2.45[4500] (XXX bytes)
-[ENC] parsed IKE_AUTH response 1 [ IDr AUTH N(NO_PROP) ]
-[IKE] authentication of 'east' with pre-shared key successful
-[IKE] IKE_SA westnet-eastnet-ikev2[1] established between 192.1.2.45[west]...192.1.2.23[east]
-[IKE] scheduling rekeying in XXXs
-[IKE] maximum IKE_SA lifetime XXXs
-[IKE] received NO_PROPOSAL_CHOSEN notify, no CHILD_SA built
-[IKE] failed to establish CHILD_SA, keeping IKE_SA
-initiate failed: establishing CHILD_SA 'westnet-eastnet-ikev2' failed
+ strongswan up westnet-eastnet-ikev2
+initiating IKE_SA westnet-eastnet-ikev2[1] to 192.1.2.23
+generating IKE_SA_INIT request 0 [ SA KE No N(NATD_S_IP) N(NATD_D_IP) N(FRAG_SUP) N(HASH_ALG) N(REDIR_SUP) ]
+sending packet: from 192.1.2.45[500] to 192.1.2.23[500] (XXX bytes)
+received packet: from 192.1.2.23[500] to 192.1.2.45[500] (XXX bytes)
+parsed IKE_SA_INIT response 0 [ SA KE No N(FRAG_SUP) N((16447)) N(HASH_ALG) N(NATD_S_IP) N(NATD_D_IP) N(CHDLESS_SUP) ]
+selected proposal: IKE:AES_CBC_128/HMAC_SHA1_96/PRF_HMAC_SHA1/MODP_2048
+authentication of 'west' (myself) with pre-shared key
+establishing CHILD_SA westnet-eastnet-ikev2{1}
+generating IKE_AUTH request 1 [ IDi N(INIT_CONTACT) IDr AUTH SA TSi TSr N(MOBIKE_SUP) N(ADD_4_ADDR) N(EAP_ONLY) N(MSG_ID_SYN_SUP) ]
+sending packet: from 192.1.2.45[4500] to 192.1.2.23[4500] (XXX bytes)
+received packet: from 192.1.2.23[4500] to 192.1.2.45[4500] (XXX bytes)
+parsed IKE_AUTH response 1 [ IDr AUTH N(NO_PROP) ]
+authentication of 'east' with pre-shared key successful
+IKE_SA westnet-eastnet-ikev2[1] established between 192.1.2.45[west]...192.1.2.23[east]
+scheduling rekeying in XXXs
+maximum IKE_SA lifetime XXXs
+received NO_PROPOSAL_CHOSEN notify, no CHILD_SA built
+failed to establish CHILD_SA, keeping IKE_SA
+establishing connection 'westnet-eastnet-ikev2' failed
 west #
  echo done
 done
@@ -43,10 +43,23 @@ west #
 west #
  if [ -f /var/run/pluto/pluto.pid ]; then ipsec _kernel policy ; fi
 west #
- if [ -f /var/run/charon.pid -o -f /var/run/strongswan/charon.pid ]; then swanctl --list-sas ; fi
-westnet-eastnet-ikev2: #1, ESTABLISHED, IKEv2, SPISPI_i* SPISPI_r
-  local  'west' @ 192.1.2.45[4500]
-  remote 'east' @ 192.1.2.23[4500]
-  AES_CBC-128/HMAC_SHA1_96/PRF_HMAC_SHA1/MODP_2048
-  established XXXs ago, rekeying in XXXs
+ if [ -f /var/run/charon.pid -o -f /var/run/strongswan/charon.pid ]; then strongswan statusall ; fi
+Status of IKE charon daemon (strongSwan VERSION):
+  uptime: XXX second, since YYY
+  malloc sbrk XXXXXX,mmap X, used XXXXXX, free XXXXX
+Listening IP addresses:
+  192.0.1.254
+  192.1.2.45
+Connections:
+westnet-eastnet-ikev2:  192.1.2.45...192.1.2.23  IKEv2
+westnet-eastnet-ikev2:   local:  [west] uses pre-shared key authentication
+westnet-eastnet-ikev2:   remote: [east] uses pre-shared key authentication
+westnet-eastnet-ikev2:   child:  dynamic === dynamic TUNNEL
+Shunted Connections:
+Bypass LAN 192.0.1.0/24:  192.0.1.0/24 === 192.0.1.0/24 PASS
+Bypass LAN 192.1.2.0/24:  192.1.2.0/24 === 192.1.2.0/24 PASS
+Security Associations (1 up, 0 connecting):
+westnet-eastnet-ikev2[1]: ESTABLISHED XXX second ago, 192.1.2.45[west]...192.1.2.23[east]
+westnet-eastnet-ikev2[1]: IKEv2 SPIs: SPISPI_i* SPISPI_r, rekeying in 3 hours
+westnet-eastnet-ikev2[1]: IKE proposal: AES_CBC_128/HMAC_SHA1_96/PRF_HMAC_SHA1/MODP_2048
 west #

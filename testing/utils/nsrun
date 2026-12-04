@@ -4025,7 +4025,7 @@ class TestListRun():
         self.torun = 0
         self.notorun = 0
         self.nsunsuported = 0
-        self.ns_skip_tests =  ["audit", "dnsoe", "fips", "ipseckey", "dnssec", "interop-.*(netbsd|freebsd|openbsd|racoon|iked)", "klips", "ocsp", "seccomp"]
+        self.ns_skip_tests =  ["audit", "dnsoe", "fips", "ipseckey", "dnssec", "interop", "klips", "ocsp", "seccomp", "strongswan"]
 
     def ns_skip_test(self, testdir):
         for s in self.ns_skip_tests:

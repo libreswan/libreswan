@@ -12,28 +12,10 @@ west #
  echo "initdone"
 initdone
 west #
- swanctl --initiate --child psk --loglevel 1
+ swanctl --initiate --child psk --loglevel 0
 [IKE] initiating Aggressive Mode IKE_SA psk[1] to 192.1.2.23
-[ENC] generating AGGRESSIVE request 0 [ SA KE No ID V V V V V ]
-[NET] sending packet: from 192.1.2.45[500] to 192.1.2.23[500] (XXX bytes)
-[NET] received packet: from 192.1.2.23[500] to 192.1.2.45[500] (XXX bytes)
-[ENC] parsed AGGRESSIVE response 0 [ SA KE No ID HASH V V V NAT-D NAT-D ]
-[IKE] received FRAGMENTATION vendor ID
-[IKE] received DPD vendor ID
-[IKE] received NAT-T (RFC 3947) vendor ID
-[CFG] selected proposal: IKE:AES_CBC_128/HMAC_SHA1_96/PRF_HMAC_SHA1/MODP_1536
 [IKE] IKE_SA psk[1] established between 192.1.2.45[vpnclient]...192.1.2.23[vpnserver]
-[IKE] scheduling rekeying in XXXs
-[IKE] maximum IKE_SA lifetime XXXs
-[ENC] generating AGGRESSIVE request 0 [ HASH NAT-D NAT-D ]
-[NET] sending packet: from 192.1.2.45[500] to 192.1.2.23[500] (XXX bytes)
-[ENC] generating QUICK_MODE request 0123456789 [ HASH SA No KE ID ID ]
-[NET] sending packet: from 192.1.2.45[500] to 192.1.2.23[500] (XXX bytes)
-[NET] received packet: from 192.1.2.23[500] to 192.1.2.45[500] (XXX bytes)
-[ENC] parsed QUICK_MODE response 0123456789 [ HASH SA No KE ID ID ]
-[CFG] selected proposal: ESP:AES_CBC_128/HMAC_SHA1_96/MODP_1536/NO_EXT_SEQ
 [IKE] CHILD_SA psk{1} established with SPIs SPISPI_i SPISPI_o and TS 192.1.2.45/32 === 192.1.2.23/32
-[NET] sending packet: from 192.1.2.45[500] to 192.1.2.23[500] (XXX bytes)
 initiate completed successfully
 west #
  # confirm the right ID types were sent/received

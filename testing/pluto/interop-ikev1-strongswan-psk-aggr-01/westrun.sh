@@ -1,1 +1,1 @@
-swanctl --initiate --child psk --loglevel 1
+swanctl --initiate --child psk --loglevel 0

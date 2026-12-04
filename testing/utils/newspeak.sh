@@ -26,8 +26,8 @@ for d in "$@" ; do
 	sed -i -e 's/ipsec status *| *grep \([-a-z0-9]*\)$/ipsec connectionstatus \1/' $f
 	# migrate some strongswan commands
 	sed -i \
-	    -e 's/strongswan up \([-a-z0-9]*\)$/swanctl --initiate --child \1 --loglevel 1/' \
-	    -e 's/strongswan down \([-a-z0-9]*\)$/swanctl --terminate --ike \1 --loglevel 1/' \
+	    -e 's/strongswan up \([-a-z0-9]*\)$/swanctl --initiate --child \1 --loglevel 0/' \
+	    -e 's/strongswan down \([-a-z0-9]*\)$/swanctl --terminate --ike \1 --loglevel 0/' \
 	    $f
     done
     for f in $d/*.conf ; do

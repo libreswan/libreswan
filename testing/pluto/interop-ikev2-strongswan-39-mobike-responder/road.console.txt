@@ -99,7 +99,7 @@ road #
 default via 192.1.33.254 dev eth0
 road #
  ../../guestbin/ip.sh address show scope global
-2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 state UP
+2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 state UP qlen 1000
     link/ether 12:00:00:ab:cd:02 brd ff:ff:ff:ff:ff:ff
     inet 192.1.33.222/24 scope global eth0
        valid_lft forever preferred_lft forever
@@ -161,7 +161,7 @@ road #
  if [ -f /var/run/pluto/pluto.pid ]; then ipsec whack --trafficstatus ; fi
 #2: "road-eastnet"[1] 192.1.2.23, type=ESP, add_time=1234567890, inBytes=168, outBytes=168, maxBytes=2^63B, id='@east', lease=198.18.66.1/32
 road #
- if [ -f /var/run/charon.pid -o -f /var/run/strongswan/charon.pid ]; then swanctl --list-sas ; fi
+ if [ -f /var/run/charon.pid -o -f /var/run/strongswan/charon.pid ]; then strongswan status ; fi
 road #
  sleep 7
 road #

@@ -1,2 +1,2 @@
-swanctl --initiate --child rw-eap --loglevel 1
+strongswan up rw-eap
 echo done

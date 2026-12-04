@@ -10,15 +10,33 @@ pidfile=/run/strongswan/charon.pid
 # avoid systemd so this works in namespaces
 # /bin/systemctl start strongswan.service
 
+start_strongswan()
+{
+    /usr/sbin/strongswan start > /dev/null 2>&1
+    seconds=0
+    while test ${seconds} -lt 10 ; do
+	status=$(strongswan status)
+	case "${status}" in
+	    *"Security Associations"* )
+		# should this display the output from "strongswan
+		# status[all]"
+		exit 0
+		;;
+	esac
+	seconds=$(expr ${seconds} + 1)
+	sleep 1
+    done
+
+    cat <<EOF >/dev/stderr
+strongSwan did not start after ${seconds} seconds.
+EOF
+    exit 1
+
+}
+
 start_charon()
 {
-    # fedora vs debian/ubuntu
-    charon=/usr/libexec/strongswan/charon
-    if test ! -x ${charon} ; then
-	charon=/usr/lib/ipsec/charon
-    fi
-    mkdir -p $(dirname ${pidfile})
-    ${charon} > OUTPUT/$(hostname).charon.log 2>&1 &
+    /usr/libexec/strongswan/charon > OUTPUT/$(hostname).charon.log 2>&1 &
     pid=$!
     echo ${pid} > ${pidfile}
 
@@ -40,4 +58,9 @@ start_charon()
     swanctl --load-all --noprompt
 }
 
-start_charon
+if test -r /etc/strongswan/ipsec.conf ; then
+    start_strongswan
+else
+    start_charon
+fi
+
