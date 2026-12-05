@@ -69,6 +69,7 @@ enum auth {
 	AUTH_EDDSA_ED448_BLOB,
 #endif
 
+#ifdef USE_MLDSA
 	/*
 	 * ML-DSA (FIPS 204, draft-ietf-ipsecme-ikev2-pqc-auth).
 	 *
@@ -86,6 +87,7 @@ enum auth {
 	AUTH_MLDSA_44_BLOB,
 	AUTH_MLDSA_65_BLOB,
 	AUTH_MLDSA_87_BLOB,
+#endif
 
 	AUTH_RSASSA_PKCS1_V1_5_SHA2_512_BLOB,
 	AUTH_RSASSA_PKCS1_V1_5_SHA2_384_BLOB,
