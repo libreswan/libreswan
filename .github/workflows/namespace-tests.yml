@@ -37,12 +37,17 @@ jobs:
     env:
       DEBIAN_FRONTEND: noninteractive
       PYTHONUNBUFFERED: "1"
+      # the reference output was generated with this locale; for
+      # instance the collation order of "| sort" depends on it
+      LANG: en_US.UTF-8
       # passed through the environment, not ${{ }}, so the input
       # can't inject shell commands
       #
       # the default lists. We could introduce commit msg keywords, like:  tests: ikev2-*ml-dsa-* to let people add specific tests.
       #
-      TESTS: ${{ github.event.inputs.tests || 'ikev2-0* interop-ikev2-strongswan-0* ikev1-rw-multiple-subnets x509-pluto-0* ikev2-ike-rekey* ikev2-intermediate-*' }}
+      # (interop-ikev2-strongswan-01-ike-algo-responder is left out as
+      # Ubuntu's strongswan has no xcbc plugin, so aes_xcbc cannot work)
+      TESTS: ${{ github.event.inputs.tests || 'ikev2-0* interop-ikev2-strongswan-01-[ae]* interop-ikev2-strongswan-0[2-9]* ikev1-rw-multiple-subnets x509-pluto-0* ikev2-ike-rekey* ikev2-intermediate-*' }}
 
     steps:
       - name: Checkout repository
@@ -63,7 +68,9 @@ jobs:
             gawk diffstat iptables iproute2 iputils-ping kmod openssl \
             util-linux ccache diffstat \
             strongswan strongswan-charon strongswan-swanctl \
-            libstrongswan-standard-plugins libcharon-extauth-plugins
+            libstrongswan-standard-plugins libcharon-extauth-plugins \
+            locales
+          sudo locale-gen en_US.UTF-8
 
       - name: Prepare host
         run: sudo ./testing/ns/prepare-host.sh
