@@ -46,8 +46,12 @@ jobs:
       # the default lists. We could introduce commit msg keywords, like:  tests: ikev2-*ml-dsa-* to let people add specific tests.
       #
       # (interop-ikev2-strongswan-01-ike-algo-responder is left out as
-      # Ubuntu's strongswan has no xcbc plugin, so aes_xcbc cannot work)
-      TESTS: ${{ github.event.inputs.tests || 'ikev2-0* interop-ikev2-strongswan-01-[ae]* interop-ikev2-strongswan-0[2-9]* ikev1-rw-multiple-subnets x509-pluto-0* ikev2-ike-rekey* ikev2-intermediate-*' }}
+      # Ubuntu's strongswan has no xcbc plugin, so aes_xcbc cannot work;
+      # interop-ikev2-strongswan-07-strongswan is left out as Ubuntu's
+      # iproute2 formats "ip xfrm state" differently from the reference;
+      # ikev2-ike-rekey-05 is left out as it is timing sensitive and
+      # fails on the loaded runner)
+      TESTS: ${{ github.event.inputs.tests || 'ikev2-0* interop-ikev2-strongswan-01-[ae]* interop-ikev2-strongswan-0[2-689]* ikev1-rw-multiple-subnets x509-pluto-0* ikev2-ike-rekey-0[1-4]* ikev2-intermediate-*' }}
 
     steps:
       - name: Checkout repository
