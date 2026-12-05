@@ -69,6 +69,10 @@
 #include "ipsecconf/setup.h"
 #include "ikev2_ke.h"
 #include "ikev2_supported_auth.h"
+#include "server.h"		/* for connect_to_tcp_endpoint() */
+#include "iface.h"
+#include "ip_protocol.h"
+#include "ip_endpoint.h"
 
 static ke_and_nonce_cb initiate_v2_IKE_SA_INIT_request_continue;	/* type assertion */
 static dh_shared_secret_cb process_v2_IKE_SA_INIT_response_continue;	/* type assertion */
@@ -1213,6 +1217,35 @@ stf_status process_v2_IKE_SA_INIT_response_v2N_INVALID_KE_PAYLOAD(struct ike_sa 
  *      TSi, TSr}      -->
  */
 
+static bool switch_v2_ike_sa_to_tcp(struct ike_sa *ike)
+{
+	const struct connection *c = ike->sa.st_connection;
+
+	ip_endpoint remote_tcp =
+		endpoint_from_address_protocol_port(endpoint_address(ike->sa.st_remote_endpoint),
+						    &ip_protocol_tcp,
+						    c->config->remote_tcpport);
+
+	endpoint_buf eb;
+	ldbg(ike->sa.logger,
+	     "TCP: separate transports, switching "PRI_SO" to %s",
+	     pri_so(ike->sa.st_serialno),
+	     str_endpoint(&remote_tcp, &eb));
+
+	/* create new-from-old first; must delref; blocking call */
+	struct iface_endpoint *p =
+		connect_to_tcp_endpoint(ike->sa.st_iface_endpoint->ip_dev,
+					remote_tcp, ike->sa.logger);
+	if (p == NULL) {
+		return false;
+	}
+
+	iface_endpoint_delref(&ike->sa.st_iface_endpoint);
+	ike->sa.st_iface_endpoint = p;
+	ike->sa.st_remote_endpoint = remote_tcp;
+	return true;
+}
+
 /*
  * XXX: there's a lot of code duplication between the IKE_AUTH and
  * IKE_INTERMEDIATE paths.
@@ -1309,6 +1342,13 @@ stf_status process_v2_IKE_SA_INIT_response(struct ike_sa *ike,
 		llog_sa(RC_LOG, ike,
 			"separate-transports=yes is required but peer does not support it");
 		return STF_FATAL;
+	}
+
+	if (ike->sa.st_v2_separate_transports &&
+	    ike->sa.st_iface_endpoint->io->protocol == &ip_protocol_udp) {
+		if (!switch_v2_ike_sa_to_tcp(ike)) {
+			return STF_FATAL;
+		}
 	}
 
 	ike->sa.st_v2_ike_fragmentation_enabled =
