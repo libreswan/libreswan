@@ -57,6 +57,15 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
+      # The runner's own hostname (runnervm...) seems to cause problems
+      # for very long test names. Keep it short and simple.
+      - name: Set hostname
+        run: |
+          sudo hostnamectl set-hostname lsw
+          # keep sudo and the resolver happy
+          echo "127.0.1.1 lsw" | sudo tee -a /etc/hosts > /dev/null
+          hostname
+
       - name: Install build and test dependencies
         run: |
           # don't rebuild the man-db index for every package
