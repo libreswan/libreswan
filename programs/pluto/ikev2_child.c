@@ -1270,46 +1270,6 @@ v2_notification_t process_v2_IKE_AUTH_response_child_payloads(struct ike_sa *ike
 	 */
 	set_larval_v2_transition(child, &state_v2_ESTABLISHED_CHILD_SA, HERE);
 
-	/* Check if responder supports per-resource Child SAs (RFC 9611) */
-	if (response_md->pd[PD_v2N_SA_RESOURCE_INFO] != NULL &&
-	    child->sa.st_v2_resource_info.state == RESOURCE_INFO_SENT) {
-		struct connection *cc = child->sa.st_connection;
-		enum ipsec_resource_type resource_type = connection_resource_type(cc);
-		child->sa.st_v2_resource_info.state = RESOURCE_INFO_DONE;
-		llog_sa(RC_LOG, child, "per-resource child SA negotiation complete");
-
-		/* Note: this Child SA is the Initial SA */
-
-		/*
-		 * Create Additional Child SAs.
-		 *
-		 * Requested count (e.g. clones=) is reduced to the number of resources
-		 * that actually exist locally.
-		 */
-		unsigned int requested = connection_resource_count(cc);
-		unsigned int num_to_create = connection_num_resources(cc);
-
-		if (num_to_create < requested) {
-			llog_sa(RC_LOG, child,
-				"Additional Child SAs count reduced from %u to %u (only %u resource(s) available)",
-				requested, num_to_create, num_to_create);
-		}
-
-		for (unsigned int i = 0; i < num_to_create; i++) {
-			llog_sa(RC_LOG, child, "creating Additional Child SA %u", i);
-			submit_v2_CREATE_CHILD_SA_additional_child(ike, child, resource_type, i);
-		}
-
-	} else if (response_md->pd[PD_v2N_SA_RESOURCE_INFO] != NULL) {
-		/* peer echoed SA_RESOURCE_INFO we never sent - ignore */
-		ldbg(child->sa.logger,
-		     "ignoring unexpected SA_RESOURCE_INFO in response (not requested)");
-	} else {
-		if (child->sa.st_v2_resource_info.state == RESOURCE_INFO_SENT) {
-			llog_sa(RC_LOG, child, "peer does not support per-resource child SA");
-		}
-	}
-
 	/*
 	 * Assume reaching here with an error notification means that
 	 * the Child SA failed (error notifications intended for the
@@ -1422,6 +1382,47 @@ v2_notification_t process_v2_IKE_AUTH_response_child_payloads(struct ike_sa *ike
 	 */
 
 	v2_child_sa_established(ike, child);
+
+	/* Check if responder supports per-resource Child SAs (RFC 9611) */
+	if (response_md->pd[PD_v2N_SA_RESOURCE_INFO] != NULL &&
+	    child->sa.st_v2_resource_info.state == RESOURCE_INFO_SENT) {
+		struct connection *cc = child->sa.st_connection;
+		enum ipsec_resource_type resource_type = connection_resource_type(cc);
+		child->sa.st_v2_resource_info.state = RESOURCE_INFO_DONE;
+		llog_sa(RC_LOG, child, "per-resource child SA negotiation complete");
+
+		/* Note: this Child SA is the Initial SA */
+
+		/*
+		 * Create Additional Child SAs.
+		 *
+		 * Requested count (e.g. clones=) is reduced to the number of resources
+		 * that actually exist locally.
+		 */
+		unsigned int requested = connection_resource_count(cc);
+		unsigned int num_to_create = connection_num_resources(cc);
+
+		if (num_to_create < requested) {
+			llog_sa(RC_LOG, child,
+				"Additional Child SAs count reduced from %u to %u (only %u resource(s) available)",
+				requested, num_to_create, num_to_create);
+		}
+
+		for (unsigned int i = 0; i < num_to_create; i++) {
+			llog_sa(RC_LOG, child, "creating Additional Child SA %u", i);
+			submit_v2_CREATE_CHILD_SA_additional_child(ike, child, resource_type, i);
+		}
+
+	} else if (response_md->pd[PD_v2N_SA_RESOURCE_INFO] != NULL) {
+		/* peer echoed SA_RESOURCE_INFO we never sent - ignore */
+		ldbg(child->sa.logger,
+		     "ignoring unexpected SA_RESOURCE_INFO in response (not requested)");
+	} else {
+		if (child->sa.st_v2_resource_info.state == RESOURCE_INFO_SENT) {
+			llog_sa(RC_LOG, child, "peer does not support per-resource child SA");
+		}
+	}
+
 	/* hack; cover all bases; handled by close any whacks? */
 	release_whack(child->sa.logger, HERE);
 
