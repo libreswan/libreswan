@@ -27,3 +27,8 @@ for m in xfrm_user xfrm_interface esp4 esp6 ah4 ah6 \
 	 ccm gcm des_generic xcbc cmac chacha20poly1305 ; do
     modprobe -q ${m} 2>/dev/null || true
 done
+
+grep Ubuntu /etc/os-release > /dev/null && (
+	sudo aa-teardown
+	sudo systemctl stop apparmor
+)
