@@ -3599,7 +3599,8 @@ class Namespace:
     def ns_add_testing_dir(self, testingdir, shell):
         d = "/testing"
         if not os.path.isdir(d):
-            cmd = "mkdir %s" % d
+            # -p: parallel nsrun processes can race to create it
+            cmd = "mkdir -p %s" % d
             if sudo_shell_run(cmd, shell):
                 raise Exception("ERROR: %s" % cmd)
         cmd = "mount --bind %s /testing" % testingdir
