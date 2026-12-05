@@ -2720,6 +2720,24 @@ struct ikev2_proposals *get_v2_CREATE_CHILD_SA_new_child_proposals(struct ike_sa
 }
 
 /*
+ * Construct the proposal suite for an Additional Child SA (RFC 9611).
+ *
+ * RFC 9611 Section 3: Additional Child SAs MUST be negotiated with
+ * identical Child SA properties that were negotiated for the initial
+ * Child SA.  This includes cryptographic algorithms, Traffic Selectors,
+ * Mode (e.g., transport mode), compression usage, etc.
+ */
+struct ikev2_proposals *get_v2_CREATE_CHILD_SA_additional_child_proposals(struct child_sa *initial_sa,
+									   struct verbose verbose)
+{
+	return proposals_from_accepted("Additional Child SA",
+				       initial_sa->sa.st_v2_accepted_proposal,
+				       /*default_kem*/&ike_alg_ke_none,
+				       /*ms_dh_downgrade*/false,
+				       verbose);
+}
+
+/*
  * Construct a proposal suite for rekeying the Child SA using the ESP
  * line, the previously ACCEPTED_PROPSAL, and the IKE SA's DH.
  *

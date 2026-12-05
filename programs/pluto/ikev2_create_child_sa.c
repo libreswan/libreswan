@@ -599,8 +599,13 @@ struct child_sa *submit_v2_CREATE_CHILD_SA_additional_child(struct ike_sa *ike,
 
 	/* Use same policy and proposals as Initial SA */
 	larval_child->sa.st_policy = capture_child_rekey_policy(&initial_sa->sa);
+	/*
+	 * RFC 9611 Section 3: the Additional Child SA must be negotiated
+	 * with identical Child SA properties to the Initial Child SA, so
+	 * mirror its accepted proposal.
+	 */
 	larval_child->sa.st_v2_create_child_sa_proposals =
-		get_v2_CREATE_CHILD_SA_new_child_proposals(ike, larval_child, verbose);
+		get_v2_CREATE_CHILD_SA_additional_child_proposals(initial_sa, verbose);
 	larval_child->sa.st_pfs_kem =
 		ikev2_proposals_first_kem(larval_child->sa.st_v2_create_child_sa_proposals, verbose);
 
@@ -1338,8 +1343,29 @@ stf_status process_v2_CREATE_CHILD_SA_new_child_request(struct ike_sa *ike,
 				STATE_V2_NEW_CHILD_R0);
 	struct verbose verbose = VERBOSE(DEBUG_STREAM, larval_child->sa.logger, NULL);
 
-	larval_child->sa.st_v2_create_child_sa_proposals =
-		get_v2_CREATE_CHILD_SA_new_child_proposals(ike, larval_child, verbose);
+	/*
+	 * RFC 9611 Section 3: an Additional Child SA must be negotiated
+	 * with identical Child SA properties to the Initial Child SA.
+	 */
+	{
+		struct connection *cc = ike->sa.st_connection;
+		struct child_sa *initial_sa = NULL;
+		if (md->pd[PD_v2N_SA_RESOURCE_INFO] != NULL &&
+		    connection_resource_type(cc) != RESOURCE_TYPE_NONE &&
+		    cc->established_child_sa != SOS_NOBODY) {
+			struct state *st = state_by_serialno(cc->established_child_sa);
+			if (st != NULL && IS_CHILD_SA(st)) {
+				initial_sa = pexpect_child_sa(st);
+			}
+		}
+		if (initial_sa != NULL && initial_sa->sa.st_v2_accepted_proposal != NULL) {
+			larval_child->sa.st_v2_create_child_sa_proposals =
+				get_v2_CREATE_CHILD_SA_additional_child_proposals(initial_sa, verbose);
+		} else {
+			larval_child->sa.st_v2_create_child_sa_proposals =
+				get_v2_CREATE_CHILD_SA_new_child_proposals(ike, larval_child, verbose);
+		}
+	}
 
 	/* state m/c created CHILD SA */
 	pexpect(larval_child->sa.st_v2_ike_pred == SOS_NOBODY);
