@@ -65,6 +65,7 @@ struct authby {
 #define AUTHBY_EDDSA				\
 	AUTHBY_EDDSA_BLOB /*only does blobs*/
 
+#ifdef USE_MLDSA
 #define AUTHBY_MLDSA_44_BLOB			\
 	.authby[AUTH_MLDSA_44_BLOB] = true
 #define AUTHBY_MLDSA_65_BLOB			\
@@ -77,6 +78,7 @@ struct authby {
 	AUTHBY_MLDSA_87_BLOB
 #define AUTHBY_MLDSA				\
 	AUTHBY_MLDSA_BLOB /*only does blobs*/
+#endif
 
 #define AUTHBY_RSASIG_IKEv1			\
 	.authby[AUTH_RSASIG_IKEv1] = true
