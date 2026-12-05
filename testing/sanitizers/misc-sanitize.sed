@@ -55,3 +55,7 @@ s/scope global nodad/scope global/g
 /^plugin '[^']*': failed to load - .*_plugin_create not found and no plugin file available$/d
 /^agent plugin requires CAP_SETUID\/CAP_SETGID capability$/d
 /^plugin 'agent': failed to load - agent_plugin_create returned NULL$/d
+
+# swanctl on Debian/Ubuntu reports paths under /etc/swanctl; the
+# reference output uses the Fedora layout, /etc/strongswan/swanctl
+s|^\(loaded .* from '\)/etc/swanctl/|\1/etc/strongswan/swanctl/|
