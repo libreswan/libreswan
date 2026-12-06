@@ -1370,16 +1370,31 @@ stf_status process_v2_CREATE_CHILD_SA_new_child_request(struct ike_sa *ike,
 	/*
 	 * RFC 9611 Section 3: an Additional Child SA must be negotiated
 	 * with identical Child SA properties to the Initial Child SA.
+	 *
+	 * Find the Initial Child SA by searching THIS IKE SA's children,
+	 * not through the connection: when several connections share the
+	 * same IPs the IKE SA can be oriented to a connection without
+	 * clones= while the Initial Child SA switched to the per-resource
+	 * connection during IKE_AUTH.
 	 */
 	{
-		struct connection *cc = ike->sa.st_connection;
 		struct child_sa *initial_sa = NULL;
-		if (md->pd[PD_v2N_SA_RESOURCE_INFO] != NULL &&
-		    connection_resource_type(cc) != RESOURCE_TYPE_NONE &&
-		    cc->established_child_sa != SOS_NOBODY) {
-			struct state *st = state_by_serialno(cc->established_child_sa);
-			if (st != NULL && IS_CHILD_SA(st)) {
-				initial_sa = pexpect_child_sa(st);
+		if (md->pd[PD_v2N_SA_RESOURCE_INFO] != NULL) {
+			struct state_filter sf = {
+				.clonedfrom = ike->sa.st_serialno,
+				.search = {
+					.order = NEW2OLD,
+					.where = HERE,
+				},
+			};
+			while (next_state(&sf)) {
+				struct child_sa *ch = IS_CHILD_SA(sf.st) ? pexpect_child_sa(sf.st) : NULL;
+				if (ch != NULL &&
+				    ch->sa.st_v2_resource_info.state == RESOURCE_INFO_DONE &&
+				    ch->sa.st_v2_resource_info.resource_id == RESOURCE_ID_NONE) {
+					initial_sa = ch;
+					break;
+				}
 			}
 		}
 		if (initial_sa != NULL && initial_sa->sa.st_v2_accepted_proposal != NULL) {
