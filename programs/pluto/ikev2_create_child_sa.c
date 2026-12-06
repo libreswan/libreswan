@@ -1075,6 +1075,8 @@ stf_status process_v2_CREATE_CHILD_SA_rekey_child_request(struct ike_sa *ike,
 		     "rekeyed Child SA inherits resource binding %u from "PRI_SO,
 		     larval_child->sa.st_v2_resource_info.resource_id,
 		     pri_so(predecessor->sa.st_serialno));
+	} else if (predecessor->sa.st_v2_resource_info.state == RESOURCE_INFO_DONE) {
+		larval_child->sa.st_v2_resource_info.state = RESOURCE_INFO_DONE;
 	}
 
 	larval_child->sa.st_v2_create_child_sa_proposals =
