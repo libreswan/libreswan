@@ -1,0 +1,1 @@
+separate-transports=yes: IKE_SA_INIT over UDP, then the initiator switches to TCP.
