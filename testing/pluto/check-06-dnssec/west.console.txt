@@ -29,14 +29,14 @@ west #
  dig +short @192.1.2.254 east.testing.libreswan.org
 192.1.2.23
 west #
- dig +short @192.1.2.254 chaos version.server txt
-"unbound 1.26.0"
+ dig +short @192.1.2.254 chaos version.server txt | sed -e 's/\.[0-9]*"/.X"/'
+"unbound 1.26.X"
 west #
  dig +short @192.1.2.254 -p 5353 east.testing.libreswan.org
 192.1.2.23
 west #
- dig +short @192.1.2.254 -p 5353 chaos version.server txt
-"NSD 4.15.1"
+ dig +short @192.1.2.254 -p 5353 chaos version.server txt | sed -e 's/\.[0-9]*"/.X"/'
+"NSD 4.15.X"
 west #
  echo done
 done

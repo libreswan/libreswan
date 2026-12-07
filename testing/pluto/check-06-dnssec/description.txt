@@ -1,4 +1,4 @@
-Check that NIC's DNSSEC NIC works from EAST/WEST.
+Check NIC's DNSSEC; demonstrate how to add new records
 
-In addition, demonstrate an update and then re-sign of
-right.testing.libreswan.org.
+In addition to checking IP addresses; demonstrate how to add/update
+the new record right.testing.libreswan.org.
