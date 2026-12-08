@@ -244,9 +244,24 @@ void initiate_ondemand(const struct kernel_acquire *b)
 			connection_delref(&cp, b->logger);
 			return;
 		}
+		/*
+		 * Remember the CPU so that, once the Initial Child
+		 * SA is up, only this CPU's Additional Child SA is
+		 * created and not one for every CPU.
+		 */
+		if (b->cpu_id < PENDING_CPU_ACQUIRE_MAX) {
+			cp->pending_cpu_acquire[b->cpu_id / 64] |= UINT64_C(1) << (b->cpu_id % 64);
+		}
 		ldbg(cp->logger,
 		     "per-CPU ACQUIRE for CPU %u but no established Initial Child SA; bringing connection up",
 		     b->cpu_id);
+	} else if (!b->by_acquire) {
+		/* whack --initiate: bring up everything */
+		memset(cp->pending_cpu_acquire, 0, sizeof(cp->pending_cpu_acquire));
+		cp->cpu_ondemand_initial = false;
+	} else if (connection_resource_type(cp) == RESOURCE_TYPE_CPU) {
+		/* first ACQUIRE: no SA yet so the kernel gives no CPU id */
+		cp->cpu_ondemand_initial = true;
 	}
 
 	if (b->by_acquire) {

@@ -1454,10 +1454,33 @@ v2_notification_t process_v2_IKE_AUTH_response_child_payloads(struct ike_sa *ike
 				requested, num_to_create, num_to_create);
 		}
 
+		/*
+		 * If the connection was brought up by per-CPU
+		 * on-demand ACQUIREs, only create the Additional
+		 * Child SAs for the CPUs that asked; the rest are
+		 * created on demand.  Otherwise (up, auto=start)
+		 * create them all.
+		 */
+		bool any_acquired = false;
+		for (unsigned int w = 0; w < elemsof(cc->pending_cpu_acquire); w++) {
+			if (cc->pending_cpu_acquire[w] != 0) {
+				any_acquired = true;
+			}
+		}
+		bool on_demand = ((any_acquired || cc->cpu_ondemand_initial) &&
+				  resource_type == RESOURCE_TYPE_CPU);
+
 		for (unsigned int i = 0; i < num_to_create; i++) {
+			if (on_demand &&
+			    (i >= PENDING_CPU_ACQUIRE_MAX ||
+			     !(cc->pending_cpu_acquire[i / 64] & (UINT64_C(1) << (i % 64))))) {
+				continue;
+			}
 			llog_sa(RC_LOG, child, "creating Additional Child SA %u", i);
 			submit_v2_CREATE_CHILD_SA_additional_child(ike, child, resource_type, i);
 		}
+		memset(cc->pending_cpu_acquire, 0, sizeof(cc->pending_cpu_acquire));
+		cc->cpu_ondemand_initial = false;
 
 	} else if (response_md->v2N_status[v2N_status_SA_RESOURCE_INFO] != NULL) {
 		/* peer echoed SA_RESOURCE_INFO we never sent - ignore */

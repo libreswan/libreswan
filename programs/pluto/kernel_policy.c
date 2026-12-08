@@ -260,6 +260,14 @@ static struct kernel_policy kernel_policy_from_state(const struct child_sa *chil
 								    &nic_offload,
 								    child->sa.logger,
 								    where);
+	/*
+	 * RFC 9611: keep asking for per-CPU ACQUIREs after the
+	 * Initial Child SA is installed (the kernel only reports a
+	 * CPU id once an SA already exists), as strongSwan does.
+	 */
+	kernel_policy.cpu_acquire =
+		(direction == DIRECTION_OUTBOUND &&
+		 connection_resource_type(child->sa.st_connection) == RESOURCE_TYPE_CPU);
 	return kernel_policy;
 }
 

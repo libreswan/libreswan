@@ -2277,7 +2277,7 @@ static void netlink_acquire(struct nlmsghdr *n, struct logger *logger)
 			}
 			break;
 		}
-#ifdef XFRMA_SA_PCPU
+		/* XFRMA_SA_PCPU is an enum, not a macro: no #ifdef */
 		case XFRMA_SA_PCPU:
 		{
 			/* RFC 9611: per-CPU ACQUIRE carries the CPU id */
@@ -2286,7 +2286,6 @@ static void netlink_acquire(struct nlmsghdr *n, struct logger *logger)
 			     (uintmax_t) acquire_cpu_id);
 			break;
 		}
-#endif
 		case XFRMA_POLICY_TYPE:
 		{
 			/* discard */
