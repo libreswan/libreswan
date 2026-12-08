@@ -2747,6 +2747,11 @@ void ISAKMP_SA_established(struct ike_sa *ike)
 	connection_establish_ike(ike, HERE);
 }
 
+bool in_v1_isakmp_sa_established_state(const struct finite_state *st)
+{
+	return LHAS(V1_ISAKMP_SA_ESTABLISHED_STATES, st->kind);
+}
+
 /*
  * Return the established ISAKMP SA that can send messages (such as
  * Delete or DPD) for the established state.
@@ -2787,7 +2792,7 @@ struct ike_sa *established_isakmp_sa_for_state(struct state *st,
 	}
 
 	struct ike_sa *isakmp = find_ike_sa_by_connection(st->st_connection,
-							  V1_ISAKMP_SA_ESTABLISHED_STATES,
+							  in_v1_isakmp_sa_established_state,
 							  viable_parent);
 	if (isakmp == NULL) {
 		ldbg(st->logger,

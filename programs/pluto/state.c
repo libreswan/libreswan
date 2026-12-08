@@ -1535,7 +1535,7 @@ struct child_sa *find_v2_child_sa_by_outbound_spi(struct ike_sa *ike,
 }
 
 struct ike_sa *find_ike_sa_by_connection(const struct connection *c,
-					 lset_t ok_states,
+					 in_valid_state_predicate *in_valid_state,
 					 bool viable_parent)
 {
 	struct ike_sa *best = NULL;
@@ -1555,7 +1555,7 @@ struct ike_sa *find_ike_sa_by_connection(const struct connection *c,
 		if (!connections_can_share_parent(c, st->st_connection)) {
 			continue;
 		}
-		if (!LHAS(ok_states, st->st_state->kind)) {
+		if (!in_valid_state(st->st_state)) {
 			continue;
 		}
 		/*
@@ -1582,19 +1582,34 @@ struct ike_sa *find_ike_sa_by_connection(const struct connection *c,
 	return best;
 }
 
+#ifdef USE_IKEv1
+static inline bool in_v1_viable_parent_state(const struct finite_state *st)
+{
+	return LHAS((V1_ISAKMP_SA_ESTABLISHED_STATES |
+		     V1_PHASE1_INITIATOR_STATES),
+		    st->kind);
+}
+#endif
+
+static inline bool in_v2_viable_parent_state(const struct finite_state *st)
+{
+	return LHAS((LELEM(STATE_V2_ESTABLISHED_IKE_SA) |
+		     IKEV2_ISAKMP_INITIATOR_STATES),
+		    st->kind);
+}
+
 struct ike_sa *find_viable_parent_for_connection(const struct connection *c)
 {
-	lset_t ok_states;
+	in_valid_state_predicate *in_valid_state;
+
 	switch (c->config->ike_info->version) {
 #ifdef USE_IKEv1
 	case IKEv1:
-		ok_states = (V1_ISAKMP_SA_ESTABLISHED_STATES |
-			     V1_PHASE1_INITIATOR_STATES);
+		in_valid_state = in_v1_viable_parent_state;
 		break;
 #endif
 	case IKEv2:
-		ok_states = (LELEM(STATE_V2_ESTABLISHED_IKE_SA) |
-			     IKEV2_ISAKMP_INITIATOR_STATES);
+		in_valid_state = in_v2_viable_parent_state;
 		break;
 	default:
 		bad_enum(c->logger, &ike_version_names, c->config->ike_info->version);
@@ -1638,11 +1653,11 @@ struct ike_sa *find_viable_parent_for_connection(const struct connection *c)
 		} else {
 			if (st->st_sa_role != SA_INITIATOR) {
 				PEXPECT(st->logger,
-					!LHAS(ok_states, st->st_state->kind));
+					!in_valid_state(st->st_state));
 				continue;
 			}
 			PEXPECT(st->logger,
-				LHAS(ok_states, st->st_state->kind));
+				in_valid_state(st->st_state));
 		}
 		/* better? */
 		if (best != NULL && best->sa.st_serialno >= st->st_serialno) {
