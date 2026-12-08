@@ -674,9 +674,6 @@ extern const struct enum_names perspective_names;
 #define IS_V1_ISAKMP_SA_ESTABLISHED(ST)					\
 	((LELEM((ST)->st_state->kind) & V1_ISAKMP_SA_ESTABLISHED_STATES) != LEMPTY)
 
-#define IS_ISAKMP_SA_ESTABLISHED(ST)					\
-	((LELEM((ST)->st_state->kind) & V1_ISAKMP_SA_ESTABLISHED_STATES) != LEMPTY)
-
 #define IS_V1_ISAKMP_SA(ST) ((ST)->st_ike_version == IKEv1 && (ST)->st_clonedfrom == SOS_NOBODY)
 #define IS_ISAKMP_SA(ST) ((ST)->st_ike_version == IKEv1 && (ST)->st_clonedfrom == SOS_NOBODY)
 
@@ -721,7 +718,7 @@ extern const struct enum_names perspective_names;
 #define IS_PARENT_SA(ST) ((ST)->st_clonedfrom == SOS_NOBODY) /* IKEv1 or IKEv2 */
 
 #ifdef USE_IKEv1
-#define IS_PARENT_SA_ESTABLISHED(ST) (IS_IKE_SA_ESTABLISHED(ST) || IS_ISAKMP_SA_ESTABLISHED(ST))
+#define IS_PARENT_SA_ESTABLISHED(ST) (IS_IKE_SA_ESTABLISHED(ST) || IS_V1_ISAKMP_SA_ESTABLISHED(ST))
 #else
 #define IS_PARENT_SA_ESTABLISHED(ST) IS_IKE_SA_ESTABLISHED(ST)
 #endif
