@@ -42,7 +42,7 @@ src 192.1.2.23 dst 192.1.2.45
 	anti-replay esn context:
 	 seq-hi 0x0, seq 0xXX, oseq-hi 0x0, oseq 0xXX
 	 replay_window 128, bitmap-length 4
-	 00000000 00000000 00000000 XXXXXXXX
+	 00000000 00000000 00000000 00000000
 	dir in
 src 192.1.2.23 dst 192.1.2.45
 	proto esp spi 0xSPISPI reqid REQID mode tunnel
@@ -52,7 +52,7 @@ src 192.1.2.23 dst 192.1.2.45
 	anti-replay esn context:
 	 seq-hi 0x0, seq 0xXX, oseq-hi 0x0, oseq 0xXX
 	 replay_window 128, bitmap-length 4
-	 00000000 00000000 00000000 XXXXXXXX
+	 00000000 00000000 00000000 00000000
 	dir in
 src 192.1.2.23 dst 192.1.2.45
 	proto esp spi 0xSPISPI reqid REQID mode tunnel
@@ -62,7 +62,7 @@ src 192.1.2.23 dst 192.1.2.45
 	anti-replay esn context:
 	 seq-hi 0x0, seq 0xXX, oseq-hi 0x0, oseq 0xXX
 	 replay_window 128, bitmap-length 4
-	 00000000 00000000 00000000 XXXXXXXX
+	 00000000 00000000 00000000 00000000
 	dir in
 src 192.1.2.23 dst 192.1.2.45
 	proto esp spi 0xSPISPI reqid REQID mode tunnel
@@ -72,7 +72,7 @@ src 192.1.2.23 dst 192.1.2.45
 	anti-replay esn context:
 	 seq-hi 0x0, seq 0xXX, oseq-hi 0x0, oseq 0xXX
 	 replay_window 128, bitmap-length 4
-	 00000000 00000000 00000000 XXXXXXXX
+	 00000000 00000000 00000000 00000000
 	dir in
 src 192.1.2.23 dst 192.1.2.45
 	proto esp spi 0xSPISPI reqid REQID mode tunnel
@@ -82,7 +82,7 @@ src 192.1.2.23 dst 192.1.2.45
 	anti-replay esn context:
 	 seq-hi 0x0, seq 0xXX, oseq-hi 0x0, oseq 0xXX
 	 replay_window 128, bitmap-length 4
-	 00000000 00000000 00000000 XXXXXXXX
+	 00000000 00000000 00000000 00000000
 	dir in
 src 192.1.2.23 dst 192.1.2.45
 	proto esp spi 0xSPISPI reqid REQID mode tunnel
@@ -92,7 +92,7 @@ src 192.1.2.23 dst 192.1.2.45
 	anti-replay esn context:
 	 seq-hi 0x0, seq 0xXX, oseq-hi 0x0, oseq 0xXX
 	 replay_window 128, bitmap-length 4
-	 00000000 00000000 00000000 XXXXXXXX
+	 00000000 00000000 00000000 00000000
 	dir in
 src 192.1.2.23 dst 192.1.2.45
 	proto esp spi 0xSPISPI reqid REQID mode tunnel
@@ -102,7 +102,7 @@ src 192.1.2.23 dst 192.1.2.45
 	anti-replay esn context:
 	 seq-hi 0x0, seq 0xXX, oseq-hi 0x0, oseq 0xXX
 	 replay_window 128, bitmap-length 4
-	 00000000 00000000 00000000 XXXXXXXX
+	 00000000 00000000 00000000 00000000
 	dir in
 src 192.1.2.23 dst 192.1.2.45
 	proto esp spi 0xSPISPI reqid REQID mode tunnel
@@ -112,7 +112,7 @@ src 192.1.2.23 dst 192.1.2.45
 	anti-replay esn context:
 	 seq-hi 0x0, seq 0xXX, oseq-hi 0x0, oseq 0xXX
 	 replay_window 128, bitmap-length 4
-	 00000000 00000000 00000000 XXXXXXXX
+	 00000000 00000000 00000000 00000000
 	dir in
 src 192.1.2.23 dst 192.1.2.45
 	proto esp spi 0xSPISPI reqid REQID mode tunnel
@@ -122,7 +122,7 @@ src 192.1.2.23 dst 192.1.2.45
 	anti-replay esn context:
 	 seq-hi 0x0, seq 0xXX, oseq-hi 0x0, oseq 0xXX
 	 replay_window 128, bitmap-length 4
-	 00000000 00000000 00000000 XXXXXXXX
+	 00000000 00000000 00000000 00000000
 	dir in
 src 192.1.2.23 dst 192.1.2.45
 	proto esp spi 0xSPISPI reqid REQID mode tunnel
@@ -132,7 +132,7 @@ src 192.1.2.23 dst 192.1.2.45
 	anti-replay esn context:
 	 seq-hi 0x0, seq 0xXX, oseq-hi 0x0, oseq 0xXX
 	 replay_window 128, bitmap-length 4
-	 00000000 00000000 00000000 XXXXXXXX
+	 00000000 00000000 00000000 00000000
 	dir in
 src 192.1.2.23 dst 192.1.2.45
 	proto esp spi 0xSPISPI reqid REQID mode tunnel
@@ -142,7 +142,7 @@ src 192.1.2.23 dst 192.1.2.45
 	anti-replay esn context:
 	 seq-hi 0x0, seq 0xXX, oseq-hi 0x0, oseq 0xXX
 	 replay_window 128, bitmap-length 4
-	 00000000 00000000 00000000 XXXXXXXX
+	 00000000 00000000 00000000 00000000
 	dir in
 src 192.1.2.23 dst 192.1.2.45
 	proto esp spi 0xSPISPI reqid REQID mode tunnel
@@ -152,7 +152,7 @@ src 192.1.2.23 dst 192.1.2.45
 	anti-replay esn context:
 	 seq-hi 0x0, seq 0xXX, oseq-hi 0x0, oseq 0xXX
 	 replay_window 128, bitmap-length 4
-	 00000000 00000000 00000000 XXXXXXXX
+	 00000000 00000000 00000000 00000000
 	dir in
 src 192.1.2.23 dst 192.1.2.45
 	proto esp spi 0xSPISPI reqid REQID mode tunnel
@@ -162,7 +162,7 @@ src 192.1.2.23 dst 192.1.2.45
 	anti-replay esn context:
 	 seq-hi 0x0, seq 0xXX, oseq-hi 0x0, oseq 0xXX
 	 replay_window 128, bitmap-length 4
-	 00000000 00000000 00000000 XXXXXXXX
+	 00000000 00000000 00000000 00000000
 	dir in
 src 192.1.2.23 dst 192.1.2.45
 	proto esp spi 0xSPISPI reqid REQID mode tunnel
@@ -172,7 +172,7 @@ src 192.1.2.23 dst 192.1.2.45
 	anti-replay esn context:
 	 seq-hi 0x0, seq 0xXX, oseq-hi 0x0, oseq 0xXX
 	 replay_window 128, bitmap-length 4
-	 00000000 00000000 00000000 XXXXXXXX
+	 00000000 00000000 00000000 00000000
 	dir in
 src 192.1.2.23 dst 192.1.2.45
 	proto esp spi 0xSPISPI reqid REQID mode tunnel
@@ -182,7 +182,7 @@ src 192.1.2.23 dst 192.1.2.45
 	anti-replay esn context:
 	 seq-hi 0x0, seq 0xXX, oseq-hi 0x0, oseq 0xXX
 	 replay_window 128, bitmap-length 4
-	 00000000 00000000 00000000 XXXXXXXX
+	 00000000 00000000 00000000 00000000
 	dir in
 src 192.1.2.23 dst 192.1.2.45
 	proto esp spi 0xSPISPI reqid REQID mode tunnel
@@ -192,7 +192,7 @@ src 192.1.2.23 dst 192.1.2.45
 	anti-replay esn context:
 	 seq-hi 0x0, seq 0xXX, oseq-hi 0x0, oseq 0xXX
 	 replay_window 128, bitmap-length 4
-	 00000000 00000000 00000000 XXXXXXXX
+	 00000000 00000000 00000000 00000000
 	dir in
 src 192.1.2.24 dst 192.1.2.46
 	proto esp spi 0xSPISPI reqid REQID mode tunnel
@@ -202,7 +202,7 @@ src 192.1.2.24 dst 192.1.2.46
 	anti-replay esn context:
 	 seq-hi 0x0, seq 0xXX, oseq-hi 0x0, oseq 0xXX
 	 replay_window 128, bitmap-length 4
-	 00000000 00000000 00000000 XXXXXXXX
+	 00000000 00000000 00000000 00000000
 	dir in
 src 192.1.2.24 dst 192.1.2.46
 	proto esp spi 0xSPISPI reqid REQID mode tunnel
@@ -212,7 +212,7 @@ src 192.1.2.24 dst 192.1.2.46
 	anti-replay esn context:
 	 seq-hi 0x0, seq 0xXX, oseq-hi 0x0, oseq 0xXX
 	 replay_window 128, bitmap-length 4
-	 00000000 00000000 00000000 XXXXXXXX
+	 00000000 00000000 00000000 00000000
 	dir in
 src 192.1.2.24 dst 192.1.2.46
 	proto esp spi 0xSPISPI reqid REQID mode tunnel
@@ -222,7 +222,7 @@ src 192.1.2.24 dst 192.1.2.46
 	anti-replay esn context:
 	 seq-hi 0x0, seq 0xXX, oseq-hi 0x0, oseq 0xXX
 	 replay_window 128, bitmap-length 4
-	 00000000 00000000 00000000 XXXXXXXX
+	 00000000 00000000 00000000 00000000
 	dir in
 src 192.1.2.24 dst 192.1.2.46
 	proto esp spi 0xSPISPI reqid REQID mode tunnel
@@ -232,7 +232,7 @@ src 192.1.2.24 dst 192.1.2.46
 	anti-replay esn context:
 	 seq-hi 0x0, seq 0xXX, oseq-hi 0x0, oseq 0xXX
 	 replay_window 128, bitmap-length 4
-	 00000000 00000000 00000000 XXXXXXXX
+	 00000000 00000000 00000000 00000000
 	dir in
 src 192.1.2.24 dst 192.1.2.46
 	proto esp spi 0xSPISPI reqid REQID mode tunnel
@@ -242,7 +242,7 @@ src 192.1.2.24 dst 192.1.2.46
 	anti-replay esn context:
 	 seq-hi 0x0, seq 0xXX, oseq-hi 0x0, oseq 0xXX
 	 replay_window 128, bitmap-length 4
-	 00000000 00000000 00000000 XXXXXXXX
+	 00000000 00000000 00000000 00000000
 	dir in
 src 192.1.2.24 dst 192.1.2.46
 	proto esp spi 0xSPISPI reqid REQID mode tunnel
@@ -252,7 +252,7 @@ src 192.1.2.24 dst 192.1.2.46
 	anti-replay esn context:
 	 seq-hi 0x0, seq 0xXX, oseq-hi 0x0, oseq 0xXX
 	 replay_window 128, bitmap-length 4
-	 00000000 00000000 00000000 XXXXXXXX
+	 00000000 00000000 00000000 00000000
 	dir in
 src 192.1.2.24 dst 192.1.2.46
 	proto esp spi 0xSPISPI reqid REQID mode tunnel
@@ -262,7 +262,7 @@ src 192.1.2.24 dst 192.1.2.46
 	anti-replay esn context:
 	 seq-hi 0x0, seq 0xXX, oseq-hi 0x0, oseq 0xXX
 	 replay_window 128, bitmap-length 4
-	 00000000 00000000 00000000 XXXXXXXX
+	 00000000 00000000 00000000 00000000
 	dir in
 src 192.1.2.24 dst 192.1.2.46
 	proto esp spi 0xSPISPI reqid REQID mode tunnel
@@ -272,7 +272,7 @@ src 192.1.2.24 dst 192.1.2.46
 	anti-replay esn context:
 	 seq-hi 0x0, seq 0xXX, oseq-hi 0x0, oseq 0xXX
 	 replay_window 128, bitmap-length 4
-	 00000000 00000000 00000000 XXXXXXXX
+	 00000000 00000000 00000000 00000000
 	dir in
 src 192.1.2.24 dst 192.1.2.46
 	proto esp spi 0xSPISPI reqid REQID mode tunnel
@@ -282,7 +282,7 @@ src 192.1.2.24 dst 192.1.2.46
 	anti-replay esn context:
 	 seq-hi 0x0, seq 0xXX, oseq-hi 0x0, oseq 0xXX
 	 replay_window 128, bitmap-length 4
-	 00000000 00000000 00000000 XXXXXXXX
+	 00000000 00000000 00000000 00000000
 	dir in
 src 192.1.2.24 dst 192.1.2.46
 	proto esp spi 0xSPISPI reqid REQID mode tunnel
@@ -292,7 +292,7 @@ src 192.1.2.24 dst 192.1.2.46
 	anti-replay esn context:
 	 seq-hi 0x0, seq 0xXX, oseq-hi 0x0, oseq 0xXX
 	 replay_window 128, bitmap-length 4
-	 00000000 00000000 00000000 XXXXXXXX
+	 00000000 00000000 00000000 00000000
 	dir in
 src 192.1.2.24 dst 192.1.2.46
 	proto esp spi 0xSPISPI reqid REQID mode tunnel
@@ -302,7 +302,7 @@ src 192.1.2.24 dst 192.1.2.46
 	anti-replay esn context:
 	 seq-hi 0x0, seq 0xXX, oseq-hi 0x0, oseq 0xXX
 	 replay_window 128, bitmap-length 4
-	 00000000 00000000 00000000 XXXXXXXX
+	 00000000 00000000 00000000 00000000
 	dir in
 src 192.1.2.24 dst 192.1.2.46
 	proto esp spi 0xSPISPI reqid REQID mode tunnel
@@ -312,7 +312,7 @@ src 192.1.2.24 dst 192.1.2.46
 	anti-replay esn context:
 	 seq-hi 0x0, seq 0xXX, oseq-hi 0x0, oseq 0xXX
 	 replay_window 128, bitmap-length 4
-	 00000000 00000000 00000000 XXXXXXXX
+	 00000000 00000000 00000000 00000000
 	dir in
 src 192.1.2.24 dst 192.1.2.46
 	proto esp spi 0xSPISPI reqid REQID mode tunnel
@@ -322,7 +322,7 @@ src 192.1.2.24 dst 192.1.2.46
 	anti-replay esn context:
 	 seq-hi 0x0, seq 0xXX, oseq-hi 0x0, oseq 0xXX
 	 replay_window 128, bitmap-length 4
-	 00000000 00000000 00000000 XXXXXXXX
+	 00000000 00000000 00000000 00000000
 	dir in
 src 192.1.2.24 dst 192.1.2.46
 	proto esp spi 0xSPISPI reqid REQID mode tunnel
@@ -332,7 +332,7 @@ src 192.1.2.24 dst 192.1.2.46
 	anti-replay esn context:
 	 seq-hi 0x0, seq 0xXX, oseq-hi 0x0, oseq 0xXX
 	 replay_window 128, bitmap-length 4
-	 00000000 00000000 00000000 XXXXXXXX
+	 00000000 00000000 00000000 00000000
 	dir in
 src 192.1.2.24 dst 192.1.2.46
 	proto esp spi 0xSPISPI reqid REQID mode tunnel
@@ -342,7 +342,7 @@ src 192.1.2.24 dst 192.1.2.46
 	anti-replay esn context:
 	 seq-hi 0x0, seq 0xXX, oseq-hi 0x0, oseq 0xXX
 	 replay_window 128, bitmap-length 4
-	 00000000 00000000 00000000 XXXXXXXX
+	 00000000 00000000 00000000 00000000
 	dir in
 src 192.1.2.24 dst 192.1.2.46
 	proto esp spi 0xSPISPI reqid REQID mode tunnel
@@ -352,7 +352,7 @@ src 192.1.2.24 dst 192.1.2.46
 	anti-replay esn context:
 	 seq-hi 0x0, seq 0xXX, oseq-hi 0x0, oseq 0xXX
 	 replay_window 128, bitmap-length 4
-	 00000000 00000000 00000000 XXXXXXXX
+	 00000000 00000000 00000000 00000000
 	dir in
 src 192.1.2.25 dst 192.1.2.47
 	proto esp spi 0xSPISPI reqid REQID mode tunnel
@@ -362,7 +362,7 @@ src 192.1.2.25 dst 192.1.2.47
 	anti-replay esn context:
 	 seq-hi 0x0, seq 0xXX, oseq-hi 0x0, oseq 0xXX
 	 replay_window 128, bitmap-length 4
-	 00000000 00000000 00000000 XXXXXXXX
+	 00000000 00000000 00000000 00000000
 	dir in
 src 192.1.2.26 dst 192.1.2.48
 	proto esp spi 0xSPISPI reqid REQID mode tunnel
@@ -372,7 +372,7 @@ src 192.1.2.26 dst 192.1.2.48
 	anti-replay esn context:
 	 seq-hi 0x0, seq 0xXX, oseq-hi 0x0, oseq 0xXX
 	 replay_window 128, bitmap-length 4
-	 00000000 00000000 00000000 XXXXXXXX
+	 00000000 00000000 00000000 00000000
 	dir in
 src 192.1.2.27 dst 192.1.2.49
 	proto esp spi 0xSPISPI reqid REQID mode tunnel
@@ -382,7 +382,7 @@ src 192.1.2.27 dst 192.1.2.49
 	anti-replay esn context:
 	 seq-hi 0x0, seq 0xXX, oseq-hi 0x0, oseq 0xXX
 	 replay_window 128, bitmap-length 4
-	 00000000 00000000 00000000 XXXXXXXX
+	 00000000 00000000 00000000 00000000
 	dir in
 src 192.1.2.28 dst 192.1.2.50
 	proto esp spi 0xSPISPI reqid REQID mode tunnel
@@ -392,7 +392,7 @@ src 192.1.2.28 dst 192.1.2.50
 	anti-replay esn context:
 	 seq-hi 0x0, seq 0xXX, oseq-hi 0x0, oseq 0xXX
 	 replay_window 128, bitmap-length 4
-	 00000000 00000000 00000000 XXXXXXXX
+	 00000000 00000000 00000000 00000000
 	dir in
 src 192.1.2.29 dst 192.1.2.51
 	proto esp spi 0xSPISPI reqid REQID mode tunnel
@@ -402,7 +402,7 @@ src 192.1.2.29 dst 192.1.2.51
 	anti-replay esn context:
 	 seq-hi 0x0, seq 0xXX, oseq-hi 0x0, oseq 0xXX
 	 replay_window 128, bitmap-length 4
-	 00000000 00000000 00000000 XXXXXXXX
+	 00000000 00000000 00000000 00000000
 	dir in
 src 192.1.2.45 dst 192.1.2.23
 	proto esp spi 0xSPISPI reqid REQID mode tunnel
