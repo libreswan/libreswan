@@ -47,7 +47,7 @@ jobs:
       # iproute2 formats "ip xfrm state" differently from the reference;
       # ikev2-ike-rekey-05 is left out as it is timing sensitive and
       # fails on the loaded runner)
-      TESTS: ${{ github.event.inputs.tests || 'check-0[12346789]*' 'ikev2-0* interop-ikev2-strongswan-01-[ae]* interop-ikev2-strongswan-0[2-689]* ikev1-rw-multiple-subnets x509-pluto-0* ikev2-ike-rekey-0[1-4]* ikev2-intermediate-*' }}
+      TESTS: ${{ github.event.inputs.tests || 'check-0[12346789]* ikev2-0* interop-ikev2-strongswan-01-[ae]* interop-ikev2-strongswan-0[2-689]* ikev1-rw-multiple-subnets x509-pluto-0* ikev2-ike-rekey-0[1-4]* ikev2-intermediate-*' }}
 
     steps:
       - name: Checkout repository
