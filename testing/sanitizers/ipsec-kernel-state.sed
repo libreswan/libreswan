@@ -65,10 +65,18 @@
 
   s/lastused .*/lastused YYYY-MM-DD HH:MM:SS/
 
+  / 00000000 00000000 00000000 00000000/! {
+     s/ [0-9a-z]\{8\}$/ XXXXXXXX/
+  }
+
+  # prevent stray packets from changing counters
+  s/\t seq-hi 0x0, seq [^,]*, oseq-hi 0x0, oseq .*$/\t seq-hi 0x0, seq 0xXX, oseq-hi 0x0, oseq 0xXX/g
+
+
   # ephemeral ports
   # - according to IANA: 49152-65535
   # - according to Linux: 32768-61000
-  # the below matches 30000-..  which is good enough
+  # the below matches 20000-..  which is good enough
   # but not good enough because fedora23 starts in the 29xxx range now :P
   s/ sport [2-6][0-9][0-9][0-9][0-9] / sport EPHEM /g
   s/ dport [2-6][0-9][0-9][0-9][0-9] / dport EPHEM /g;

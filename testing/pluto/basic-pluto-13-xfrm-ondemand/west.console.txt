@@ -67,13 +67,13 @@ src 192.1.2.23 dst 192.1.2.45
 	anti-replay esn context:
 	 seq-hi 0x0, seq 0xXX, oseq-hi 0x0, oseq 0xXX
 	 replay_window 128, bitmap-length 4
-	 00000000 00000000 00000000 XXXXXXXX 
+	 00000000 00000000 00000000 XXXXXXXX
 	dir in
 src 192.0.1.254 dst 192.0.2.254
 	proto esp spi 0x00000000 reqid REQID mode transport
-	replay-window 0 
+	replay-window 0
 	dir out
-	sel src 192.0.1.254/32 dst 192.0.2.254/32 proto icmp type 8 code 0 dev eth1 
+	sel src 192.0.1.254/32 dst 192.0.2.254/32 proto icmp type 8 code 0 dev eth1
 west #
  ipsec _kernel policy
 src 192.0.1.0/24 dst 192.0.2.0/24
@@ -98,9 +98,9 @@ west #
  ipsec _kernel state
 src 192.0.1.254 dst 192.0.2.254
 	proto esp spi 0x00000000 reqid REQID mode transport
-	replay-window 0 
+	replay-window 0
 	dir out
-	sel src 192.0.1.254/32 dst 192.0.2.254/32 proto icmp type 8 code 0 dev eth1 
+	sel src 192.0.1.254/32 dst 192.0.2.254/32 proto icmp type 8 code 0 dev eth1
 west #
  ipsec _kernel policy
 src 192.0.1.0/24 dst 192.0.2.0/24

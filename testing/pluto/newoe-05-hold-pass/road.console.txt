@@ -90,7 +90,7 @@ src 192.1.2.23 dst 192.1.3.209
 	anti-replay esn context:
 	 seq-hi 0x0, seq 0xXX, oseq-hi 0x0, oseq 0xXX
 	 replay_window 128, bitmap-length 4
-	 00000000 00000000 00000000 XXXXXXXX 
+	 00000000 00000000 00000000 XXXXXXXX
 	dir in
 road #
  ipsec _kernel policy
@@ -169,7 +169,7 @@ src 192.1.2.23 dst 192.1.3.209
 	anti-replay esn context:
 	 seq-hi 0x0, seq 0xXX, oseq-hi 0x0, oseq 0xXX
 	 replay_window 128, bitmap-length 4
-	 00000000 00000000 00000000 XXXXXXXX 
+	 00000000 00000000 00000000 XXXXXXXX
 	dir in
 road #
  ipsec _kernel policy
@@ -249,7 +249,7 @@ src 192.1.2.23 dst 192.1.3.209
 	anti-replay esn context:
 	 seq-hi 0x0, seq 0xXX, oseq-hi 0x0, oseq 0xXX
 	 replay_window 128, bitmap-length 4
-	 00000000 00000000 00000000 XXXXXXXX 
+	 00000000 00000000 00000000 XXXXXXXX
 	dir in
 road #
  ipsec _kernel policy
@@ -326,7 +326,7 @@ src 192.1.2.23 dst 192.1.3.209
 	anti-replay esn context:
 	 seq-hi 0x0, seq 0xXX, oseq-hi 0x0, oseq 0xXX
 	 replay_window 128, bitmap-length 4
-	 00000000 00000000 00000000 XXXXXXXX 
+	 00000000 00000000 00000000 XXXXXXXX
 	dir in
 road #
  ipsec _kernel policy
@@ -408,7 +408,7 @@ src 192.1.2.23 dst 192.1.3.209
 	anti-replay esn context:
 	 seq-hi 0x0, seq 0xXX, oseq-hi 0x0, oseq 0xXX
 	 replay_window 128, bitmap-length 4
-	 00000000 00000000 00000000 XXXXXXXX 
+	 00000000 00000000 00000000 XXXXXXXX
 	dir in
 road #
  ipsec _kernel policy

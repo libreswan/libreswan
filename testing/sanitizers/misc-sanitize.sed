@@ -35,10 +35,6 @@ s/unbound-control.[0-9]*:[0-9]*./unbound-control[XXXXXX:X] /g
 s/serial=[^;]*;token=libreswan/serial=XXXXXXXX;token=libreswan/g
 s/and is reassigned to slot .*$/and is reassigned to slot XXXXX/g
 
-# prevent stray packets from changing counters
-s/\t 00000000 00000000 00000000 .*$/\t 00000000 00000000 00000000 XXXXXXXX /g
-s/\t seq-hi 0x0, seq [^,]*, oseq-hi 0x0, oseq .*$/\t seq-hi 0x0, seq 0xXX, oseq-hi 0x0, oseq 0xXX/g
-
 # filter out ipsec auto deprecation warning
 /^WARNING: ipsec auto has been deprecated/d
 
