@@ -1920,12 +1920,14 @@ bool v2_notification_fatal(v2_notification_t n)
 		n == v2N_UNSUPPORTED_CRITICAL_PAYLOAD);
 }
 
+static bool in_pending_new_child_state(const struct finite_state *st) {
+	return st->kind == STATE_V2_NEW_CHILD_I1 ||
+		st->kind == STATE_V2_NEW_CHILD_I0 ||
+		st->kind == STATE_V2_NEW_CHILD_R0;
+}
+
 bool already_has_larval_v2_child(struct ike_sa *ike, const struct connection *c)
 {
-	const lset_t pending_states = (LELEM(STATE_V2_NEW_CHILD_I1) |
-				       LELEM(STATE_V2_NEW_CHILD_I0) |
-				       LELEM(STATE_V2_NEW_CHILD_R0));
-
 	struct state_filter sf = {
 		.search = {
 			.order = OLD2NEW,
@@ -1942,7 +1944,7 @@ bool already_has_larval_v2_child(struct ike_sa *ike, const struct connection *c)
 		struct state *st = sf.st;
 
 		/* larval child state? */
-		if (!LHAS(pending_states, st->st_state->kind)) {
+		if (!in_pending_new_child_state(st->st_state)) {
 			continue;
 		}
 		/*

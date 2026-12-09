@@ -2749,7 +2749,7 @@ void ISAKMP_SA_established(struct ike_sa *ike)
 
 bool in_v1_isakmp_sa_established_state(const struct finite_state *st)
 {
-	return LHAS(V1_ISAKMP_SA_ESTABLISHED_STATES, st->kind);
+	return IS_V1_ISAKMP_SA_ESTABLISHED_KIND(st->kind);
 }
 
 /*

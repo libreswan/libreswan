@@ -626,16 +626,19 @@ enum perspective {
 extern const struct enum_names perspective_names;
 
 #ifdef USE_IKEv1
-#define V1_PHASE1_INITIATOR_STATES  (LELEM(STATE_MAIN_I1) | \
-				     LELEM(STATE_MAIN_I2) | \
-				     LELEM(STATE_MAIN_I3) | \
-				     LELEM(STATE_MAIN_I4) | \
-				     LELEM(STATE_AGGR_I1) | \
-				     LELEM(STATE_AGGR_I2) | \
-				     LELEM(STATE_XAUTH_I0) |	\
-				     LELEM(STATE_XAUTH_I1) |	\
-				     LELEM(STATE_MODE_CFG_I1) | \
-				     LELEM(STATE_MODE_CFG_CLIENT_RESPONDING))
+#define IS_V1_PHASE1_INITIATOR_KIND(KIND)		\
+	((KIND) == STATE_MAIN_I1 ||			\
+	 (KIND) == STATE_MAIN_I2 ||			\
+	 (KIND) == STATE_MAIN_I3 ||			\
+	 (KIND) == STATE_MAIN_I4 ||			\
+	 (KIND) == STATE_AGGR_I1 ||			\
+	 (KIND) == STATE_AGGR_I2 ||			\
+	 (KIND) == STATE_XAUTH_I0 ||			\
+	 (KIND) == STATE_XAUTH_I1 ||			\
+	 (KIND) == STATE_MODE_CFG_I1 ||			\
+	 (KIND) == STATE_MODE_CFG_CLIENT_RESPONDING)
+
+#define IS_V1_PHASE1_INITIATOR(ST) IS_V1_PHASE1_INITIATOR_KIND((ST)->kind)
 
 #define IS_V1_PHASE1(ST) (STATE_MAIN_R0 <= (ST) && (ST) <= STATE_AGGR_R2)
 
@@ -643,62 +646,69 @@ extern const struct enum_names perspective_names;
 
 #define IS_V1_QUICK(ST) (STATE_QUICK_R0 <= (ST) && (ST) <= STATE_QUICK_R2)
 
-#define V1_ISAKMP_ENCRYPTED_STATES  (LRANGE(STATE_MAIN_R2, STATE_MAIN_I4) | \
-				     LRANGE(STATE_AGGR_R1, STATE_AGGR_R2) | \
-				     LRANGE(STATE_QUICK_R0, STATE_QUICK_R2) | \
-				     LELEM(STATE_INFO_PROTECTED) |	\
-				     LRANGE(STATE_XAUTH_R0, STATE_XAUTH_I1))
-
-#define IS_V1_ISAKMP_ENCRYPTED(ST) ((LELEM(ST) & V1_ISAKMP_ENCRYPTED_STATES) != LEMPTY)
+#define IS_V1_ISAKMP_ENCRYPTED(ST)				\
+	((STATE_MAIN_R2 <= (ST) && (ST) <= STATE_MAIN_I4) ||	\
+	 (STATE_AGGR_R1 <= (ST) && (ST) <= STATE_AGGR_R2) ||	\
+	 (STATE_QUICK_R0 <= (ST) && (ST) <= STATE_QUICK_R2) ||	\
+	 (ST) == STATE_INFO_PROTECTED ||			\
+	 (STATE_XAUTH_R0 <= (ST) && (ST) <= STATE_XAUTH_I1))
 
 /* ??? Is this really authenticate?  Even in xauth case? In STATE_INFO case? */
-#define IS_V1_ISAKMP_AUTHENTICATED(ST) (STATE_MAIN_R3 <= ((ST)->kind) && \
-					STATE_AGGR_R0 != ((ST)->kind) && \
-					STATE_AGGR_I1 != ((ST)->kind))
+#define IS_V1_ISAKMP_AUTHENTICATED_KIND(KIND) (STATE_MAIN_R3 <= (KIND) && \
+					       STATE_AGGR_R0 != (KIND) && \
+					       STATE_AGGR_I1 != (KIND))
 
-#define V1_ISAKMP_SA_ESTABLISHED_STATES  (LELEM(STATE_MAIN_R3) | \
-					  LELEM(STATE_MAIN_I4) | \
-					  LELEM(STATE_AGGR_I2) | \
-					  LELEM(STATE_AGGR_R2) | \
-					  LELEM(STATE_XAUTH_R0) |	\
-					  LELEM(STATE_XAUTH_R1) |	\
-					  LELEM(STATE_MODE_CFG_SERVER_WAITING_FOR_ACK) |	\
-					  LELEM(STATE_MODE_CFG_R0) |	\
-					  LELEM(STATE_MODE_CFG_R1) |	\
-					  LELEM(STATE_MODE_CFG_R2) |	\
-					  LELEM(STATE_MODE_CFG_I1) |	\
-					  LELEM(STATE_MODE_CFG_CLIENT_RESPONDING) |	\
-					  LELEM(STATE_XAUTH_I0) |	\
-					  LELEM(STATE_XAUTH_I1))
+#define IS_V1_ISAKMP_AUTHENTICATED(ST) IS_V1_ISAKMP_AUTHENTICATED_KIND((ST)->kind)
 
-#define IS_V1_ISAKMP_SA_ESTABLISHED(ST)					\
-	((LELEM((ST)->st_state->kind) & V1_ISAKMP_SA_ESTABLISHED_STATES) != LEMPTY)
+#define IS_V1_ISAKMP_SA_ESTABLISHED_KIND(KIND)			\
+	((KIND) == STATE_MAIN_R3 ||				\
+	 (KIND) == STATE_MAIN_I4 ||				\
+	 (KIND) == STATE_AGGR_I2 ||				\
+	 (KIND) == STATE_AGGR_R2 ||				\
+	 (KIND) == STATE_XAUTH_R0 ||				\
+	 (KIND) == STATE_XAUTH_R1 ||				\
+	 (KIND) == STATE_MODE_CFG_SERVER_WAITING_FOR_ACK ||	\
+	 (KIND) == STATE_MODE_CFG_R0 ||				\
+	 (KIND) == STATE_MODE_CFG_R1 ||				\
+	 (KIND) == STATE_MODE_CFG_R2 ||				\
+	 (KIND) == STATE_MODE_CFG_I1 ||				\
+	 (KIND) == STATE_MODE_CFG_CLIENT_RESPONDING ||		\
+	 (KIND) == STATE_XAUTH_I0 ||				\
+	 (KIND) == STATE_XAUTH_I1)
+
+#define IS_V1_ISAKMP_SA_ESTABLISHED(ST) IS_V1_ISAKMP_SA_ESTABLISHED_KIND((ST)->st_state->kind)
 
 #define IS_V1_ISAKMP_SA(ST) ((ST)->st_ike_version == IKEv1 && (ST)->st_clonedfrom == SOS_NOBODY)
 #define IS_ISAKMP_SA(ST) ((ST)->st_ike_version == IKEv1 && (ST)->st_clonedfrom == SOS_NOBODY)
 
-#define IS_V1_MODE_CFG_ESTABLISHED(ST) (((ST)->kind) == STATE_MODE_CFG_R2)
+#define IS_V1_MODE_CFG_ESTABLISHED_KIND(KIND) ((KIND) == STATE_MODE_CFG_R2)
+#define IS_V1_MODE_CFG_ESTABLISHED(ST) IS_V1_MODE_CFG_ESTABLISHED_KIND((ST)->kind)
 
 #else /* no IKEV1 */
 /* saves a bunch of ugly ifdefs elsewhere */
 #define IS_V1_ISAKMP_SA_ESTABLISHED(ST) false
 #endif
 
-#define IKEV2_ISAKMP_INITIATOR_STATES (LELEM(STATE_V2_IKE_SA_INIT_I0) |	\
-				       LELEM(STATE_V2_IKE_SA_INIT_I) |	\
-				       LELEM(STATE_V2_IKE_AUTH_I))
+#define IS_IKEV2_ISAKMP_INITIATOR_KIND(KIND)	\
+	((KIND) == STATE_V2_IKE_SA_INIT_I0 ||	\
+	 (KIND) == STATE_V2_IKE_SA_INIT_I ||	\
+	 (KIND) == STATE_V2_IKE_AUTH_I)
+#define IS_IKEV2_ISAKMP_INITIATOR(ST) IS_IKEV2_ISAKMP_INITIATOR_KIND((ST)->kind)
 
 /* IKEv1 or IKEv2 */
 #ifdef USE_IKEv1
-#define IS_IPSEC_SA_ESTABLISHED(ST) (IS_CHILD_SA(ST) &&			\
-				     (((ST)->st_state->kind) == STATE_QUICK_I2 || \
-				      ((ST)->st_state->kind) == STATE_QUICK_R1 || \
-				      ((ST)->st_state->kind) == STATE_QUICK_R2 || \
-				      ((ST)->st_state->kind) == STATE_V2_ESTABLISHED_CHILD_SA))
+#define IS_IPSEC_SA_ESTABLISHED_KIND(KIND)		\
+	((KIND) == STATE_QUICK_I2 ||			\
+	 (KIND) == STATE_QUICK_R1 ||			\
+	 (KIND) == STATE_QUICK_R2 ||			\
+	 (KIND) == STATE_V2_ESTABLISHED_CHILD_SA)
 #else
-#define IS_IPSEC_SA_ESTABLISHED(ST) (IS_CHILD_SA(ST) &&			\
-				     ((ST)->st_state->kind) == STATE_V2_ESTABLISHED_CHILD_SA)
+#define IS_IPSEC_SA_ESTABLISHED_KIND(KIND) ((KIND) == STATE_V2_ESTABLISHED_CHILD_SA)
 #endif
+
+#define IS_IPSEC_SA_ESTABLISHED(ST)				\
+	(IS_CHILD_SA(ST) &&					\
+	 IS_IPSEC_SA_ESTABLISHED_KIND((ST)->st_state->kind))
 
 /*
  * ??? Issue here is that our child SA appears as a
@@ -706,11 +716,15 @@ extern const struct enum_names perspective_names;
  * So we fall back to checking if it is cloned, and therefore really a child.
  */
 
-#define IS_CHILD_SA_ESTABLISHED(ST)				\
-	((ST)->st_state->kind == STATE_V2_ESTABLISHED_CHILD_SA)
+#define IS_CHILD_SA_ESTABLISHED_KIND(KIND)		\
+	((KIND) == STATE_V2_ESTABLISHED_CHILD_SA)
+#define IS_CHILD_SA_ESTABLISHED(ST)			\
+	IS_CHILD_SA_ESTABLISHED_KIND((ST)->st_state->kind)
 
-#define IS_IKE_SA_ESTABLISHED(ST)				\
-	((ST)->st_state->kind == STATE_V2_ESTABLISHED_IKE_SA)
+#define IS_IKE_SA_ESTABLISHED_KIND(KIND)	\
+	((KIND) == STATE_V2_ESTABLISHED_IKE_SA)
+#define IS_IKE_SA_ESTABLISHED(ST)			\
+	IS_IKE_SA_ESTABLISHED_KIND((ST)->st_state->kind)
 
 #define IS_CHILD_SA(st)  ((st)->st_clonedfrom != SOS_NOBODY)
 #define IS_IKE_SA(st)	 ((st)->st_clonedfrom == SOS_NOBODY)

@@ -1585,17 +1585,15 @@ struct ike_sa *find_ike_sa_by_connection(const struct connection *c,
 #ifdef USE_IKEv1
 static inline bool in_v1_viable_parent_state(const struct finite_state *st)
 {
-	return LHAS((V1_ISAKMP_SA_ESTABLISHED_STATES |
-		     V1_PHASE1_INITIATOR_STATES),
-		    st->kind);
+	return IS_V1_ISAKMP_SA_ESTABLISHED_KIND(st->kind) ||
+		IS_V1_PHASE1_INITIATOR(st);
 }
 #endif
 
 static inline bool in_v2_viable_parent_state(const struct finite_state *st)
 {
-	return LHAS((LELEM(STATE_V2_ESTABLISHED_IKE_SA) |
-		     IKEV2_ISAKMP_INITIATOR_STATES),
-		    st->kind);
+	return IS_IKE_SA_ESTABLISHED_KIND(st->kind) ||
+		IS_IKEV2_ISAKMP_INITIATOR(st);
 }
 
 struct ike_sa *find_viable_parent_for_connection(const struct connection *c)
