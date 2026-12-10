@@ -1,5 +1,4 @@
-/source/configs/ipsec.conf.5.check-uses.sh
--bash: /source/configs/ipsec.conf.5.check-uses.sh: No such file or directory
+/source/configs/ipsec.conf.5.check-used.sh
 west #
  /source/configs/ipsec.conf.5.check-parameters.sh
 setup parameter drop-oppo-null is not documented
