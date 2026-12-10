@@ -3573,6 +3573,7 @@ class Namespace:
             # s.child.setecho(False) # this does not seems necessary or works.
             s.run('stty -echo')
             s.run('unalias mv cp ls ll rm iptables')
+            s.run('unset DEBUGINFOD_URLS')
             # iptable alais specific to namespaces and docker
             s.run("alias iptables='iptables --wait 120'")
 
