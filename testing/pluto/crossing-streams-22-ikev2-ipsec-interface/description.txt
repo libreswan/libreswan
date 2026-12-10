@@ -1,4 +1,4 @@
-both sides initiate and respond to each other on boot using ipsec-interface=1
+WIP: both sides initiate and respond to each other on boot using ipsec-interface=1
 
 One end does a slow restart. There should not be multiple tunnels without packet flow
 

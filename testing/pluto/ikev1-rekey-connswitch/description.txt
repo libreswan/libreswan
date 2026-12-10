@@ -1,4 +1,4 @@
-west allows east to rekey, IKE will then exist under TUNNEL-B
+WIP: west allows east to rekey, IKE will then exist under TUNNEL-B
 
 Taking down TUNNEL-B connection should leave its IKE up since it's
 being used by TUNNEL-A/TUNNEL-C IPsec states

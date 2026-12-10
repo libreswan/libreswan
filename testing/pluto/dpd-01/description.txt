@@ -1,4 +1,4 @@
-This tests the RFC3706 DPD implementation, with dpdaction=clear on east,
+WIP: This tests the RFC3706 DPD implementation, with dpdaction=clear on east,
 and dpdaction=restart on west.
 
 This means east will clear the SA after the tunnel times out, while west
