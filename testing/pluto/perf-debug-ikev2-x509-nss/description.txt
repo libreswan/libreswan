@@ -1,4 +1,4 @@
-IKEv2 x509 interop with NSS debugging enabled.
+SKIPTEST: IKEv2 x509 interop with NSS debugging enabled.
 
 See external/nss/README.md for how to link pluto against an NSS built
 with debugging enabled.  Hint, include Makefile.kvm.linux.

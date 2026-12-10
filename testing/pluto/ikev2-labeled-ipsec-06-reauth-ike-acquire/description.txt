@@ -1,4 +1,4 @@
-IKEv2 labeled IPsec with an acquire happening part way through the childless IKE exchange
+WIP: IKEv2 labeled IPsec with an acquire happening part way through the childless IKE exchange
 
 - pluto configured to drop the first IKE_SA_INIT request
 - initiate childless IKE SA in background

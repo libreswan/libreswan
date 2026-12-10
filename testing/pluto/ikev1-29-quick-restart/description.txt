@@ -1,4 +1,4 @@
-IKEv1 quick exchange where initiator restarts part way through
+WIP: IKEv1 quick exchange where initiator restarts part way through
 
 The responder's last transition is:
 

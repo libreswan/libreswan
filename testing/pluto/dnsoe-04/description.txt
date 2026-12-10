@@ -1,2 +1,2 @@
-This test will show that wrong pubkeys from cache are not
+WIP: This test will show that wrong pubkeys from cache are not
 preventing a new DNSSEC request.

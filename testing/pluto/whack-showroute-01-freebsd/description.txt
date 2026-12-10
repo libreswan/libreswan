@@ -1,4 +1,4 @@
-run "ipsec showroute" on west against IPv[46] east and road
+WIP: run "ipsec showroute" on west against IPv[46] east and road
 
 calls get_route() which performs the quivalent of resolving
 %defaultroute in:

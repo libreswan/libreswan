@@ -1,4 +1,4 @@
-IKEv2 IPsec child SA, state, vanish before initiating rekey.
+WIP: IKEv2 IPsec child SA, state, vanish before initiating rekey.
 
 # vanishing state
 

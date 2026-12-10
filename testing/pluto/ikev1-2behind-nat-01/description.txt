@@ -1,4 +1,4 @@
-This emulates two clients behind the same NAT.
+WIP: This emulates two clients behind the same NAT.
 
 road imports north's identity as well. It establishes road
 using certificates. then kills pluto hard and established

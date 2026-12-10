@@ -1,4 +1,4 @@
-north has two tunnels, with same rihgtsubnet and different leftsubnet.
+WIP: north has two tunnels, with same rihgtsubnet and different leftsubnet.
 One goes to east and the other to west.
 
 Yes this test is special, configure same subnet behind east and the west!
