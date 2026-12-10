@@ -1,8 +1,9 @@
 # Reporting a Vulnerability
 
-Please contact security@libreswan.org if you suspect you have found a
-security issue or vulnerability in libreswan.  Encrypted email can be
-received encrypted to the libreswan OpenPGP key.
+If you suspect you have found a security issue or vulnerability in
+Libreswan then please report it using the [Report a
+Vulnerability](https://github.com/libreswan/libreswan/security/advisories/new)
+page.
 
 We strongly encourage you to report potential security vulnerabilities
 to us before disclosing them in a public forum or in a public security
@@ -13,4 +14,6 @@ clauses before receiving information.  A vulnerability reporter cannot
 mandate a timeline of public disclosure, however The Libreswan Team
 might accept reasonable requests for short delays.
 
-Ref: https://libreswan.org/security/
+Alternatively, vulunerabilities can be sent to security@libreswan.org.
+If you prefer, the message can be encrypted encrypted using the
+Libreswan OpenPGP key.
