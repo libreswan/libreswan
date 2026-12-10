@@ -3606,6 +3606,17 @@ class Namespace:
         cmd = "mount --bind %s /testing" % testingdir
         sudo_shell_run(cmd, shell)
 
+    def ns_add_source_dir(self, sourcedir, shell):
+        # the KVM guests have the source tree as /source; some tests
+        # (e.g., check-08-documentation) run scripts from there
+        d = "/source"
+        if not os.path.isdir(d):
+            cmd = "mkdir -p %s" % d
+            if sudo_shell_run(cmd, shell):
+                raise Exception("ERROR: %s" % cmd)
+        cmd = "mount --bind %s /source" % sourcedir
+        sudo_shell_run(cmd, shell)
+
     def ns_enter(self, cmd, host, test):
         ns = f"{host}-{test}"
         mounts = f"--mount=/run/mountns/{ns} --net=/run/netns/{ns} --uts=/run/utsns/{ns}"
@@ -3653,6 +3664,7 @@ class Namespace:
             shell = test.shell[host]
             self.ns_add_network(test, shell)
             self.ns_add_testing_dir("%s/testing" % test.args.libreswandir, shell)
+            self.ns_add_source_dir(test.args.libreswandir, shell)
             self.ns_guest_init(host, test)
             # should be in Test.do_test()
             cmd = f"cd /testing/pluto/{test.name}"
