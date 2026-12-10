@@ -47,11 +47,9 @@ west #
 west #
  # test node has a single CPU, so clones=3 is reduced to 1 Additional
 west #
- # Child SA (bound to CPU 0); asking the kernel to bind to CPUs that do
+ # Child SA (bound to CPU 0). Expect the Initial Child SA (#2) plus one
 west #
- # not exist would fail with "pCPU number too big".  Expect the Initial
-west #
- # Child SA (#2) plus one Additional Child SA (#3).
+ # Additional Child SA (#3).
 west #
  ipsec auto --up westnet-eastnet-clones
 "westnet-eastnet-clones" #1: initiating IKEv2 connection to 192.1.2.23 using UDP
@@ -61,12 +59,12 @@ west #
 "westnet-eastnet-clones" #1: sent IKE_AUTH request to 192.1.2.23:UDP/500 with shared-key-mac and FQDN '@west'; Child SA #2 {ESP <0xESPESP} [192.0.1.0/24===192.0.2.0/24]
 "westnet-eastnet-clones" #1: processing IKE_AUTH response from 192.1.2.23:UDP/500 containing SK{IDr,AUTH,SA,TSi,TSr,N(SA_RESOURCE_INFO)}
 "westnet-eastnet-clones" #1: initiator established IKE SA; authenticated peer using authby=secret and FQDN '@east'
+"westnet-eastnet-clones" #2: initiator established Child SA using #1; IPsec tunnel [192.0.1.0/24===192.0.2.0/24] {ESP/ESN=>0xESPESP <0xESPESP xfrm=AES_GCM_16_256 DPD=passive}
 "westnet-eastnet-clones" #2: per-resource child SA negotiation complete
 "westnet-eastnet-clones" #2: Additional Child SAs count reduced from 3 to 1 (only 1 resource(s) available)
 "westnet-eastnet-clones" #2: creating Additional Child SA 0
-"westnet-eastnet-clones" #2: initiator established Child SA using #1; IPsec tunnel [192.0.1.0/24===192.0.2.0/24] {ESP/ESN=>0xESPESP <0xESPESP xfrm=AES_GCM_16_256 DPD=passive}
 "westnet-eastnet-clones" #3: sent CREATE_CHILD_SA request to create Child SA using IKE SA #1 {ESP <0xESPESP} [192.0.1.0/24===192.0.2.0/24]
-"westnet-eastnet-clones" #3: initiator established Child SA using #1; IPsec tunnel [192.0.1.0/24===192.0.2.0/24] {ESP/ESN=>0xESPESP <0xESPESP xfrm=AES_GCM_16_256-DH19 DPD=passive}
+"westnet-eastnet-clones" #3: initiator established Child SA using #1; IPsec tunnel [192.0.1.0/24===192.0.2.0/24] {ESP/ESN=>0xESPESP <0xESPESP xfrm=AES_GCM_16_256 DPD=passive}
 west #
  # wait for the one Additional Child SA (#3) to be established (the
 west #
@@ -92,7 +90,7 @@ west #
 "westnet-eastnet-clones" #4: Initial Child SA rekeyed - recreating 1 Additional Child SAs
 "westnet-eastnet-clones" #4: creating Additional Child SA 0 for rekeyed Initial SA
 "westnet-eastnet-clones" #5: sent CREATE_CHILD_SA request to create Child SA using IKE SA #1 {ESP <0xESPESP} [192.0.1.0/24===192.0.2.0/24]
-"westnet-eastnet-clones" #5: initiator established Child SA using #1; IPsec tunnel [192.0.1.0/24===192.0.2.0/24] {ESP/ESN=>0xESPESP <0xESPESP xfrm=AES_GCM_16_256-DH19 DPD=passive}
+"westnet-eastnet-clones" #5: initiator established Child SA using #1; IPsec tunnel [192.0.1.0/24===192.0.2.0/24] {ESP/ESN=>0xESPESP <0xESPESP xfrm=AES_GCM_16_256 DPD=passive}
 "westnet-eastnet-clones" #2: deleting Additional Child SA (resource=0) associated with this Initial SA
 "westnet-eastnet-clones" #2: sent INFORMATIONAL request to delete established Child SA using IKE SA #1
 "westnet-eastnet-clones" #2: ESP traffic information: in=0B out=0B
