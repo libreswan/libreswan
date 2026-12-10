@@ -600,8 +600,8 @@ struct child_sa *find_v2_initial_child_sa(const struct ike_sa *ike)
  *
  * Creates an Additional Child SA with identical Traffic Selectors as
  * the Initial SA but bound to a specific resource (e.g. a CPU) via
- * resource_type/resource_id.  Both TS and proposals are re-used.
- * Lifetime is synchronized with the Initial SA.
+ * resource_type/resource_id. TS and lifetime are re-used from the
+ * Initial SA but the proposals come from the connection configuration.
  *
  * An Additional Child SA is a new Child SA. It is only distinguished
  * from an ordinary new Child SA by st_v2_resource_info binding and
@@ -629,12 +629,12 @@ struct child_sa *submit_v2_CREATE_CHILD_SA_additional_child(struct ike_sa *ike,
 	larval_child->sa.st_v2_resource_info.state = RESOURCE_INFO_DONE;
 	larval_child->sa.st_v2_resource_info.initial_sa = initial_sa->sa.st_serialno;
 
-	/* Use same policy and proposals as Initial SA */
+	/* Use same policy as Initial SA */
 	larval_child->sa.st_policy = capture_child_rekey_policy(&initial_sa->sa);
 	/*
-	 * RFC 9611 Section 3: the Additional Child SA must be negotiated
-	 * with identical Child SA properties to the Initial Child SA, so
-	 * mirror its accepted proposal.
+	 * RFC 9611 Section 3: Additional Child SAs use the Initial
+	 * Child SA's Traffic Selectors but their own keying material
+	 * negotiated as a regular Child SA.
 	 */
 	larval_child->sa.st_v2_create_child_sa_proposals =
 		get_v2_CREATE_CHILD_SA_additional_child_proposals(initial_sa, verbose);
@@ -1393,45 +1393,6 @@ stf_status process_v2_CREATE_CHILD_SA_new_child_request(struct ike_sa *ike,
 				STATE_V2_NEW_CHILD_R0);
 	struct verbose verbose = VERBOSE(DEBUG_STREAM, larval_child->sa.logger, NULL);
 
-	/*
-	 * RFC 9611 Section 3: an Additional Child SA must be negotiated
-	 * with identical Child SA properties to the Initial Child SA.
-	 *
-	 * Find the Initial Child SA by searching THIS IKE SA's children,
-	 * not through the connection: when several connections share the
-	 * same IPs the IKE SA can be oriented to a connection without
-	 * clones= while the Initial Child SA switched to the per-resource
-	 * connection during IKE_AUTH.
-	 */
-	{
-		struct child_sa *initial_sa = NULL;
-		if (md->v2N_status[v2N_status_SA_RESOURCE_INFO] != NULL) {
-			struct state_filter sf = {
-				.clonedfrom = ike->sa.st_serialno,
-				.search = {
-					.order = NEW2OLD,
-					.where = HERE,
-				},
-			};
-			while (next_state(&sf)) {
-				struct child_sa *ch = IS_CHILD_SA(sf.st) ? pexpect_child_sa(sf.st) : NULL;
-				if (ch != NULL &&
-				    ch->sa.st_v2_resource_info.state == RESOURCE_INFO_DONE &&
-				    ch->sa.st_v2_resource_info.resource_id == RESOURCE_ID_NONE) {
-					initial_sa = ch;
-					break;
-				}
-			}
-		}
-		if (initial_sa != NULL && initial_sa->sa.st_v2_accepted_proposal != NULL) {
-			larval_child->sa.st_v2_create_child_sa_proposals =
-				get_v2_CREATE_CHILD_SA_additional_child_proposals(initial_sa, verbose);
-		} else {
-			larval_child->sa.st_v2_create_child_sa_proposals =
-				get_v2_CREATE_CHILD_SA_new_child_proposals(ike, larval_child, verbose);
-		}
-	}
-
 	/* state m/c created CHILD SA */
 	pexpect(larval_child->sa.st_v2_ike_pred == SOS_NOBODY);
 	pexpect(larval_child->sa.st_v2_rekey_pred == SOS_NOBODY);
@@ -1495,6 +1456,23 @@ stf_status process_v2_CREATE_CHILD_SA_new_child_request(struct ike_sa *ike,
 		     "assigned Additional Child SA %u to resource %u (initial_sa="PRI_SO")",
 		     count, larval_child->sa.st_v2_resource_info.resource_id,
 		     pri_so(larval_child->sa.st_v2_resource_info.initial_sa));
+	}
+
+	/*
+	 * RFC 9611 Section 3: Additional Child SAs are negotiated as
+	 * regular Child SAs (just with identical Traffic Selectors,
+	 * but with their own keying material).
+	 */
+	{
+		struct child_sa *family_initial = find_v2_initial_child_sa(ike);
+		if (family_initial != NULL &&
+		    connection_resource_type(family_initial->sa.st_connection) == RESOURCE_TYPE_CPU) {
+			larval_child->sa.st_v2_create_child_sa_proposals =
+				get_v2_CREATE_CHILD_SA_additional_child_proposals(family_initial, verbose);
+		} else {
+			larval_child->sa.st_v2_create_child_sa_proposals =
+				get_v2_CREATE_CHILD_SA_new_child_proposals(ike, larval_child, verbose);
+		}
 	}
 
 	return process_v2_CREATE_CHILD_SA_request(ike, larval_child, md);
