@@ -39,6 +39,12 @@ struct child_sa *submit_v2_CREATE_CHILD_SA_additional_child(struct ike_sa *ike,
 							      enum ipsec_resource_type resource_type,
 							      uint32_t resource_id);
 
+/*
+ * Find the Initial Child SA (RFC 9611): the established Child SA with
+ * no resource binding, searched among the IKE SA's children.
+ */
+struct child_sa *find_v2_initial_child_sa(const struct ike_sa *ike);
+
 uint32_t connection_num_resources(struct connection *c);
 
 extern ikev2_state_transition_fn process_v2_CREATE_CHILD_SA_new_child_request;

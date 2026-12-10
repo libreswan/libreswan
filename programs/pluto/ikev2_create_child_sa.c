@@ -572,6 +572,30 @@ struct child_sa *submit_v2_CREATE_CHILD_SA_rekey_child(struct ike_sa *ike,
 }
 
 /*
+ * Find the Initial Child SA (RFC 9611): the established Child SA with
+ * no resource binding.
+ */
+struct child_sa *find_v2_initial_child_sa(const struct ike_sa *ike)
+{
+	struct state_filter sf = {
+		.clonedfrom = ike->sa.st_serialno,
+		.search = {
+			.order = NEW2OLD,
+			.where = HERE,
+		},
+	};
+	while (next_state(&sf)) {
+		struct child_sa *child = IS_CHILD_SA(sf.st) ? pexpect_child_sa(sf.st) : NULL;
+		if (child != NULL &&
+		    child->sa.st_v2_resource_info.state == RESOURCE_INFO_DONE &&
+		    child->sa.st_v2_resource_info.resource_id == RESOURCE_ID_NONE) {
+			return child;
+		}
+	}
+	return NULL;
+}
+
+/*
  * Create Additional Child SA (RFC 9611)
  *
  * Creates an Additional Child SA with identical Traffic Selectors as

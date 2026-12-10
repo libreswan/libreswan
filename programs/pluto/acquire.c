@@ -95,19 +95,21 @@ static bool create_additional_child_for_cpu(struct connection *cp,
 					    uint32_t cpu_id,
 					    struct logger *logger)
 {
-	if (cp->established_child_sa == SOS_NOBODY ||
-	    cp->established_ike_sa == SOS_NOBODY) {
+	struct ike_sa *ike = find_viable_parent_for_connection(cp);
+	if (ike == NULL || !IS_PARENT_SA_ESTABLISHED(&ike->sa)) {
 		return false;
 	}
 
-	struct child_sa *initial_child = child_sa_by_serialno(cp->established_child_sa);
-	struct ike_sa *ike = ike_sa_by_serialno(cp->established_ike_sa);
-	if (initial_child == NULL || ike == NULL) {
-		return false;
+	struct child_sa *initial_child = find_v2_initial_child_sa(ike);
+	if (initial_child == NULL) {
+		llog(RC_LOG, logger,
+		     "per-CPU ACQUIRE for CPU %u but there is no Initial Child SA; ignoring",
+		     cpu_id);
+		return true;
 	}
 
 	struct state_filter sf = {
-		.connection_serialno = cp->serialno,
+		.clonedfrom = ike->sa.st_serialno,
 		.search = {
 			.order = NEW2OLD,
 			.where = HERE,
@@ -260,6 +262,13 @@ void initiate_ondemand(const struct kernel_acquire *b)
 		memset(cp->pending_cpu_acquire, 0, sizeof(cp->pending_cpu_acquire));
 		cp->cpu_ondemand_initial = false;
 	} else if (connection_resource_type(cp) == RESOURCE_TYPE_CPU) {
+		struct ike_sa *ike = find_viable_parent_for_connection(cp);
+		if (ike != NULL && IS_PARENT_SA_ESTABLISHED(&ike->sa)) {
+			ldbg(cp->logger, "generic ACQUIRE for established per-CPU connection; ignoring");
+			whack_detach(cp, b->logger);
+			connection_delref(&cp, b->logger);
+			return;
+		}
 		/* first ACQUIRE: no SA yet so the kernel gives no CPU id */
 		cp->cpu_ondemand_initial = true;
 	}
