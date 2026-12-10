@@ -2052,7 +2052,15 @@ static bool dispatch_1(enum routing_event event,
 			 * scribbled on the state/policy and hence,
 			 * has become owner.  Should this also
 			 * transition the connection's routing?
+			 *
+			 * The cleanup only runs for the Child SA
+			 * recorded in c->routing_sa, and only the
+			 * Initial Child SA is normally recorded in
+			 * c->routing_sa - so record a failing
+			 * Additional Child SA there too.
 			 */
+			c->routing_sa = (*e->child)->sa.st_serialno;
+			c->negotiating_child_sa = (*e->child)->sa.st_serialno;
 			set_established_inbound(c, RT_UNROUTED_INBOUND, e);
 			return false;
 		}
