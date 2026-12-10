@@ -9,6 +9,8 @@ v5.5 (unreleased)
   - fix CVE-2026-115846 - IKE_INTERMEDIATE addke bypass
     http://libreswan.org/security/CVE-2026-115846
     [Astrid Passot, Andrew]
+  - check EAPTLS EAPONLY ID matches connection's ID
+    [Vlad Miu, Andrew]
 * IKEv2:
   - fix Redirect error logging [Paul de Lange (GenDigital), Chaitanya Bhardwaj, #3107]
   - support auth=digsig and selecting auth-from-key [RuiL, #2708, #2503, #3068]
