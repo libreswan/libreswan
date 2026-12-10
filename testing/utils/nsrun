@@ -3565,13 +3565,13 @@ class Namespace:
             # next few lines are bit hackery to get the local prompt behave
             # careful changing the order
             # s.child.delaybeforesend = 0.1
-            s.sendline("PROMPT_COMMAND=''; export HISTFILE=/dev/null; TERM=dumb; export TERM; unset LS_COLORS; PS1='" + DEFAULTCONFIG["PS1"] + "'")
-            s.child.expect(s.prompt, timeout=60)
+            number = str(random.randrange(10000, 1000000))
+            sync = f"sync={number}=cnyc"
+            s.sendline(f"PROMPT_COMMAND=''; export HISTFILE=/dev/null; export TERM=dumb; unset LS_COLORS ; export PS1='{DEFAULTCONFIG["PS1"]}' ; stty sane -echo -onlcr; printf {sync}")
+            s.child.expect(sync.encode() + s.prompt.pattern, timeout=60)
+            logger.debug("in sync")
             # this has to before shell.run()
-            s.chdir("%s/testing/pluto/%s" % (test.args.libreswandir, test.name))
-            s.stty_sane()
-            # s.child.setecho(False) # this does not seems necessary or works.
-            s.run('stty -echo')
+            s.chdir(f"{test.args.libreswandir}/testing/pluto/{test.name}")
             s.run('unalias mv cp ls ll rm iptables')
             s.run('unset DEBUGINFOD_URLS')
             # iptable alais specific to namespaces and docker
