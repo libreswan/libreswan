@@ -31,7 +31,7 @@ west #
 west #
  conn defaults
  ipsec addconn --name defaults
-"defaults": added oriented IKEv2 connection
+"defaults": added oriented IKEv2 permanent connection
  policy: IKEv2+RSASIG+ENCRYPT+TUNNEL+PFS+IKE_FRAG_ALLOW+ESN_NO+ESN_YES;
  v2-auth-hash-policy: SHA1+SHA2_256+SHA2_384+SHA2_512;
  our auth:rsasig
@@ -39,7 +39,7 @@ west #
 west #
  authby digsig
  ipsec addconn --name authby:digsig authby=digsig
-"authby:digsig": added oriented IKEv2 connection
+"authby:digsig": added oriented IKEv2 permanent connection
  policy: IKEv2+RSASIG+ECDSA+EDDSA+ENCRYPT+TUNNEL+PFS+IKE_FRAG_ALLOW+ESN_NO+ESN_YES;
  v2-auth-hash-policy: SHA1+SHA2_256+SHA2_384+SHA2_512+IDENTITY;
  our auth:rsasig+ecdsa+eddsa
@@ -47,7 +47,7 @@ west #
 west #
  authby null
  ipsec addconn --name authby:null authby=null
-"authby:null": added oriented IKEv2 connection
+"authby:null": added oriented IKEv2 permanent connection
  policy: IKEv2+AUTH_NULL+ENCRYPT+TUNNEL+PFS+IKE_FRAG_ALLOW+ESN_NO+ESN_YES;
  v2-auth-hash-policy: none;
  our auth:null
@@ -55,7 +55,7 @@ west #
 west #
  authby secret
  ipsec addconn --name authby:secret authby=secret
-"authby:secret": added oriented IKEv2 connection
+"authby:secret": added oriented IKEv2 permanent connection
  policy: IKEv2+PSK+ENCRYPT+TUNNEL+PFS+IKE_FRAG_ALLOW+ESN_NO+ESN_YES;
  v2-auth-hash-policy: none;
  our auth:secret
@@ -63,7 +63,7 @@ west #
 west #
  authby psk
  ipsec addconn --name authby:psk authby=psk
-"authby:psk": added oriented IKEv2 connection
+"authby:psk": added oriented IKEv2 permanent connection
  policy: IKEv2+PSK+ENCRYPT+TUNNEL+PFS+IKE_FRAG_ALLOW+ESN_NO+ESN_YES;
  v2-auth-hash-policy: none;
  our auth:secret
@@ -71,7 +71,7 @@ west #
 west #
  authby eddsa
  ipsec addconn --name authby:eddsa authby=eddsa
-"authby:eddsa": added oriented IKEv2 connection
+"authby:eddsa": added oriented IKEv2 permanent connection
  policy: IKEv2+EDDSA+ENCRYPT+TUNNEL+PFS+IKE_FRAG_ALLOW+ESN_NO+ESN_YES;
  v2-auth-hash-policy: IDENTITY;
  our auth:eddsa
@@ -79,7 +79,7 @@ west #
 west #
  authby mldsa
  ipsec addconn --name authby:mldsa authby=mldsa
-"authby:mldsa": added oriented IKEv2 connection
+"authby:mldsa": added oriented IKEv2 permanent connection
  policy: IKEv2+MLDSA+ENCRYPT+TUNNEL+PFS+IKE_FRAG_ALLOW+ESN_NO+ESN_YES;
  v2-auth-hash-policy: IDENTITY;
  our auth:mldsa
@@ -87,7 +87,7 @@ west #
 west #
  authby mldsa-44
  ipsec addconn --name authby:mldsa-44 authby=mldsa-44
-"authby:mldsa-44": added oriented IKEv2 connection
+"authby:mldsa-44": added oriented IKEv2 permanent connection
  policy: IKEv2+MLDSA_44+ENCRYPT+TUNNEL+PFS+IKE_FRAG_ALLOW+ESN_NO+ESN_YES;
  v2-auth-hash-policy: IDENTITY;
  our auth:mldsa-44
@@ -95,7 +95,7 @@ west #
 west #
  authby mldsa-65
  ipsec addconn --name authby:mldsa-65 authby=mldsa-65
-"authby:mldsa-65": added oriented IKEv2 connection
+"authby:mldsa-65": added oriented IKEv2 permanent connection
  policy: IKEv2+MLDSA_65+ENCRYPT+TUNNEL+PFS+IKE_FRAG_ALLOW+ESN_NO+ESN_YES;
  v2-auth-hash-policy: IDENTITY;
  our auth:mldsa-65
@@ -103,7 +103,7 @@ west #
 west #
  authby mldsa-87
  ipsec addconn --name authby:mldsa-87 authby=mldsa-87
-"authby:mldsa-87": added oriented IKEv2 connection
+"authby:mldsa-87": added oriented IKEv2 permanent connection
  policy: IKEv2+MLDSA_87+ENCRYPT+TUNNEL+PFS+IKE_FRAG_ALLOW+ESN_NO+ESN_YES;
  v2-auth-hash-policy: IDENTITY;
  our auth:mldsa-87
@@ -113,7 +113,7 @@ west #
 west #
  authby mldsa-44,mldsa-65,mldsa-87
  ipsec addconn --name authby:mldsa-44,mldsa-65,mldsa-87 authby=mldsa-44,mldsa-65,mldsa-87
-"authby:mldsa-44,mldsa-65,mldsa-87": added oriented IKEv2 connection
+"authby:mldsa-44,mldsa-65,mldsa-87": added oriented IKEv2 permanent connection
  policy: IKEv2+MLDSA+ENCRYPT+TUNNEL+PFS+IKE_FRAG_ALLOW+ESN_NO+ESN_YES;
  v2-auth-hash-policy: IDENTITY;
  our auth:mldsa
@@ -121,7 +121,7 @@ west #
 west #
  authby ecdsa
  ipsec addconn --name authby:ecdsa authby=ecdsa
-"authby:ecdsa": added oriented IKEv2 connection
+"authby:ecdsa": added oriented IKEv2 permanent connection
  policy: IKEv2+ECDSA+ENCRYPT+TUNNEL+PFS+IKE_FRAG_ALLOW+ESN_NO+ESN_YES;
  v2-auth-hash-policy: SHA2_256+SHA2_384+SHA2_512;
  our auth:ecdsa
@@ -129,7 +129,7 @@ west #
 west #
  authby ecdsa-sha2
  ipsec addconn --name authby:ecdsa-sha2 authby=ecdsa-sha2
-"authby:ecdsa-sha2": added oriented IKEv2 connection
+"authby:ecdsa-sha2": added oriented IKEv2 permanent connection
  policy: IKEv2+ECDSA+ENCRYPT+TUNNEL+PFS+IKE_FRAG_ALLOW+ESN_NO+ESN_YES;
  v2-auth-hash-policy: SHA2_256+SHA2_384+SHA2_512;
  our auth:ecdsa
@@ -137,7 +137,7 @@ west #
 west #
  authby ecdsa-sha2_256
  ipsec addconn --name authby:ecdsa-sha2_256 authby=ecdsa-sha2_256
-"authby:ecdsa-sha2_256": added oriented IKEv2 connection
+"authby:ecdsa-sha2_256": added oriented IKEv2 permanent connection
  policy: IKEv2+ECDSA_SHA2_256+ENCRYPT+TUNNEL+PFS+IKE_FRAG_ALLOW+ESN_NO+ESN_YES;
  v2-auth-hash-policy: SHA2_256;
  our auth:ecdsa-sha2_256
@@ -145,7 +145,7 @@ west #
 west #
  authby ecdsa-sha2_384
  ipsec addconn --name authby:ecdsa-sha2_384 authby=ecdsa-sha2_384
-"authby:ecdsa-sha2_384": added oriented IKEv2 connection
+"authby:ecdsa-sha2_384": added oriented IKEv2 permanent connection
  policy: IKEv2+ECDSA_SHA2_384+ENCRYPT+TUNNEL+PFS+IKE_FRAG_ALLOW+ESN_NO+ESN_YES;
  v2-auth-hash-policy: SHA2_384;
  our auth:ecdsa-sha2_384
@@ -153,7 +153,7 @@ west #
 west #
  authby ecdsa-sha2_512
  ipsec addconn --name authby:ecdsa-sha2_512 authby=ecdsa-sha2_512
-"authby:ecdsa-sha2_512": added oriented IKEv2 connection
+"authby:ecdsa-sha2_512": added oriented IKEv2 permanent connection
  policy: IKEv2+ECDSA_SHA2_512+ENCRYPT+TUNNEL+PFS+IKE_FRAG_ALLOW+ESN_NO+ESN_YES;
  v2-auth-hash-policy: SHA2_512;
  our auth:ecdsa-sha2_512
@@ -161,7 +161,7 @@ west #
 west #
  authby ecdsa-sha2_256,ecdsa-sha2_384,ecdsa-sha2_512 # merges
  ipsec addconn --name authby:ecdsa-sha2_256,ecdsa-sha2_384,ecdsa-sha2_512 authby=ecdsa-sha2_256,ecdsa-sha2_384,ecdsa-sha2_512
-"authby:ecdsa-sha2_256,ecdsa-sha2_384,ecdsa-sha2_512": added oriented IKEv2 connection
+"authby:ecdsa-sha2_256,ecdsa-sha2_384,ecdsa-sha2_512": added oriented IKEv2 permanent connection
  policy: IKEv2+ECDSA+ENCRYPT+TUNNEL+PFS+IKE_FRAG_ALLOW+ESN_NO+ESN_YES;
  v2-auth-hash-policy: SHA2_256+SHA2_384+SHA2_512;
  our auth:ecdsa
@@ -169,7 +169,7 @@ west #
 west #
  authby rsa
  ipsec addconn --name authby:rsa authby=rsa
-"authby:rsa": added oriented IKEv2 connection
+"authby:rsa": added oriented IKEv2 permanent connection
  policy: IKEv2+RSASIG+ENCRYPT+TUNNEL+PFS+IKE_FRAG_ALLOW+ESN_NO+ESN_YES;
  v2-auth-hash-policy: SHA1+SHA2_256+SHA2_384+SHA2_512;
  our auth:rsasig
@@ -177,7 +177,7 @@ west #
 west #
  authby rsasig
  ipsec addconn --name authby:rsasig authby=rsasig
-"authby:rsasig": added oriented IKEv2 connection
+"authby:rsasig": added oriented IKEv2 permanent connection
  policy: IKEv2+RSASIG+ENCRYPT+TUNNEL+PFS+IKE_FRAG_ALLOW+ESN_NO+ESN_YES;
  v2-auth-hash-policy: SHA1+SHA2_256+SHA2_384+SHA2_512;
  our auth:rsasig
@@ -185,7 +185,7 @@ west #
 west #
  authby rsa-v15
  ipsec addconn --name authby:rsa-v15 authby=rsa-v15
-"authby:rsa-v15": added oriented IKEv2 connection
+"authby:rsa-v15": added oriented IKEv2 permanent connection
  policy: IKEv2+RSASIG_v1_5+ENCRYPT+TUNNEL+PFS+IKE_FRAG_ALLOW+ESN_NO+ESN_YES;
  v2-auth-hash-policy: SHA1+SHA2_256+SHA2_384+SHA2_512;
  our auth:rsa-v15
@@ -193,7 +193,7 @@ west #
 west #
  authby rsa-pss
  ipsec addconn --name authby:rsa-pss authby=rsa-pss
-"authby:rsa-pss": added oriented IKEv2 connection
+"authby:rsa-pss": added oriented IKEv2 permanent connection
  policy: IKEv2+RSASSA_PSS+ENCRYPT+TUNNEL+PFS+IKE_FRAG_ALLOW+ESN_NO+ESN_YES;
  v2-auth-hash-policy: SHA2_256+SHA2_384+SHA2_512;
  our auth:rsa-pss
@@ -201,7 +201,7 @@ west #
 west #
  authby rsa-sha1
  ipsec addconn --name authby:rsa-sha1 authby=rsa-sha1
-"authby:rsa-sha1": added oriented IKEv2 connection
+"authby:rsa-sha1": added oriented IKEv2 permanent connection
  policy: IKEv2+RSASIG_v1_5_SHA1+ENCRYPT+TUNNEL+PFS+IKE_FRAG_ALLOW+ESN_NO+ESN_YES;
  v2-auth-hash-policy: SHA1;
  our auth:rsa-sha1
@@ -209,7 +209,7 @@ west #
 west #
  authby rsa-sha2
  ipsec addconn --name authby:rsa-sha2 authby=rsa-sha2
-"authby:rsa-sha2": added oriented IKEv2 connection
+"authby:rsa-sha2": added oriented IKEv2 permanent connection
  policy: IKEv2+RSASIG_SHA2+ENCRYPT+TUNNEL+PFS+IKE_FRAG_ALLOW+ESN_NO+ESN_YES;
  v2-auth-hash-policy: SHA2_256+SHA2_384+SHA2_512;
  our auth:rsa-sha2
@@ -217,7 +217,7 @@ west #
 west #
  authby rsa-sha2_256
  ipsec addconn --name authby:rsa-sha2_256 authby=rsa-sha2_256
-"authby:rsa-sha2_256": added oriented IKEv2 connection
+"authby:rsa-sha2_256": added oriented IKEv2 permanent connection
  policy: IKEv2+RSASIG_SHA2_256+ENCRYPT+TUNNEL+PFS+IKE_FRAG_ALLOW+ESN_NO+ESN_YES;
  v2-auth-hash-policy: SHA2_256;
  our auth:rsa-sha2_256
@@ -225,7 +225,7 @@ west #
 west #
  authby rsa-sha2_384
  ipsec addconn --name authby:rsa-sha2_384 authby=rsa-sha2_384
-"authby:rsa-sha2_384": added oriented IKEv2 connection
+"authby:rsa-sha2_384": added oriented IKEv2 permanent connection
  policy: IKEv2+RSASIG_SHA2_384+ENCRYPT+TUNNEL+PFS+IKE_FRAG_ALLOW+ESN_NO+ESN_YES;
  v2-auth-hash-policy: SHA2_384;
  our auth:rsa-sha2_384
@@ -233,7 +233,7 @@ west #
 west #
  authby rsa-sha2_512
  ipsec addconn --name authby:rsa-sha2_512 authby=rsa-sha2_512
-"authby:rsa-sha2_512": added oriented IKEv2 connection
+"authby:rsa-sha2_512": added oriented IKEv2 permanent connection
  policy: IKEv2+RSASIG_SHA2_512+ENCRYPT+TUNNEL+PFS+IKE_FRAG_ALLOW+ESN_NO+ESN_YES;
  v2-auth-hash-policy: SHA2_512;
  our auth:rsa-sha2_512
@@ -243,7 +243,7 @@ west #
 west #
  authby rsa-sha1,rsa-sha2
  ipsec addconn --name authby:rsa-sha1,rsa-sha2 authby=rsa-sha1,rsa-sha2
-"authby:rsa-sha1,rsa-sha2": added oriented IKEv2 connection
+"authby:rsa-sha1,rsa-sha2": added oriented IKEv2 permanent connection
  policy: IKEv2+RSASIG+ENCRYPT+TUNNEL+PFS+IKE_FRAG_ALLOW+ESN_NO+ESN_YES;
  v2-auth-hash-policy: SHA1+SHA2_256+SHA2_384+SHA2_512;
  our auth:rsasig
@@ -253,7 +253,7 @@ west #
 west #
  authby rsa-sha2_256,rsa-sha2_384,rsa-sha2_512
  ipsec addconn --name authby:rsa-sha2_256,rsa-sha2_384,rsa-sha2_512 authby=rsa-sha2_256,rsa-sha2_384,rsa-sha2_512
-"authby:rsa-sha2_256,rsa-sha2_384,rsa-sha2_512": added oriented IKEv2 connection
+"authby:rsa-sha2_256,rsa-sha2_384,rsa-sha2_512": added oriented IKEv2 permanent connection
  policy: IKEv2+RSASIG_SHA2+ENCRYPT+TUNNEL+PFS+IKE_FRAG_ALLOW+ESN_NO+ESN_YES;
  v2-auth-hash-policy: SHA2_256+SHA2_384+SHA2_512;
  our auth:rsa-sha2
@@ -263,7 +263,7 @@ west #
 west #
  leftauth ecdsa
  ipsec addconn --name leftauth:ecdsa leftauth=ecdsa
-"leftauth:ecdsa": added oriented IKEv2 connection
+"leftauth:ecdsa": added oriented IKEv2 permanent connection
  policy: IKEv2+ECDSA+ENCRYPT+TUNNEL+PFS+IKE_FRAG_ALLOW+ESN_NO+ESN_YES;
  v2-auth-hash-policy: SHA2_256+SHA2_384+SHA2_512;
  our auth:ecdsa
@@ -271,7 +271,7 @@ west #
 west #
  leftauth eddsa
  ipsec addconn --name leftauth:eddsa leftauth=eddsa
-"leftauth:eddsa": added oriented IKEv2 connection
+"leftauth:eddsa": added oriented IKEv2 permanent connection
  policy: IKEv2+EDDSA+ENCRYPT+TUNNEL+PFS+IKE_FRAG_ALLOW+ESN_NO+ESN_YES;
  v2-auth-hash-policy: IDENTITY;
  our auth:eddsa
@@ -279,7 +279,7 @@ west #
 west #
  leftauth mldsa
  ipsec addconn --name leftauth:mldsa leftauth=mldsa
-"leftauth:mldsa": added oriented IKEv2 connection
+"leftauth:mldsa": added oriented IKEv2 permanent connection
  policy: IKEv2+MLDSA+ENCRYPT+TUNNEL+PFS+IKE_FRAG_ALLOW+ESN_NO+ESN_YES;
  v2-auth-hash-policy: IDENTITY;
  our auth:mldsa
@@ -292,7 +292,7 @@ no connection or alias named "leftauth:none"
 west #
  leftauth null
  ipsec addconn --name leftauth:null leftauth=null
-"leftauth:null": added oriented IKEv2 connection
+"leftauth:null": added oriented IKEv2 permanent connection
  policy: IKEv2+AUTH_NULL+ENCRYPT+TUNNEL+PFS+IKE_FRAG_ALLOW+ESN_NO+ESN_YES;
  v2-auth-hash-policy: none;
  our auth:null
@@ -300,7 +300,7 @@ west #
 west #
  leftauth psk
  ipsec addconn --name leftauth:psk leftauth=psk
-"leftauth:psk": added oriented IKEv2 connection
+"leftauth:psk": added oriented IKEv2 permanent connection
  policy: IKEv2+PSK+ENCRYPT+TUNNEL+PFS+IKE_FRAG_ALLOW+ESN_NO+ESN_YES;
  v2-auth-hash-policy: none;
  our auth:secret
@@ -308,7 +308,7 @@ west #
 west #
  leftauth rsasig
  ipsec addconn --name leftauth:rsasig leftauth=rsasig
-"leftauth:rsasig": added oriented IKEv2 connection
+"leftauth:rsasig": added oriented IKEv2 permanent connection
  policy: IKEv2+RSASIG+ENCRYPT+TUNNEL+PFS+IKE_FRAG_ALLOW+ESN_NO+ESN_YES;
  v2-auth-hash-policy: SHA1+SHA2_256+SHA2_384+SHA2_512;
  our auth:rsasig
@@ -316,7 +316,7 @@ west #
 west #
  leftauth secret
  ipsec addconn --name leftauth:secret leftauth=secret
-"leftauth:secret": added oriented IKEv2 connection
+"leftauth:secret": added oriented IKEv2 permanent connection
  policy: IKEv2+PSK+ENCRYPT+TUNNEL+PFS+IKE_FRAG_ALLOW+ESN_NO+ESN_YES;
  v2-auth-hash-policy: none;
  our auth:secret
@@ -332,7 +332,7 @@ west #
  authby never type=drop
  ipsec addconn --name authby:never authby=never type=drop
 warning: "authby:never": "keyexchange=ikev2" ignored for never-negotiate ("type=drop") connection
-"authby:never": added oriented drop connection
+"authby:never": added oriented drop permanent connection
  policy: IKEv2+AUTH_NEVER+IKE_SA_INIT_FULL_TRANSCRIPT_AUTH_NO+DROP+NEVER_NEGOTIATE;
  v2-auth-hash-policy: none;
  our auth:never
@@ -358,7 +358,7 @@ no connection or alias named "leftauth:eaponly"
 west #
  authby eaponly leftautheap=tls rightautheap=tls
  ipsec addconn --name authby:eaponly authby=eaponly leftautheap=tls rightautheap=tls
-"authby:eaponly": added oriented IKEv2 connection
+"authby:eaponly": added oriented IKEv2 permanent connection
  policy: IKEv2+EAPONLY+ENCRYPT+TUNNEL+PFS+IKE_FRAG_ALLOW+ESN_NO+ESN_YES;
  v2-auth-hash-policy: none;
  our auth:eaponly
@@ -366,7 +366,7 @@ west #
 west #
  leftauth eaponly leftautheap=tls
  ipsec addconn --name leftauth:eaponly leftauth=eaponly leftautheap=tls
-"leftauth:eaponly": added oriented IKEv2 connection
+"leftauth:eaponly": added oriented IKEv2 permanent connection
  policy: IKEv2+EAPONLY+ENCRYPT+TUNNEL+PFS+IKE_FRAG_ALLOW+ESN_NO+ESN_YES;
  v2-auth-hash-policy: none;
  our auth:eaponly
@@ -376,7 +376,7 @@ west #
 west #
  leftauth rsasig authby=rsa-sha2_256,rsa-sha2_512 #=> rsa-sha2_256,rsa-sha2_512
  ipsec addconn --name leftauth:rsasig leftauth=rsasig authby=rsa-sha2_256,rsa-sha2_512
-"leftauth:rsasig": added oriented IKEv2 connection
+"leftauth:rsasig": added oriented IKEv2 permanent connection
  policy: IKEv2+RSASIG_SHA2_256+RSASIG_SHA2_512+ENCRYPT+TUNNEL+PFS+IKE_FRAG_ALLOW+ESN_NO+ESN_YES;
  v2-auth-hash-policy: SHA2_256+SHA2_512;
  our auth:rsa-sha2_256+rsa-sha2_512
@@ -386,7 +386,7 @@ west #
 west #
  authby rsa,psk #=> rsa; warning: psk; POLICY SHOWS PSK
  ipsec addconn --name authby:rsa,psk authby=rsa,psk
-"authby:rsa,psk": added oriented IKEv2 connection
+"authby:rsa,psk": added oriented IKEv2 permanent connection
  policy: IKEv2+PSK+RSASIG+ENCRYPT+TUNNEL+PFS+IKE_FRAG_ALLOW+ESN_NO+ESN_YES;
  v2-auth-hash-policy: SHA1+SHA2_256+SHA2_384+SHA2_512;
  our auth:secret+rsasig
@@ -394,7 +394,7 @@ west #
 west #
  authby rsa,secret #=> rsa; warning: psk; POLICY SHOWS PSK
  ipsec addconn --name authby:rsa,secret authby=rsa,secret
-"authby:rsa,secret": added oriented IKEv2 connection
+"authby:rsa,secret": added oriented IKEv2 permanent connection
  policy: IKEv2+PSK+RSASIG+ENCRYPT+TUNNEL+PFS+IKE_FRAG_ALLOW+ESN_NO+ESN_YES;
  v2-auth-hash-policy: SHA1+SHA2_256+SHA2_384+SHA2_512;
  our auth:secret+rsasig
@@ -402,7 +402,7 @@ west #
 west #
  authby rsa-sha2_256,rsa-sha2_512,secret #=> rsa-sha2_256,rsa-sha2_512; warning: psk
  ipsec addconn --name authby:rsa-sha2_256,rsa-sha2_512,secret authby=rsa-sha2_256,rsa-sha2_512,secret
-"authby:rsa-sha2_256,rsa-sha2_512,secret": added oriented IKEv2 connection
+"authby:rsa-sha2_256,rsa-sha2_512,secret": added oriented IKEv2 permanent connection
  policy: IKEv2+PSK+RSASIG_SHA2_256+RSASIG_SHA2_512+ENCRYPT+TUNNEL+PFS+IKE_FRAG_ALLOW+ESN_NO+ESN_YES;
  v2-auth-hash-policy: SHA2_256+SHA2_512;
  our auth:secret+rsa-sha2_256+rsa-sha2_512
@@ -411,7 +411,7 @@ west #
  leftauth psk authby=rsa #=> psk; warning: rsa; WARNING SHOWS SECRET NOT PSK
  ipsec addconn --name leftauth:psk leftauth=psk authby=rsa
 warning: "leftauth:psk": "leftauth=secret" overrides "authby=RSASIG"
-"leftauth:psk": added oriented IKEv2 connection
+"leftauth:psk": added oriented IKEv2 permanent connection
  policy: IKEv2+PSK+ENCRYPT+TUNNEL+PFS+IKE_FRAG_ALLOW+ESN_NO+ESN_YES;
  v2-auth-hash-policy: none;
  our auth:secret
@@ -420,7 +420,7 @@ west #
  leftauth secret authby=rsa #=> psk; warning: rsa
  ipsec addconn --name leftauth:secret leftauth=secret authby=rsa
 warning: "leftauth:secret": "leftauth=secret" overrides "authby=RSASIG"
-"leftauth:secret": added oriented IKEv2 connection
+"leftauth:secret": added oriented IKEv2 permanent connection
  policy: IKEv2+PSK+ENCRYPT+TUNNEL+PFS+IKE_FRAG_ALLOW+ESN_NO+ESN_YES;
  v2-auth-hash-policy: none;
  our auth:secret
@@ -429,7 +429,7 @@ west #
  leftauth secret authby=rsa,secret #=> psk; warning: rsa; warning: rsa
  ipsec addconn --name leftauth:secret leftauth=secret authby=rsa,secret
 warning: "leftauth:secret": "leftauth=secret" overrides "authby=RSASIG"
-"leftauth:secret": added oriented IKEv2 connection
+"leftauth:secret": added oriented IKEv2 permanent connection
  policy: IKEv2+PSK+ENCRYPT+TUNNEL+PFS+IKE_FRAG_ALLOW+ESN_NO+ESN_YES;
  v2-auth-hash-policy: none;
  our auth:secret
@@ -437,7 +437,7 @@ warning: "leftauth:secret": "leftauth=secret" overrides "authby=RSASIG"
 west #
  authby rsa leftauthby=secret
  ipsec addconn --name authby:rsa authby=rsa leftauthby=secret
-"authby:rsa": added oriented IKEv2 connection
+"authby:rsa": added oriented IKEv2 permanent connection
  policy: IKEv2+PSK+ENCRYPT+TUNNEL+PFS+IKE_FRAG_ALLOW+ESN_NO+ESN_YES;
  v2-auth-hash-policy: none;
  our auth:secret
@@ -445,7 +445,7 @@ west #
 west #
  authby rsa leftauthby=secret rightauthby=eddsa # override allowed
  ipsec addconn --name authby:rsa authby=rsa leftauthby=secret rightauthby=eddsa
-"authby:rsa": added oriented IKEv2 connection
+"authby:rsa": added oriented IKEv2 permanent connection
  policy: IKEv2+PSK+ENCRYPT+TUNNEL+PFS+IKE_FRAG_ALLOW+ESN_NO+ESN_YES;
  v2-auth-hash-policy: none;
  our auth:secret
@@ -453,7 +453,7 @@ west #
 west #
  leftauth rsasig authby=secret leftauthby=rsa
  ipsec addconn --name leftauth:rsasig leftauth=rsasig authby=secret leftauthby=rsa
-"leftauth:rsasig": added oriented IKEv2 connection
+"leftauth:rsasig": added oriented IKEv2 permanent connection
  policy: IKEv2+RSASIG+ENCRYPT+TUNNEL+PFS+IKE_FRAG_ALLOW+ESN_NO+ESN_YES;
  v2-auth-hash-policy: SHA1+SHA2_256+SHA2_384+SHA2_512;
  our auth:rsasig
@@ -462,7 +462,7 @@ west #
  leftauth secret leftauthby=rsasig
  ipsec addconn --name leftauth:secret leftauth=secret leftauthby=rsasig
 warning: "leftauth:secret": "leftauth=secret" overrides "leftauthby=RSASIG"
-"leftauth:secret": added oriented IKEv2 connection
+"leftauth:secret": added oriented IKEv2 permanent connection
  policy: IKEv2+PSK+ENCRYPT+TUNNEL+PFS+IKE_FRAG_ALLOW+ESN_NO+ESN_YES;
  v2-auth-hash-policy: none;
  our auth:secret
@@ -470,7 +470,7 @@ warning: "leftauth:secret": "leftauth=secret" overrides "leftauthby=RSASIG"
 west #
  leftauth secret leftauthby=secret authby=rsasig
  ipsec addconn --name leftauth:secret leftauth=secret leftauthby=secret authby=rsasig
-"leftauth:secret": added oriented IKEv2 connection
+"leftauth:secret": added oriented IKEv2 permanent connection
  policy: IKEv2+PSK+ENCRYPT+TUNNEL+PFS+IKE_FRAG_ALLOW+ESN_NO+ESN_YES;
  v2-auth-hash-policy: none;
  our auth:secret
