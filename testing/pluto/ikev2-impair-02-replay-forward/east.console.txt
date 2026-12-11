@@ -40,7 +40,7 @@ IMPAIR: "westnet-eastnet" #1: processing a fake (cloned) message
 IMPAIR: packet from 192.1.2.45:500: stop processing inbound replay forward packet 1
 IMPAIR: packet from 192.1.2.45:500: start processing inbound replay forward packet 2
 IMPAIR: "westnet-eastnet" #1: processing a fake (cloned) request
-"westnet-eastnet" #1: dropping fragment 1 of 2 as repeat
+"westnet-eastnet" #1: fragment 1 of 2 is a duplicate
 IMPAIR: packet from 192.1.2.45:500: stop processing inbound replay forward packet 2
 IMPAIR: packet from 192.1.2.45:500: start processing inbound replay forward packet 3
 IMPAIR: "westnet-eastnet" #1: processing a fake (cloned) request
