@@ -315,7 +315,7 @@ bool process_v2N_SUPPORTED_AUTH_METHODS(struct ike_sa *ike,
 				pfree_diag(&d);
 				return false;
 			}
-	
+
 			ldbg(ike->sa.logger,
 					"SUPPORTED_AUTH_METHODS ignoring unknown announcement");
 		}

@@ -22,10 +22,10 @@
 #define TWO_OCTET_ANNOUNCEMENT_LENGTH 2
 #define THREE_OCTET_ANNOUNCEMENT_LENGTH 3
 
-bool emit_v2N_SUPPORTED_AUTH_METHODS(const struct ike_sa *ike, 
-                                struct pbs_out *outs);
+bool emit_v2N_SUPPORTED_AUTH_METHODS(const struct ike_sa *ike,
+                                     struct pbs_out *outs);
 
-bool process_v2N_SUPPORTED_AUTH_METHODS(struct ike_sa *ike, 
-							    const struct pbs_in *notify_pbs);
+bool process_v2N_SUPPORTED_AUTH_METHODS(struct ike_sa *ike,
+				        const struct pbs_in *notify_pbs);
 
 #endif
