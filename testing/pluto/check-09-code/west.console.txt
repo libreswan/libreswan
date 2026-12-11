@@ -6,3 +6,5 @@ west #
 west #
  ( cd /tmp/source ; .github/check-retval.py --clang-resource-dir="$(clang -print-resource-dir)" )
 west #
+ ./trailing-blanks.sh /tmp/source
+west #
