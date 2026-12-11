@@ -4,6 +4,7 @@
 #include "ikev1_continuations.h"
 #include "fd.h"
 #include "crypt_mac.h"
+#include "state.h"
 
 struct child_proposals;
 struct ike_proposals;
@@ -89,5 +90,7 @@ void ISAKMP_SA_established(struct ike_sa *ike);
 struct ike_sa *find_v1_isakmp_sa(const ike_spis_t *ipe_spis);
 
 extern struct pbs_out reply_stream;
+
+bool in_v1_isakmp_sa_established_state(const struct finite_state *st);
 
 #endif
