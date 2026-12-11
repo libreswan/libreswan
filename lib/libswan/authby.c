@@ -97,7 +97,9 @@ struct authby authby_and_hash(struct authby authby,
 		/* only allow algs that don't need a hash */
 		return authby_and(authby, (struct authby) {
 				AUTHBY_EDDSA,
+#ifdef USE_MLDSA
 				AUTHBY_MLDSA,
+#endif
 			});
 	}
 	return (struct authby) {0};
@@ -189,10 +191,12 @@ static const struct authby_name {
 
 	{ "EDDSA", "eddsa", { AUTHBY_EDDSA, }, },
 
+#ifdef USE_MLDSA
 	{ "MLDSA", "mldsa", { AUTHBY_MLDSA, }, },
 	{ "MLDSA_44", "mldsa-44", { AUTHBY_MLDSA_44_BLOB, }, },
 	{ "MLDSA_65", "mldsa-65", { AUTHBY_MLDSA_65_BLOB, }, },
 	{ "MLDSA_87", "mldsa-87", { AUTHBY_MLDSA_87_BLOB, }, },
+#endif
 
 	/* stragglers */
 

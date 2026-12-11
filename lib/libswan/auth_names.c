@@ -32,9 +32,11 @@ static const char *const auth_name[] = {
 #if 0
 	S(AUTH_EDDSA_ED448_BLOB),
 #endif
+#ifdef MLDSA
 	S(AUTH_MLDSA_44_BLOB),
 	S(AUTH_MLDSA_65_BLOB),
 	S(AUTH_MLDSA_87_BLOB),
+#endif
 	S(AUTH_NEVER),
 	S(AUTH_NULL),
 	S(AUTH_PSK),
