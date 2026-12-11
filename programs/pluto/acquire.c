@@ -102,10 +102,14 @@ static bool create_additional_child_for_cpu(struct connection *cp,
 
 	struct child_sa *initial_child = find_v2_initial_child_sa(ike);
 	if (initial_child == NULL) {
+		/*
+		 * The IKE SA is established but with no Child SA left, fall
+		 * through so that the ACQUIRE triggers Child SA negotiation.
+		 */
 		llog(RC_LOG, logger,
-		     "per-CPU ACQUIRE for CPU %u but there is no Initial Child SA; ignoring",
+		     "per-CPU ACQUIRE for CPU %u but there is no Initial Child SA; re-negotiating",
 		     cpu_id);
-		return true;
+		return false;
 	}
 
 	struct state_filter sf = {
@@ -263,7 +267,8 @@ void initiate_ondemand(const struct kernel_acquire *b)
 		cp->cpu_ondemand_initial = false;
 	} else if (connection_resource_type(cp) == RESOURCE_TYPE_CPU) {
 		struct ike_sa *ike = find_viable_parent_for_connection(cp);
-		if (ike != NULL && IS_PARENT_SA_ESTABLISHED(&ike->sa)) {
+		if (ike != NULL && IS_PARENT_SA_ESTABLISHED(&ike->sa) &&
+		    find_v2_initial_child_sa(ike) != NULL) {
 			ldbg(cp->logger, "generic ACQUIRE for established per-CPU connection; ignoring");
 			whack_detach(cp, b->logger);
 			connection_delref(&cp, b->logger);
