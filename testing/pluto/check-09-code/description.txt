@@ -1,0 +1,5 @@
+perform code quality checks on pluto
+
+- that bool vs stf_status don't clash
+- no trailing blanks
+
