@@ -34,6 +34,9 @@
 #include "orient.h"
 #include "instantiate.h"
 #include "initiate.h"
+#include "state.h"
+#include "connections.h"
+#include "ikev2_create_child_sa.h"
 
 /* (Possibly) Opportunistic Initiation:
  *
@@ -75,6 +78,60 @@ static void cannot_ondemand(enum rc_type rc, const struct kernel_acquire *b, con
 	} else {
 		ldbg(b->logger, "initiate from whack so nothing to kernel policy to expire");
 	}
+}
+
+/*
+ * RFC 9611: handle a per-CPU on-demand ACQUIRE for CPU CPU_ID.
+ *
+ * If the connection has an established Initial Child SA, an Additional
+ * Child SA bound to CPU_ID is negotiated and true returned. If there is
+ * already a Child SA bound to CPU_ID (established or negotiated) also
+ * return true because ACQUIRE is satisfied.
+ *
+ * When there is no established Initial Child SA to attach an Additional
+ * Child SA to, false is returned.
+ */
+static bool create_additional_child_for_cpu(struct connection *cp,
+					    uint32_t cpu_id,
+					    struct logger *logger)
+{
+	struct ike_sa *ike = find_viable_parent_for_connection(cp);
+	if (ike == NULL || !IS_PARENT_SA_ESTABLISHED(&ike->sa)) {
+		return false;
+	}
+
+	struct child_sa *initial_child = find_v2_initial_child_sa(ike);
+	if (initial_child == NULL) {
+		llog(RC_LOG, logger,
+		     "per-CPU ACQUIRE for CPU %u but there is no Initial Child SA; ignoring",
+		     cpu_id);
+		return true;
+	}
+
+	struct state_filter sf = {
+		.clonedfrom = ike->sa.st_serialno,
+		.search = {
+			.order = NEW2OLD,
+			.where = HERE,
+		},
+	};
+	while (next_state(&sf)) {
+		struct child_sa *child = IS_CHILD_SA(sf.st) ? pexpect_child_sa(sf.st) : NULL;
+		if (child != NULL &&
+		    child->sa.st_v2_resource_info.resource_type == RESOURCE_TYPE_CPU &&
+		    child->sa.st_v2_resource_info.resource_id == cpu_id) {
+			ldbg(logger,
+			     "per-CPU ACQUIRE for CPU %u already has Child SA "PRI_SO"; ignoring",
+			     cpu_id, pri_so(child->sa.st_serialno));
+			return true;
+		}
+	}
+
+	llog_sa(RC_LOG, initial_child,
+		"creating on-demand Additional Child SA for CPU %u", cpu_id);
+	submit_v2_CREATE_CHILD_SA_additional_child(ike, initial_child,
+						   RESOURCE_TYPE_CPU, cpu_id);
+	return true;
 }
 
 void initiate_ondemand(const struct kernel_acquire *b)
@@ -174,6 +231,47 @@ void initiate_ondemand(const struct kernel_acquire *b)
 		jam_kernel_acquire(buf, b);
 	}
 
+	/*
+	 * RFC 9611: per-CPU (per-resource) on-demand ACQUIRE.
+	 *
+	 * The kernel issued this ACQUIRE for a specific CPU that has no
+	 * Child SA yet. If the connection already has an established Initial
+	 * Child SA, negotiate an Additional Child SA bound to that CPU
+	 * instead of bringing the connection up again.
+	 */
+	if (b->cpu_id != KERNEL_CPU_ID_NONE &&
+	    connection_resource_type(cp) == RESOURCE_TYPE_CPU) {
+		if (create_additional_child_for_cpu(cp, b->cpu_id, b->logger)) {
+			whack_detach(cp, b->logger);
+			connection_delref(&cp, b->logger);
+			return;
+		}
+		/*
+		 * Remember the CPU so that, once the Initial Child
+		 * SA is up, only this CPU's Additional Child SA is
+		 * created and not one for every CPU.
+		 */
+		if (b->cpu_id < PENDING_CPU_ACQUIRE_MAX) {
+			cp->pending_cpu_acquire[b->cpu_id / 64] |= UINT64_C(1) << (b->cpu_id % 64);
+		}
+		ldbg(cp->logger,
+		     "per-CPU ACQUIRE for CPU %u but no established Initial Child SA; bringing connection up",
+		     b->cpu_id);
+	} else if (!b->by_acquire) {
+		/* whack --initiate: bring up everything */
+		memset(cp->pending_cpu_acquire, 0, sizeof(cp->pending_cpu_acquire));
+		cp->cpu_ondemand_initial = false;
+	} else if (connection_resource_type(cp) == RESOURCE_TYPE_CPU) {
+		struct ike_sa *ike = find_viable_parent_for_connection(cp);
+		if (ike != NULL && IS_PARENT_SA_ESTABLISHED(&ike->sa)) {
+			ldbg(cp->logger, "generic ACQUIRE for established per-CPU connection; ignoring");
+			whack_detach(cp, b->logger);
+			connection_delref(&cp, b->logger);
+			return;
+		}
+		/* first ACQUIRE: no SA yet so the kernel gives no CPU id */
+		cp->cpu_ondemand_initial = true;
+	}
 
 	if (b->by_acquire) {
 		if (cp->negotiating_child_sa != SOS_NOBODY) {

@@ -545,13 +545,25 @@ static void set_negotiating(struct connection *c,
 #endif
 }
 
+/*
+ * st_v2_resource_info is IKEv2 only; IKEv1 Child SAs (which never
+ * initialize it) are always the Initial Child SA.
+ */
+static bool child_is_initial_sa(const struct child_sa *child)
+{
+	return (child->sa.st_ike_version < IKEv2 ||
+		child->sa.st_v2_resource_info.resource_id == RESOURCE_ID_NONE);
+}
+
 static void set_established_inbound(struct connection *c,
 				    enum connection_routing new_routing,
 				    const struct routing_annex *e)
 {
 	struct child_sa *child = (*e->child);
-	c->routing_sa = child->sa.st_serialno;
-	c->negotiating_child_sa = child->sa.st_serialno;
+	if (child_is_initial_sa(child)) {
+		c->routing_sa = child->sa.st_serialno;
+		c->negotiating_child_sa = child->sa.st_serialno;
+	}
 	c->routing.state = new_routing;
 }
 
@@ -599,9 +611,13 @@ static void set_established_outbound(struct connection *c,
 		}
 	}
 	c->routing.state = routing;
-	c->routing_sa = child->sa.st_serialno;
-	c->negotiating_child_sa = child->sa.st_serialno;
-	c->established_child_sa = child->sa.st_serialno;
+
+	/* Only Initial Child SAs own the connection (RFC 9611) */
+	if (child_is_initial_sa(child)) {
+		c->routing_sa = child->sa.st_serialno;
+		c->negotiating_child_sa = child->sa.st_serialno;
+		c->established_child_sa = child->sa.st_serialno;
+	}
 }
 
 static bool unrouted_to_routed_ondemand(struct connection *c, where_t where)
@@ -2036,7 +2052,15 @@ static bool dispatch_1(enum routing_event event,
 			 * scribbled on the state/policy and hence,
 			 * has become owner.  Should this also
 			 * transition the connection's routing?
+			 *
+			 * The cleanup only runs for the Child SA
+			 * recorded in c->routing_sa, and only the
+			 * Initial Child SA is normally recorded in
+			 * c->routing_sa - so record a failing
+			 * Additional Child SA there too.
 			 */
+			c->routing_sa = (*e->child)->sa.st_serialno;
+			c->negotiating_child_sa = (*e->child)->sa.st_serialno;
 			set_established_inbound(c, RT_UNROUTED_INBOUND, e);
 			return false;
 		}
