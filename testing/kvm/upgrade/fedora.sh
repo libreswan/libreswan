@@ -106,9 +106,11 @@ EOF
 
 test_packages() {
     cat <<EOF | awk '{print $1}'
+bear				# for check-retval
 bind-dnssec-utils
 bind-utils
 checksec
+clang				# for check-retval
 conntrack-tools
 diffstat			# used by NSRUN
 ed				# the one true editor
@@ -129,6 +131,7 @@ nsd
 ocspd
 openssl
 patch
+python3-clang			# for check-retval
 python3-netaddr
 python3-pexpect
 rsync
