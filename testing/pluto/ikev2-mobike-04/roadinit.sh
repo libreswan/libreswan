@@ -9,5 +9,5 @@
 # routes and addresses setup for the test
 ipsec start
 ../../guestbin/wait-until-pluto-started
-ipsec auto --add road-eastnet
+ipsec add road-eastnet
 echo "initdone"
