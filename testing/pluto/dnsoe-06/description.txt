@@ -1,4 +1,4 @@
-This test will show that multiple IPSECKEY records all end up in the
+WIP: This test will show that multiple IPSECKEY records all end up in the
 pluto cache. 
 
 The connection is testing east on custom ip 192.1.2.67, which has zero

@@ -1,4 +1,4 @@
-liveness test with west using narrowing=yes, causing instantiation.
+WIP: liveness test with west using narrowing=yes, causing instantiation.
 
 west will install a %trap for the TEMPLATE connection.
 Not for the narrowed one.

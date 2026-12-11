@@ -1,2 +1,2 @@
-IKEv2 RW test with rekey-initiator-supernet, to simulate Windows 10 rekey in 2020.
+WIP: IKEv2 RW test with rekey-initiator-supernet, to simulate Windows 10 rekey in 2020.
 

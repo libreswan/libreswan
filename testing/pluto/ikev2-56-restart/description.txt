@@ -1,2 +1,2 @@
-This test is restart test to see how simultaneous SA behave.
+SKIPTEST: This test is restart test to see how simultaneous SA behave.
 So far it can only run manually.

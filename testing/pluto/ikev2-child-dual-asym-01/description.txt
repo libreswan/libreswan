@@ -1,4 +1,4 @@
-WIP: test shows a bug in 3.25
+test shows a bug in 3.25
 
 IKEv2 with two connections, one to receive on a specific port and one to
 send to another host on that same specific port, eg:

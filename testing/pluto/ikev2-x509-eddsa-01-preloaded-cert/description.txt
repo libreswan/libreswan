@@ -1,4 +1,4 @@
-IKEv2 EDDSA certificate based authentication with preloaded certs
+SKIP: IKEv2 EDDSA certificate based authentication with preloaded certs
 
 {left,right}sendcert=no so ends are forced to use the preshared
 certificates.  Which, in turn, avoids the need to verify the cert

@@ -1,2 +1,2 @@
-A test without CA. certs are loaded on both ends. Using ikev2
+SKIPTEST: A test without CA. certs are loaded on both ends. Using ikev2
 

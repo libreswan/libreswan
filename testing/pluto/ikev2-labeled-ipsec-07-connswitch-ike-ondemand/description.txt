@@ -1,4 +1,4 @@
-test connection selection when subnet=0.0.0.0/ and ondemand
+WIP: test connection selection when subnet=0.0.0.0/ and ondemand
 
 (not technically connection switching but related)
 

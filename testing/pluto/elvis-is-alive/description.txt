@@ -1,4 +1,4 @@
-Configuration for ELVIS-PLUS IPsec test server.
+SKIPTEST: Configuration for ELVIS-PLUS IPsec test server.
 
 (password not included)
 

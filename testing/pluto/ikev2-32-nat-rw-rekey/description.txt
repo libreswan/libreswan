@@ -1,4 +1,4 @@
-IKEv2 road's rekey times out so it re-establishes
+WIP: IKEv2 road's rekey times out so it re-establishes
 
 initiator (road) has rekey=yes liveness=no
 responder (east) has liveness=yes+action=clear

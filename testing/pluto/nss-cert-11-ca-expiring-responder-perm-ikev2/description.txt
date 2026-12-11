@@ -1,4 +1,4 @@
-old expiring CA overlapping a new CA with a permanent connection
+WIP: old expiring CA overlapping a new CA with a permanent connection
 
 East has one permanent connection with <peer>id=%fromcert and:
 

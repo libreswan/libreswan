@@ -1,4 +1,4 @@
-IKEv2 host-to-host with NAT and CP.
+WIP: IKEv2 host-to-host with NAT and CP.
 
 ikev2-hostpair-02 reconnects using the same IP, without sending any
 deletes. It does this 4 times. Because no Initial Contact is used,
