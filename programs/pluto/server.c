@@ -159,14 +159,16 @@ void init_ctl_socket(struct logger *logger)
 	}
 
 	/* to keep control socket secure, use umask */
-	mode_t ou = umask(~S_IRWXU);
 
-	if (bind(ctl_fd, (struct sockaddr *)&ctl_addr,
-		 offsetof(struct sockaddr_un, sun_path) +
-		 strlen(ctl_addr.sun_path)) < 0) {
-		fatal(PLUTO_EXIT_SOCKET_FAIL, logger, errno, "could not bind control socket");
+	{
+		mode_t old_mask = umask(S_IRWXG|S_IRWXO);
+		if (bind(ctl_fd, (struct sockaddr *)&ctl_addr,
+			 offsetof(struct sockaddr_un, sun_path) +
+			 strlen(ctl_addr.sun_path)) < 0) {
+			fatal(PLUTO_EXIT_SOCKET_FAIL, logger, errno, "could not bind control socket");
+		}
+		umask(old_mask);
 	}
-	umask(ou);
 
 	/*
 	 * 5 (five) is a haphazardly chosen limit for the backlog.
