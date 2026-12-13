@@ -38,7 +38,7 @@
 #include "crypt_hash.h"
 #include "ip_info.h"
 #include "ip_encap.h"		/* for ip_encap_esp_in_{udp,tcp} */
-#include "ip_protocol.h"	/* for ip_protocol_tcp */
+#include "ip_protocol.h"	/* for ip_protocol_{tcp,udp} */
 #include "send.h"
 #include "iface.h"
 #include "state_db.h"		/* for state_by_ike_spis() */
@@ -196,6 +196,32 @@ bool nat_traversal_detected(const struct state *st)
 		st->hidden_variables.st_nated_peer);
 }
 
+bool esp_path_endpoints(const struct state *st,
+			ip_endpoint *local, ip_endpoint *remote)
+{
+	if (st->st_iface_endpoint == NULL) {
+		return false;
+	}
+
+	const struct state *ike = (IS_CHILD_SA(st) ? state_by_serialno(st->st_clonedfrom) : st);
+	if (ike == NULL || !ike->st_v2_separate_transports) {
+		return false;
+	}
+
+	if (st->st_iface_endpoint->io->protocol == &ip_protocol_udp) {
+		/* IKE is still where ESP is */
+		return false;
+	}
+
+	(*local) = endpoint_from_address_protocol_port(st->st_iface_endpoint->ip_dev->local_address,
+						      &ip_protocol_udp,
+						      ip_hport(NAT_IKE_UDP_PORT));
+	(*remote) = endpoint_from_address_protocol_port(endpoint_address(st->st_remote_endpoint),
+						       &ip_protocol_udp,
+						       ip_hport(NAT_IKE_UDP_PORT));
+	return true;
+}
+
 /*
  * NAT is checked first: ESP can only cross a NAT when UDP
  * encapsulated, so a detected NAT rules out sending ESP directly over
@@ -220,16 +246,40 @@ const struct ip_encap *child_esp_encap(const struct state *st)
 	return NULL;
 }
 
-static void nat_traversal_send_ka(struct state *st)
+/*
+ * Normally that is the state's own, but with separate transports it is
+ * ESP's: the IKE SA may have moved onto TCP, which does nothing for
+ * ESP's UDP mapping.
+ */
+
+void nat_traversal_send_keepalive(struct state *st, const char *where)
 {
+	ip_endpoint local, remote;
+	if (esp_path_endpoints(st, &local, &remote)) {
+		struct iface_endpoint *udp =
+			find_iface_endpoint_by_local_endpoint(local);
+		if (udp == NULL) {
+			endpoint_buf lb;
+			ldbg(st->logger, "NAT-keep-alive: no %s endpoint to send from",
+			     str_endpoint(&local, &lb));
+			return;
+		}
+
+		endpoint_buf rb;
+		ldbg(st->logger, "ka_event: send NAT-KA for the ESP path to %s (state="PRI_SO")",
+		     str_endpoint(&remote, &rb),
+		     pri_so(st->st_serialno));
+		send_keepalive_using_endpoint(st, udp, remote, where);
+		iface_endpoint_delref(&udp);
+		return;
+	}
+
+	/* send keep alive */
 	endpoint_buf b;
 	ldbg(st->logger, "ka_event: send NAT-KA to %s (state="PRI_SO")",
 	     str_endpoint(&st->st_remote_endpoint, &b),
 	     pri_so(st->st_serialno));
-
-	/* send keep alive */
-	ldbg(st->logger, "sending NAT-T Keep Alive");
-	send_keepalive_using_state(st, "NAT-T Keep Alive");
+	send_keepalive_using_state(st, where);
 }
 
 /*
@@ -248,6 +298,12 @@ static bool need_nat_keepalive(struct state *st)
 	if (!st->hidden_variables.st_nated_host) {
 		ldbg(st->logger, "NAT-keep-alive: not scheduled, not behind NAT");
 		return false;
+	}
+
+	if (st->st_v2_separate_transports) {
+		ldbg(st->logger, "NAT-keep-alive: scheduled for the ESP path, IKE is using %s",
+		     st->st_iface_endpoint->io->protocol->name);
+		return true;
 	}
 
 	/* XXX: .st_iface_endpoint, not c.interface - can be different */
@@ -339,7 +395,7 @@ void event_v1_nat_keepalive(struct state *st)
 	}
 
 	ldbg(st->logger, "NAT-keep-alive: sending keep-alive");
-	nat_traversal_send_ka(st);
+	nat_traversal_send_keepalive(st, "NAT-T Keep Alive");
 }
 #endif
 
@@ -388,7 +444,7 @@ void event_v2_nat_keepalive(struct ike_sa *ike)
 	 */
 
 	ldbg(ike->sa.logger, "NAT-keep-alive: sending keep-alive");
-	nat_traversal_send_ka(&ike->sa);
+	nat_traversal_send_keepalive(&ike->sa, "NAT-T Keep Alive");
 }
 
 void show_setup_natt(struct show *s)
