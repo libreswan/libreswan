@@ -1323,14 +1323,25 @@ static bool setup_half_kernel_state(struct child_sa *child, enum direction direc
 		ip_port encap_dport = unset_port;
 
 		if (encap_type != NULL) {
+			/*
+			 * With separate transports IKE may have moved
+			 * onto TCP; it is ESP's path that these ports
+			 * describe.
+			 */
+			ip_endpoint esp_local, esp_remote;
+			if (!esp_path_endpoints(&child->sa, &esp_local, &esp_remote)) {
+				esp_local = child->sa.st_iface_endpoint->local_endpoint;
+				esp_remote = child->sa.st_remote_endpoint;
+			}
+
 			switch (direction) {
 			case DIRECTION_INBOUND:
-				encap_sport = endpoint_port(child->sa.st_remote_endpoint);
-				encap_dport = endpoint_port(child->sa.st_iface_endpoint->local_endpoint);
+				encap_sport = endpoint_port(esp_remote);
+				encap_dport = endpoint_port(esp_local);
 				break;
 			case DIRECTION_OUTBOUND:
-				encap_sport = endpoint_port(child->sa.st_iface_endpoint->local_endpoint);
-				encap_dport = endpoint_port(child->sa.st_remote_endpoint);
+				encap_sport = endpoint_port(esp_local);
+				encap_dport = endpoint_port(esp_remote);
 				break;
 			default:
 				bad_case(direction);

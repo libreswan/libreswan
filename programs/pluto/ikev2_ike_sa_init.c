@@ -1344,13 +1344,6 @@ stf_status process_v2_IKE_SA_INIT_response(struct ike_sa *ike,
 		return STF_FATAL;
 	}
 
-	if (ike->sa.st_v2_separate_transports &&
-	    ike->sa.st_iface_endpoint->io->protocol == &ip_protocol_udp) {
-		if (!switch_v2_ike_sa_to_tcp(ike)) {
-			return STF_FATAL;
-		}
-	}
-
 	ike->sa.st_v2_ike_fragmentation_enabled =
 		accept_v2_notification(v2N_IKEV2_FRAGMENTATION_SUPPORTED,
 				       ike->sa.logger, md, c->config->ike_frag.allow);
@@ -1514,6 +1507,14 @@ stf_status process_v2_IKE_SA_INIT_response(struct ike_sa *ike,
 		if (ike->sa.st_connection->config->nic_offload == NIC_OFFLOAD_PACKET) {
 			llog_sa(RC_LOG, ike,
 				"connection is NATed but nic-offload=packet does not support NAT");
+			return STF_FATAL;
+		}
+	}
+
+	if (ike->sa.st_v2_separate_transports &&
+	    ike->sa.st_iface_endpoint->io->protocol == &ip_protocol_udp) {
+		if (!switch_v2_ike_sa_to_tcp(ike)) {
+			/* already logged */
 			return STF_FATAL;
 		}
 	}
