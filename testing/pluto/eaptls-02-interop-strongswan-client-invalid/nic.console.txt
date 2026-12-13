@@ -1,0 +1,20 @@
+#start ocsp server here
+nic #
+ ../../guestbin/nic-ocspd.sh --start
+ cp /testing/x509/pki/real/mainca/nic.key /etc/ocspd/private/nic_key.pem
+ cp /testing/x509/pki/real/mainca/nic.end.cert /etc/ocspd/certs/nic.pem
+ cp /testing/x509/pki/real/mainca/root.cert /etc/ocspd/certs/mainca.pem
+ cp /testing/x509/pki/real/mainca/crl-is-up-to-date.pem /etc/ocspd/crls/revoked_crl.pem
+ cp /testing/x509/ocspd.conf /etc/ocspd/ocspd.conf
+ restorecon -R /etc/ocspd
+ ocspd -v -d -c /etc/ocspd/ocspd.conf
+nic #
+ echo "initdone"
+initdone
+nic #
+ if [ -f /var/run/pluto/pluto.pid ]; then ipsec _kernel state ; fi
+nic #
+ if [ -f /var/run/pluto/pluto.pid ]; then ipsec _kernel policy ; fi
+nic #
+ if [ -f /var/run/charon.pid -o -f /var/run/strongswan/charon.pid ]; then strongswan status ; fi
+nic #
