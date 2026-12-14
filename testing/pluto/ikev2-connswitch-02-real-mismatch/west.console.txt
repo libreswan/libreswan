@@ -11,16 +11,16 @@ Redirecting to: [initsystem]
 west #
  ../../guestbin/wait-until-pluto-started
 west #
- ipsec auto --add westnet-eastnet-foo
+ ipsec add westnet-eastnet-foo
 "westnet-eastnet-foo": added oriented IKEv2 connection
 west #
- ipsec auto --add westnet-eastnet-bar
+ ipsec add westnet-eastnet-bar
 "westnet-eastnet-bar": added oriented IKEv2 connection
 west #
  echo "initdone"
 initdone
 west #
- ipsec auto --up westnet-eastnet-foo
+ ipsec up westnet-eastnet-foo
 "westnet-eastnet-foo" #1: initiating IKEv2 connection to 192.1.2.23 using UDP
 "westnet-eastnet-foo" #1: sent IKE_SA_INIT request to 192.1.2.23:UDP/500
 "westnet-eastnet-foo" #1: processed IKE_SA_INIT response from 192.1.2.23:UDP/500 {cipher=AES_GCM_16_256 integ=n/a prf=HMAC_SHA2_512 ke=DH19}, initiating IKE_AUTH
@@ -31,9 +31,7 @@ west #
 west #
  # expected to fail
 west #
- ipsec whack --impair timeout_on_retransmit
-west #
- ipsec auto --up westnet-eastnet-bar
+ ipsec up westnet-eastnet-bar
 "westnet-eastnet-bar" #3: initiating IKEv2 connection to 192.1.2.23 using UDP
 "westnet-eastnet-bar" #3: sent IKE_SA_INIT request to 192.1.2.23:UDP/500
 "westnet-eastnet-bar" #3: processed IKE_SA_INIT response from 192.1.2.23:UDP/500 {cipher=AES_GCM_16_256 integ=n/a prf=HMAC_SHA2_512 ke=DH19}, initiating IKE_AUTH
