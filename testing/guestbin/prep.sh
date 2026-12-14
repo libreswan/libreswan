@@ -47,12 +47,13 @@ copy_to()
 # setup logging for DAEMON when FILE is present
 
 log_if() {
-    local daemon=$1
-    local file=$2
+    local daemon=$1 ; shift
     rm -f /tmp/${daemon}.log
-    if test -r "${file}" ; then
-	ln -s $PWD/OUTPUT/${hostname}.${daemon}.log /tmp/${daemon}.log
-    fi
+    for file in "$@" ; do
+	if test -r "${file}" ; then
+	    ln -s $PWD/OUTPUT/${hostname}.${daemon}.log /tmp/${daemon}.log
+	fi
+    done
 }
 
 #
@@ -103,6 +104,7 @@ esac
 #
 # Strongswan
 #
+# XXX: what about FreeBSD and /etc vs /usr/local/etc?
 
 rm -rf /etc/strongswan/*
 
@@ -111,6 +113,8 @@ mkdir -p /etc/strongswan/ipsec.d/{,aacerts,ocspcerts,cacerts,private,certs}
 
 copy_to strongswan.conf    /etc/strongswan
 copy_to swanctl.conf       /etc/strongswan/swanctl
+
+log_if charon /etc/strongswan/swanctl/swanctl.conf /etc/strongswan/strongswan.conf
 
 #
 # DNS
