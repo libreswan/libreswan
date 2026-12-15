@@ -151,8 +151,10 @@ static bool should_fragment_v1_ike_msg(struct state *st, size_t len, bool resend
 	 * prefix.  natt_bonus is the size of the addition (0 if not
 	 * needed).
 	 */
-	if (st->st_iface_endpoint != NULL && st->st_iface_endpoint->esp_encapsulation_enabled)
+	if (st->st_iface_endpoint != NULL &&
+	    st->st_iface_endpoint->esp_encapsulation_enabled) {
 		len += NON_ESP_MARKER_SIZE;
+	}
 
 	/* This condition is complex.  Formatting is meant to help reader.
 	 *
@@ -169,12 +171,24 @@ static bool should_fragment_v1_ike_msg(struct state *st, size_t len, bool resend
 	 *
 	 * ??? the following test does not account for natt_bonus
 	 */
-	return len >= endpoint_info(st->st_remote_endpoint)->ikev1_max_fragment_size &&
-	    (   (resending &&
-		 st->st_connection->config->ike_frag.allow &&
-		 st->st_v1_seen_fragmentation_supported) ||
-		st->st_connection->config->ike_frag.v1_force ||
-		st->st_v1_seen_fragments   );
+	if (len < endpoint_info(st->st_remote_endpoint)->ikev1_max_fragment_size) {
+		return false;
+	}
+
+	if (st->st_connection->config->ike_frag.v1_force ||
+	    st->st_v1_seen_fragments) {
+		return true;
+	}
+
+	if (resending) {
+		if (st->st_connection->config->ike_frag.allow &&
+		    st->st_v1_seen_fragmentation_supported) {
+			ldbg(st->logger, "retransmits are fragmented");
+			return true;
+		}
+	}
+
+	return false;
 }
 
 static bool send_or_resend_v1_ike_msg_from_state(struct state *st,
@@ -207,15 +221,16 @@ static bool send_or_resend_v1_ike_msg_from_state(struct state *st,
 	 * the packet out as a single blob, second and later attempts
 	 * fragment.
 	 *
-	 * ??? why can't we fragment in STATE_MAIN_I1?  XXX: something
-	 * to do with the attacks initial packet?
+	 * ??? why can't we fragment in STATE_MAIN_I1?
+	 *
+	 * XXX: something to do with the attacks initial packet?
 	 */
 	if (st->st_state->kind != STATE_MAIN_I1 &&
 	    should_fragment_v1_ike_msg(st, len + natt_bonus, resending)) {
 		return send_v1_frags(st, where);
-	} else {
-		return send_hunk_using_state(st, where, &st->st_v1_tpacket);
 	}
+
+	return send_hunk_using_state(st, where, &st->st_v1_tpacket);
 }
 
 bool resend_recorded_v1_ike_msg(struct state *st, const char *where)
