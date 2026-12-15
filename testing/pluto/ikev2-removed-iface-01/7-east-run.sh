@@ -1,2 +1,2 @@
 ipsec listen
-ipsec auto --status | grep "[.][.][.]"
+ipsec connectionstatus | grep "[.][.][.]"

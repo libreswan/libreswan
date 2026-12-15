@@ -1,5 +1,5 @@
-ipsec auto --status | grep interface
-ipsec auto --status | grep "[.][.][.]"
+ipsec status | grep interface
+ipsec connectionstatus | grep "[.][.][.]"
 ipsec listen
-ipsec auto --status | grep interface
-ipsec auto --status | grep "[.][.][.]"
+ipsec status | grep interface
+ipsec connectionstatus | grep "[.][.][.]"

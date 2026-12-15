@@ -8,6 +8,6 @@ ip6tables -I INPUT -m policy --dir in --pol ipsec -j ACCEPT
 ../../guestbin/ping-once.sh --down 2001:db8:1:2::23
 ipsec start
 ../../guestbin/wait-until-pluto-started
-ipsec auto --add v6-tunnel-east-road
-ipsec auto --status | grep v6-tunnel-east-road
+ipsec add v6-tunnel-east-road
+ipsec connectionstatus v6-tunnel-east-road
 echo "initdone"

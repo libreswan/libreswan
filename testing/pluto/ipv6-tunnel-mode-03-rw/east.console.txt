@@ -6,10 +6,10 @@ Redirecting to: [initsystem]
 east #
  ../../guestbin/wait-until-pluto-started
 east #
- ipsec auto --add v6-tunnel-east-road
+ ipsec add v6-tunnel-east-road
 "v6-tunnel-east-road": added oriented IKEv1 connection
 east #
- ipsec auto --status | grep v6-tunnel-east-road
+ ipsec connectionstatus v6-tunnel-east-road
 "v6-tunnel-east-road": 2001:db8:1:2::23[@east]---2001:db8:1:2::45...2001:db8:1:3::209[@road]; unrouted; my_ip=unset; their_ip=unset;
 "v6-tunnel-east-road":   host: oriented; local: 2001:db8:1:2::23; nexthop: 2001:db8:1:2::45; remote: 2001:db8:1:3::209;
 "v6-tunnel-east-road":   my_updown=ipsec _updown; my_updown-config=noasync,noexec;
