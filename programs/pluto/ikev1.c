@@ -1166,7 +1166,6 @@ void process_v1_packet(struct msg_digest *md)
 	 */
 	if (md->hdr.isa_np == ISAKMP_NEXT_IKE_FRAGMENTATION) {
 		struct isakmp_ikefrag fraghdr;
-		int last_frag_index = 0;  /* index of the last fragment */
 		struct pbs_in frag_pbs;
 
 		if (st == NULL) {
@@ -1207,98 +1206,204 @@ void process_v1_packet(struct msg_digest *md)
 		     fraghdr.isafrag_number,
 		     (fraghdr.isafrag_flags == 1) ? "(last)" : "");
 
+		/*
+		 * Find the insertion point while also accumulating
+		 * totals so far.
+		 *
+		 * For totals, start with current fragment.
+		 *
+		 * XXX: Don't assume last_fragment is last; can
+		 * receive a fake fragment that comes after last
+		 * fragment.
+		 */
+
+		size_t total_packet_size = 0;
+		size_t total_fragment_size = 0;
+		unsigned contiguous_index = 0;
+		unsigned last_frag_index = 0;
+
+		struct v1_ike_rfrag **insertion_point = &st->st_v1_rfrags;
+		for (struct v1_ike_rfrag *frag = st->st_v1_rfrags;
+		     frag != NULL; frag = frag->next) {
+			/*
+			 * Keep advancing insertion_point, when
+			 * there's a duplicate it points at the
+			 * original, when there's no fragment it
+			 * points at the insertion point.
+			 */
+			if (frag->index < fraghdr.isafrag_number) {
+				insertion_point = &frag->next;
+			}
+
+			/*
+			 * Accumulate total packet and fragment size.
+			 * Since the totals already contain the new
+			 * fragment, don't count existing duplicate.
+			 */
+			if (frag->index != fraghdr.isafrag_number) {
+				total_packet_size += frag->md->packet.len;
+				total_fragment_size += frag->data.len;
+			}
+
+			/*
+			 * Are the fragments contiguous?
+			 *
+			 * First skip current fragment, when it is
+			 * next in order.
+			 *
+			 * XXX: the case where the current fragment is
+			 * last, or there are no other fragments, is
+			 * handled further down.
+			 */
+			if (contiguous_index + 1 == fraghdr.isafrag_number) {
+				contiguous_index = fraghdr.isafrag_number;
+			}
+			if (contiguous_index + 1 == frag->index) {
+				contiguous_index = frag->index;
+			}
+
+			/*
+			 * Save the last fragment; but again ignore
+			 * old fragment when duplicate.
+			 *
+			 * At most there should be one last-fragment.
+			 */
+			if (frag->index != fraghdr.isafrag_number) {
+				if (frag->last) {
+					PEXPECT(logger, last_frag_index == 0);
+					last_frag_index = frag->index;
+				}
+			}
+		}
+
+		/*
+		 * After adding in the current packet, is the total
+		 * size exceeded?
+		 */
+
+		total_packet_size += md->packet.len;
+		total_fragment_size += pbs_in_left(&frag_pbs).len;
+
+		if (total_packet_size >= MAX_INPUT_UDP_SIZE) {
+			llog(RC_LOG, logger, "maximum fragmented packet size exceeded");
+			send_v1_notification_from_isakmp(ike, md, v1N_PAYLOAD_MALFORMED);
+			return;
+		}
+
+		/*
+		 * Only allow one last fragment.  If peer (or
+		 * attacker) sends multiple last fragments, trust that
+		 * a re-transmit will toss the previously saved last
+		 * fragment.
+		 *
+		 * Remember, above will have ignored existing
+		 * duplicate.
+		 */
+
+		bool fragment_is_last = (fraghdr.isafrag_flags & 1);
+		if (fragment_is_last) {
+			if (last_frag_index != 0) {
+				PEXPECT(logger, last_frag_index != fraghdr.isafrag_number);
+				llog(RC_LOG, logger, "last fragment %u conflicts with previous last fragment %u, packet dropped",
+				     fraghdr.isafrag_number, last_frag_index);
+				return;
+			}
+
+			last_frag_index = fraghdr.isafrag_number;
+		}
+
+		/*
+		 * When duplicate, replace original.
+		 */
+		struct v1_ike_rfrag *old = (*insertion_point);
+
 		struct v1_ike_rfrag *ike_frag = alloc_thing(struct v1_ike_rfrag, "ike_frag");
 		ike_frag->md = md_addref(md);
 		ike_frag->index = fraghdr.isafrag_number;
-		ike_frag->last = (fraghdr.isafrag_flags & 1);
+		ike_frag->last = fragment_is_last;
 		ike_frag->data = pbs_in_left(&frag_pbs);
+		ike_frag->next = (*insertion_point);
+		(*insertion_point) = ike_frag;
+		ike_frag = NULL;
 
-		/* Add the fragment to the state */
-		struct v1_ike_rfrag **i = &st->st_v1_rfrags;
-		for (;;) {
-			if (ike_frag != NULL) {
-				/* Still looking for a place to insert ike_frag */
-				if (*i == NULL ||
-				    (*i)->index > ike_frag->index) {
-					ike_frag->next = *i;
-					*i = ike_frag;
-					ike_frag = NULL;
-				} else if ((*i)->index == ike_frag->index) {
-					/* Replace fragment with same index */
-					struct v1_ike_rfrag *old = *i;
-
-					ike_frag->next = old->next;
-					*i = ike_frag;
-					pexpect(old->md != NULL);
-					md_delref(&old->md);
-					pfree(old);
-					ike_frag = NULL;
-				}
-			}
-
-			if (*i == NULL)
-				break;
-
-			if ((*i)->last)
-				last_frag_index = (*i)->index;
-
-			i = &(*i)->next;
+		if (old != NULL && old->index == fraghdr.isafrag_number) {
+			pexpect(old->md != NULL);
+			md_delref(&old->md);
+			pfree(old);
+			old = NULL;
 		}
 
-		/* We have the last fragment, reassemble if complete */
-		if (last_frag_index != 0) {
-			size_t size = 0;
-			int prev_index = 0;
+		/*
+		 * Has the last fragment arrived (so the end is
+		 * known)?
+		 */
 
-			for (struct v1_ike_rfrag *frag = st->st_v1_rfrags; frag; frag = frag->next) {
-				size += frag->data.len;
-				if (frag->index != ++prev_index) {
-					break; /* fragment list incomplete */
-				} else if (frag->index == last_frag_index) {
-					struct msg_digest *whole_md = alloc_md(frag->md->iface,
-									       frag->md->sender,
-									       NULL/*packet*/, size,
-									       frag->md->logger,
-									       HERE);
-
-					/*
-					 * Reassemble fragments in
-					 * buffer.
-					 *
-					 * Header is taken directly
-					 * from first fragment.
-					 *
-					 * XXX: DANGER! this code is
-					 * reusing FRAG.
-					 */
-					frag = st->st_v1_rfrags;
-					uint8_t *buffer = whole_md->packet.ptr;
-					size_t offset = 0;
-					while (frag != NULL && frag->index <= last_frag_index) {
-						passert(offset + frag->data.len <= size);
-						memcpy(buffer + offset, frag->data.ptr, frag->data.len);
-						offset += frag->data.len;
-						frag = frag->next;
-					}
-
-					/*
-					 * process_md() calls
-					 * process_v1_packet(), but
-					 * only after first
-					 * initializing .hdr and
-					 * .message_pbs.
-					 */
-					process_md(whole_md);
-					md_delref(&whole_md);
-					free_v1_message_queues(st);
-					/* optimize: if receiving fragments, immediately respond with fragments too */
-					st->st_v1_seen_fragments = true;
-					ldbg(logger, " updated IKE fragment state to respond using fragments without waiting for re-transmits");
-					break;
-				}
-			}
+		if (last_frag_index == 0) {
+			ldbg(logger, "waiting for last fragment");
+			return;
 		}
 
+		/*
+		 * Have all fragments, up to LAST_FRAG, arrived.
+		 *
+		 * Above loop ignores FRAGHDR when it is both new and
+		 * last; fix that.
+		 */
+
+		if (contiguous_index + 1 == fraghdr.isafrag_number) {
+			contiguous_index = fraghdr.isafrag_number;
+		}
+		if (contiguous_index < last_frag_index) {
+			ldbg(logger, "wating on fragments, contiguous %u last %u",
+			     contiguous_index, last_frag_index);
+			return;
+		}
+
+		struct v1_ike_rfrag *first_frag = st->st_v1_rfrags;
+		struct msg_digest *whole_md = alloc_md(first_frag->md->iface,
+						       first_frag->md->sender,
+						       NULL/*packet*/,
+						       total_fragment_size,
+						       first_frag->md->logger,
+						       HERE);
+
+		/*
+		 * Reassemble fragments in buffer.
+		 *
+		 * Header is taken directly from first fragment.
+		 *
+		 * XXX: An attacker could have sent packets after
+		 * LAST_FRAGMENT, they get ignored by this loop.
+		 */
+		uint8_t *buffer = whole_md->packet.ptr;
+		size_t offset = 0;
+		for (struct v1_ike_rfrag *frag = st->st_v1_rfrags;
+		     frag != NULL && frag->index <= last_frag_index;
+		     frag = frag->next) {
+			passert(offset + frag->data.len <= whole_md->packet.len);
+			memcpy(buffer + offset, frag->data.ptr, frag->data.len);
+			offset += frag->data.len;
+		}
+
+		/*
+		 * process_md() re-calls process_v1_packet(), but only
+		 * after first initializing .hdr and .message_pbs.
+		 */
+		process_md(whole_md);
+		md_delref(&whole_md);
+		free_v1_message_queues(st);
+
+		/*
+		 * Optimize: if receiving fragments, immediately
+		 * respond with fragments too.
+		 *
+		 * XXX: shouldn't this be done before calling
+		 * process_md()?
+		 */
+		if (!st->st_v1_seen_fragments) {
+			st->st_v1_seen_fragments = true;
+			ldbg(logger, "updated IKE fragment state to respond using fragments without waiting for re-transmits");
+		}
 		return;
 	}
 

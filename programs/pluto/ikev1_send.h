@@ -23,8 +23,8 @@ struct state;
 struct v1_ike_rfrag {
 	struct v1_ike_rfrag *next;
 	struct msg_digest *md;
-	int index;
-	int last;
+	unsigned index;
+	bool last;
 	shunk_t data;
 };
 
