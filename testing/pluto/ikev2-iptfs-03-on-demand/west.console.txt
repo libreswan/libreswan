@@ -10,10 +10,10 @@ Redirecting to: [initsystem]
 west #
  ../../guestbin/wait-until-pluto-started
 west #
- ipsec auto --add ipv4-psk-ikev2
+ ipsec add ipv4-psk-ikev2
 "ipv4-psk-ikev2": added oriented IKEv2 connection
 west #
- ipsec auto --status | grep iptfs
+ ipsec connectionstatus ipv4-psk-ikev2 | grep iptfs
 "ipv4-psk-ikev2":   iptfs: yes; fragmentation: yes; packet-size: 0; max-queue-size: 0; drop-time: 0; init-delay: 0; reorder-window: 0;
 west #
  ipsec whack --impair suppress-retransmits
@@ -21,12 +21,15 @@ west #
  echo "initdone"
 initdone
 west #
- ipsec auto --route ipv4-psk-ikev2
+ ipsec route ipv4-psk-ikev2
 west #
  # ping will get eaten
 west #
  ../../guestbin/ping-once.sh --fire-and-forget -I 192.1.2.45 192.1.2.23
 fired and forgotten
+west #
+ ../../guestbin/wait-for-pluto.sh --match '#2: initiator established Child SA'
+"ipv4-psk-ikev2" #2: initiator established Child SA using #1; IPsec tunnel [192.1.2.45/32===192.1.2.23/32] {ESP/ESN/IPTFS=>0xESPESP <0xESPESP xfrm=AES_GCM_16_256 DPD=passive}
 west #
  ipsec _kernel state | grep iptfs
 west #
