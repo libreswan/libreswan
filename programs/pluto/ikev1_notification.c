@@ -37,6 +37,7 @@
 #include "state.h"
 #include "log.h"
 #include "terminate.h"		/* for connection_delete_v1_state() ULGH */
+#include "ikev1.h"
 #include "ikev1_hash.h"
 #include "ikev1_message.h"
 #include "ikev1_send.h"
@@ -239,7 +240,7 @@ void send_v1_notification_from_state(struct state *st, enum state_kind from_stat
 		 * quick mode exchanges), but does it really matter?
 		 */
 		struct ike_sa *isakmp = find_ike_sa_by_connection(st->st_connection,
-								  V1_ISAKMP_SA_ESTABLISHED_STATES,
+								  in_v1_isakmp_sa_established_state,
 								  /*viable-parent*/false);
 		if (isakmp == NULL) {
 			llog(RC_LOG, st->logger,

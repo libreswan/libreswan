@@ -901,8 +901,11 @@ struct ike_sa *ike_sa_by_serialno(so_serial_t serialno);
 struct child_sa *child_sa_by_serialno(so_serial_t serialno);
 
 struct ike_sa *find_viable_parent_for_connection(const struct connection *c);
+
+typedef bool in_valid_state_predicate(const struct finite_state *st);
+
 struct ike_sa *find_ike_sa_by_connection(const struct connection *c,
-					 lset_t ok_states,
+					 in_valid_state_predicate *in_valid_state,
 					 bool viable_parent);
 
 extern struct ike_sa *find_v2_ike_sa(const ike_spis_t *ike_spis,
