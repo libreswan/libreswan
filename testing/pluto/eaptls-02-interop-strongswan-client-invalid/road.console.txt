@@ -1,0 +1,114 @@
+/testing/guestbin/swan-prep --userland strongswan
+road #
+ cp /testing/x509/pki/fake/mainca/road.end.cert /etc/strongswan/swanctl/x509/road.crt
+road #
+ cp /testing/x509/pki/fake/mainca/road.key /etc/strongswan/swanctl/rsa/road.key
+road #
+ cp /testing/x509/pki/fake/mainca/root.cert /etc/strongswan/ipsec.d/cacerts/mainca.crt
+road #
+ ../../guestbin/strongswan-start.sh
+loaded certificate from '/etc/strongswan/swanctl/x509/road.crt'
+loaded rsa key from '/etc/strongswan/swanctl/rsa/road.key'
+no authorities found, 0 unloaded
+no pools found, 0 unloaded
+loaded connection 'rw-eap'
+successfully loaded 1 connections, 0 unloaded
+road #
+ echo "initdone"
+initdone
+road #
+ strongswan up rw-eap
+initiating IKE_SA rw-eap[1] to 192.1.2.23
+generating IKE_SA_INIT request 0 [ SA KE No N(NATD_S_IP) N(NATD_D_IP) N(FRAG_SUP) N(HASH_ALG) N(REDIR_SUP) ]
+sending packet: from 192.1.3.209[500] to 192.1.2.23[500] (XXX bytes)
+received packet: from 192.1.2.23[500] to 192.1.3.209[500] (XXX bytes)
+parsed IKE_SA_INIT response 0 [ SA KE No N(FRAG_SUP) N(HASH_ALG) N(NATD_S_IP) N(NATD_D_IP) N(CHDLESS_SUP) CERTREQ ]
+selected proposal: IKE:AES_GCM_16_256/PRF_HMAC_SHA2_512/ECP_256
+sending cert request for "C=CA, ST=Ontario, L=Toronto, O=Libreswan, OU=Test Department, CN=Libreswan test CA for mainca, E=testing@libreswan.org"
+establishing CHILD_SA rw-eap{1}
+generating IKE_AUTH request 1 [ IDi N(INIT_CONTACT) CERTREQ IDr CPRQ(ADDR DNS) SA TSi TSr N(MOBIKE_SUP) N(NO_ADD_ADDR) N(EAP_ONLY) N(MSG_ID_SYN_SUP) ]
+sending packet: from 192.1.3.209[4500] to 192.1.2.23[4500] (XXX bytes)
+received packet: from 192.1.2.23[4500] to 192.1.3.209[4500] (XXX bytes)
+parsed IKE_AUTH response 1 [ IDr EAP/REQ/TLS ]
+server requested EAP_TLS authentication (id 0xXX)
+allow mutual EAP-only authentication
+generating IKE_AUTH request 2 [ EAP/RES/TLS ]
+sending packet: from 192.1.3.209[4500] to 192.1.2.23[4500] (XXX bytes)
+received packet: from 192.1.2.23[4500] to 192.1.3.209[4500] (XXX bytes)
+parsed IKE_AUTH response 2 [ EF(1/3) ]
+received fragment #1 of 3, waiting for complete IKE message
+received packet: from 192.1.2.23[4500] to 192.1.3.209[4500] (XXX bytes)
+parsed IKE_AUTH response 2 [ EF(2/3) ]
+received fragment #2 of 3, waiting for complete IKE message
+received packet: from 192.1.2.23[4500] to 192.1.3.209[4500] (XXX bytes)
+parsed IKE_AUTH response 2 [ EF(3/3) ]
+received fragment #3 of 3, reassembled fragmented IKE message (XXX bytes)
+parsed IKE_AUTH response 2 [ EAP/REQ/TLS ]
+generating IKE_AUTH request 3 [ EAP/RES/TLS ]
+sending packet: from 192.1.3.209[4500] to 192.1.2.23[4500] (XXX bytes)
+received packet: from 192.1.2.23[4500] to 192.1.3.209[4500] (XXX bytes)
+parsed IKE_AUTH response 3 [ EF(1/3) ]
+received fragment #1 of 3, waiting for complete IKE message
+received packet: from 192.1.2.23[4500] to 192.1.3.209[4500] (XXX bytes)
+parsed IKE_AUTH response 3 [ EF(2/3) ]
+received fragment #2 of 3, waiting for complete IKE message
+received packet: from 192.1.2.23[4500] to 192.1.3.209[4500] (XXX bytes)
+parsed IKE_AUTH response 3 [ EF(3/3) ]
+received fragment #3 of 3, reassembled fragmented IKE message (XXX bytes)
+parsed IKE_AUTH response 3 [ EAP/REQ/TLS ]
+generating IKE_AUTH request 4 [ EAP/RES/TLS ]
+sending packet: from 192.1.3.209[4500] to 192.1.2.23[4500] (XXX bytes)
+received packet: from 192.1.2.23[4500] to 192.1.3.209[4500] (XXX bytes)
+parsed IKE_AUTH response 4 [ EF(1/3) ]
+received fragment #1 of 3, waiting for complete IKE message
+received packet: from 192.1.2.23[4500] to 192.1.3.209[4500] (XXX bytes)
+parsed IKE_AUTH response 4 [ EF(2/3) ]
+received fragment #2 of 3, waiting for complete IKE message
+received packet: from 192.1.2.23[4500] to 192.1.3.209[4500] (XXX bytes)
+parsed IKE_AUTH response 4 [ EF(3/3) ]
+received fragment #3 of 3, reassembled fragmented IKE message (XXX bytes)
+parsed IKE_AUTH response 4 [ EAP/REQ/TLS ]
+generating IKE_AUTH request 5 [ EAP/RES/TLS ]
+sending packet: from 192.1.3.209[4500] to 192.1.2.23[4500] (XXX bytes)
+received packet: from 192.1.2.23[4500] to 192.1.3.209[4500] (XXX bytes)
+parsed IKE_AUTH response 5 [ EF(1/3) ]
+received fragment #1 of 3, waiting for complete IKE message
+received packet: from 192.1.2.23[4500] to 192.1.3.209[4500] (XXX bytes)
+parsed IKE_AUTH response 5 [ EF(2/3) ]
+received fragment #2 of 3, waiting for complete IKE message
+received packet: from 192.1.2.23[4500] to 192.1.3.209[4500] (XXX bytes)
+parsed IKE_AUTH response 5 [ EF(3/3) ]
+received fragment #3 of 3, reassembled fragmented IKE message (XXX bytes)
+parsed IKE_AUTH response 5 [ EAP/REQ/TLS ]
+generating IKE_AUTH request 6 [ EAP/RES/TLS ]
+sending packet: from 192.1.3.209[4500] to 192.1.2.23[4500] (XXX bytes)
+received packet: from 192.1.2.23[4500] to 192.1.3.209[4500] (XXX bytes)
+parsed IKE_AUTH response 6 [ EAP/REQ/TLS ]
+negotiated TLS 1.2 using suite TLS_DHE_RSA_WITH_AES_128_GCM_SHA256
+received TLS server certificate 'C=CA, ST=Ontario, L=Toronto, O=Libreswan, OU=Test Department, CN=east.testing.libreswan.org, E=user-east@testing.libreswan.org'
+received TLS intermediate certificate 'C=CA, ST=Ontario, L=Toronto, O=Libreswan, OU=Test Department, CN=Libreswan test CA for mainca, E=testing@libreswan.org'
+  using certificate "C=CA, ST=Ontario, L=Toronto, O=Libreswan, OU=Test Department, CN=east.testing.libreswan.org, E=user-east@testing.libreswan.org"
+  using untrusted intermediate certificate "C=CA, ST=Ontario, L=Toronto, O=Libreswan, OU=Test Department, CN=Libreswan test CA for mainca, E=testing@libreswan.org"
+  self-signed certificate "C=CA, ST=Ontario, L=Toronto, O=Libreswan, OU=Test Department, CN=Libreswan test CA for mainca, E=testing@libreswan.org" is not trusted
+no TLS public key found for server 'east.testing.libreswan.org'
+sending fatal TLS alert 'certificate unknown'
+generating IKE_AUTH request 7 [ EAP/RES/TLS ]
+sending packet: from 192.1.3.209[4500] to 192.1.2.23[4500] (XXX bytes)
+received packet: from 192.1.2.23[4500] to 192.1.3.209[4500] (XXX bytes)
+parsed IKE_AUTH response 7 [ N(AUTH_FAILED) ]
+received AUTHENTICATION_FAILED notify error
+establishing connection 'rw-eap' failed
+road #
+ echo done
+done
+road #
+ if [ -f /var/run/pluto/pluto.pid ]; then ipsec _kernel state ; fi
+road #
+ if [ -f /var/run/pluto/pluto.pid ]; then ipsec _kernel policy ; fi
+road #
+ if [ -f /var/run/charon.pid -o -f /var/run/strongswan/charon.pid ]; then strongswan status ; fi
+Shunted Connections:
+Bypass LAN 192.1.3.0/24:  192.1.3.0/24 === 192.1.3.0/24 PASS
+Security Associations (0 up, 0 connecting):
+  none
+road #

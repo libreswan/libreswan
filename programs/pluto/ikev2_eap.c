@@ -84,6 +84,28 @@ struct eap_state {
 
 #define llog_eap(RC_FLAGS, EAP, MSG, ...) llog(RC_FLAGS, (EAP)->logger, MSG, ##__VA_ARGS__)
 
+PRINTF_LIKE(3)
+static stf_status record_v2N_eap_failed(struct ike_sa *ike,
+					struct msg_digest *md,
+					const char *fmt,
+					...)
+{
+	pstat_sa_failed(&ike->sa, REASON_AUTH_FAILED);
+	LLOG_JAMBUF(RC_LOG, ike->sa.logger, buf) {
+		jam_string(buf, "EAP Authentication failed, ");
+		va_list ap;
+		va_start(ap, fmt);
+		jam_va_list(buf, fmt, ap);
+		va_end(ap);
+	}
+	record_v2N_response(ike->sa.logger, ike, md,
+			    v2N_AUTHENTICATION_FAILED,
+			    empty_shunk/*no-data*/,
+			    ENCRYPTED_PAYLOAD);
+	return STF_FATAL;
+
+}
+
 static PRStatus eaptls_io_close(PRFileDesc *fd)
 {
 	struct eap_state *eap = (void*)fd->secret;
@@ -399,7 +421,7 @@ static stf_status send_eap_fragment_response(struct ike_sa *ike, struct msg_dige
 		uint32_t msglen = htonl(eap->eaptls_chunk.len);
 		if (!pbs_out_thing(&eap_data, msglen, "TLS Message length")) {
 			/* already logged */
-			goto err;
+			return STF_INTERNAL_ERROR;
 		}
 	}
 
@@ -410,7 +432,7 @@ static stf_status send_eap_fragment_response(struct ike_sa *ike, struct msg_dige
 	if (max_frag) {
 		if (!pbs_out_raw(&eap_data, eap->eaptls_chunk.ptr + eap->eaptls_pos, max_frag, "EAP-TLS data")) {
 			/* already logged */
-			goto err;
+			return STF_INTERNAL_ERROR;
 		}
 		eap->eaptls_pos += max_frag;
 
@@ -430,9 +452,6 @@ static stf_status send_eap_fragment_response(struct ike_sa *ike, struct msg_dige
 	}
 
 	return STF_OK;
-
-err:
-	return STF_FATAL;
 }
 
 stf_status process_v2_IKE_AUTH_request_EAP_start(struct ike_sa *ike,
@@ -447,12 +466,8 @@ stf_status process_v2_IKE_AUTH_request_EAP_start(struct ike_sa *ike,
 	}
 
 	if (next_is_ikev2_ike_intermediate_exchange(ike)) {
-		llog(RC_LOG, ike->sa.logger,
-		     "authentication failed, expecting IKE_INTERMEDIATE request");
-		record_v2N_response(ike->sa.logger, ike, md,
-				    v2N_AUTHENTICATION_FAILED, empty_shunk/*no data*/,
-				    ENCRYPTED_PAYLOAD);
-		return STF_FATAL;
+		return record_v2N_eap_failed(ike, md,
+					     "expecting IKE_INTERMEDIATE request");
 	}
 
 	/*
@@ -479,16 +494,14 @@ stf_status process_v2_IKE_AUTH_request_EAP_start(struct ike_sa *ike,
 	 * Confirm EAPONLY, and exclusive.
 	 */
 	if (!authby_has(c->remote->host.config->authby, AUTH_EAPONLY)) {
-		llog_sa(RC_LOG, ike,
-			  "Peer attempted EAP authentication, but IKE_AUTH is required");
-		goto auth_fail;
+		return record_v2N_eap_failed(ike, md,
+					     "auth=eaponly is not configured");
 	}
 
 	if (c->local->host.config->eap != IKE_EAP_TLS ||
 	    c->remote->host.config->eap != IKE_EAP_TLS) {
-		llog_sa(RC_LOG, ike,
-			  "Peer attempted EAP authentication, but EAP is not allowed");
-		goto auth_fail;
+		return record_v2N_eap_failed(ike, md,
+							   "peer attempted EAP authentication but EAP is not allowed");
 	}
 
 	/*
@@ -534,13 +547,6 @@ stf_status process_v2_IKE_AUTH_request_EAP_start(struct ike_sa *ike,
 
 	return STF_SUSPEND;
 #endif
-
-auth_fail:
-	pstat_sa_failed(&ike->sa, REASON_AUTH_FAILED);
-	record_v2N_response(ike->sa.logger, ike, md,
-			    v2N_AUTHENTICATION_FAILED, empty_shunk/*no-data*/,
-			    ENCRYPTED_PAYLOAD);
-	return STF_FATAL;
 }
 
 static stf_status process_v2_IKE_AUTH_request_EAP_start_signature_continue(struct ike_sa *ike,
@@ -549,12 +555,8 @@ static stf_status process_v2_IKE_AUTH_request_EAP_start_signature_continue(struc
 {
 	/* when EAPONLY, AUTH_SIG==NULL */
 	if (auth_sig != NULL && auth_sig->len == 0) {
-		llog(RC_LOG, ike->sa.logger, "AUTH signature calculation failed");
-		record_v2N_response(ike->sa.logger, ike, md,
-				    v2N_AUTHENTICATION_FAILED,
-				    empty_shunk/*no-data*/,
-				    ENCRYPTED_PAYLOAD);
-		return STF_FATAL;
+		return record_v2N_eap_failed(ike, md,
+					     "AUTH signature calculation failed");
 	}
 
 	/* HDR out */
@@ -645,7 +647,8 @@ static stf_status process_v2_IKE_AUTH_request_EAP_start_signature_continue(struc
 #endif
 
 	if (!start_eap(ike, response.pbs, md)) {
-		goto auth_fail;
+		return record_v2N_eap_failed(ike, md,
+					     "could not start EAP exchange");
 	}
 
 	if (!close_and_record_v2_message(&response)) {
@@ -653,13 +656,6 @@ static stf_status process_v2_IKE_AUTH_request_EAP_start_signature_continue(struc
 	}
 
 	return STF_OK;
-
-auth_fail:
-	pstat_sa_failed(&ike->sa, REASON_AUTH_FAILED);
-	record_v2N_response(ike->sa.logger, ike, md,
-			    v2N_AUTHENTICATION_FAILED, empty_shunk/*no-data*/,
-			    ENCRYPTED_PAYLOAD);
-	return STF_FATAL;
 }
 
 stf_status process_v2_IKE_AUTH_request_EAP_continue(struct ike_sa *ike,
@@ -667,7 +663,6 @@ stf_status process_v2_IKE_AUTH_request_EAP_continue(struct ike_sa *ike,
 						    struct msg_digest *md)
 {
 	struct eap_state *eap = ike->sa.st_eap;
-	struct logger *logger = ike->sa.logger;
 	diag_t d;
 
 	pexpect(eap != NULL);
@@ -677,16 +672,23 @@ stf_status process_v2_IKE_AUTH_request_EAP_continue(struct ike_sa *ike,
 	struct eap_tls eaptls;
 
 	d = pbs_in_struct(&pbs, &eap_tls_desc, &eaptls, sizeof(eaptls), &data);
-	if (d != NULL) goto err_diag;
+	if (d != NULL) {
+		stf_status s = record_v2N_eap_failed(ike, md,
+						     "%s", str_diag(d));
+		pfree_diag(&d);
+		return s;
+	}
 
 	if (eaptls.eap_code != EAP_CODE_RESPONSE) {
-		llog_sa(RC_LOG, ike, "EAP Code %x unexpected", eaptls.eap_code);
-		return STF_FATAL;
+		return record_v2N_eap_failed(ike, md,
+					     "EAP Code %x unexpected",
+					     eaptls.eap_code);
 	}
 
 	if (eaptls.eap_type != EAP_TYPE_TLS) {
-		llog_sa(RC_LOG, ike, "EAP Type %x unexpected", eaptls.eap_type);
-		return STF_FATAL;
+		return record_v2N_eap_failed(ike, md,
+					     "EAP Type %x unexpected",
+					     eaptls.eap_type);
 	}
 
 	if (eaptls.eap_length == sizeof(struct eap_tls)) {
@@ -701,7 +703,12 @@ stf_status process_v2_IKE_AUTH_request_EAP_continue(struct ike_sa *ike,
 	if (eaptls.eaptls_flags & EAPTLS_FLAGS_LENGTH) {
 		uint32_t msglen = 0xdead;
 		d = pbs_in_thing(&data, msglen, "TLS Message length");
-		if (d != NULL) goto err_diag;
+		if (d != NULL) {
+			stf_status s = record_v2N_eap_failed(ike, md,
+							     "%s", str_diag(d));
+			pfree_diag(&d);
+			return s;
+		}
 
 		msglen = ntohl(msglen);
 		llog_sa(RC_LOG, ike, "EAP TLS Msglen %u", msglen);
@@ -717,8 +724,7 @@ stf_status process_v2_IKE_AUTH_request_EAP_continue(struct ike_sa *ike,
 	if (SSL_ForceHandshake(eap->eaptls_desc) != SECSuccess) {
 		PRErrorCode err = PR_GetError();
 		if (err != PR_WOULD_BLOCK_ERROR) {
-			llog_nss_error(RC_LOG, logger, "Handshake failed");
-			/* likely we wrote failure alert, so send that out */
+			return record_v2N_eap_failed(ike, md, "handshake failed (EAP continue)");
 		}
 	}
 
@@ -732,11 +738,6 @@ stf_status process_v2_IKE_AUTH_request_EAP_continue(struct ike_sa *ike,
 	}
 
 	return send_eap_fragment_response(ike, md, EAP_CODE_REQUEST, 1024);
-
-err_diag:
-	llog(RC_LOG, ike->sa.logger, "%s", str_diag(d));
-	pfree_diag(&d);
-	return STF_FATAL;
 }
 
 stf_status process_v2_IKE_AUTH_request_EAP_final(struct ike_sa *ike,
@@ -751,8 +752,9 @@ stf_status process_v2_IKE_AUTH_request_EAP_final(struct ike_sa *ike,
 	pexpect(eap != NULL);
 	pexpect(eap->first_v2_IKE_AUTH_request != NULL);
 
-	if (!eap->eap_established)
-		return STF_FATAL;
+	if (!eap->eap_established) {
+		return record_v2N_eap_failed(ike, md, "not established");
+	}
 
 	ldbg(ike->sa.logger, "responder verifying AUTH payload");
 
@@ -767,16 +769,22 @@ stf_status process_v2_IKE_AUTH_request_EAP_final(struct ike_sa *ike,
 
 		CERTCertificate *peer_cert = SSL_PeerCertificate(eap->eaptls_desc); /* must free or save */
 		if (peer_cert == NULL) {
-			llog(RC_LOG, ike->sa.logger, "authentication failed, EAPTLS has no peer certificate");
-			record_v2N_response(ike->sa.logger, ike, md,
-					    v2N_AUTHENTICATION_FAILED, empty_shunk/*no data*/,
-					    ENCRYPTED_PAYLOAD);
-			return STF_FATAL;
+			return record_v2N_eap_failed(ike, md, "EAPTLS has no peer certificate");
 		}
 
 		/*
-		 * HACK so that update_peer_id_certs() can be called.
+		 * HACK so that update_peer_id_certs() can be called
+		 * and confirm that the peer's IKE ID matches the
+		 * EAPTLS SAN.
+		 *
+		 * Without this the peer can send a fake IKE ID and
+		 * use that to switch to a wrong connection.
 		 */
+		id_buf idb;
+		ldbg(ike->sa.logger, "checking that the peer's EAPTLS cert SAN '%s' matches the IKE SA ID '%s'",
+		     str_id(&c->remote->host.id, &idb),
+		     peer_cert->subjectName);
+
 		ike->sa.st_remote_certs.processed = true;
 		ike->sa.st_remote_certs.harmless = true;
 		ike->sa.st_remote_certs.verified = alloc_thing(struct certs, "EAP certs");
@@ -785,13 +793,11 @@ stf_status process_v2_IKE_AUTH_request_EAP_final(struct ike_sa *ike,
 
 		diag_t d = update_peer_id_certs(ike);
 		if (d != NULL) {
-			llog(RC_LOG, ike->sa.logger, "authentication failed, EAPTLS certificate ID invalid, %s",
-			     str_diag(d));
+			stf_status s = record_v2N_eap_failed(ike, md,
+							     "EAPTLS certificate ID invalid, %s",
+							     str_diag(d));
 			pfree_diag(&d);
-			record_v2N_response(ike->sa.logger, ike, md,
-					    v2N_AUTHENTICATION_FAILED, empty_shunk/*no data*/,
-					    ENCRYPTED_PAYLOAD);
-			return STF_FATAL;
+			return s;
 		}
 	}
 
@@ -811,8 +817,7 @@ stf_status process_v2_IKE_AUTH_request_EAP_final(struct ike_sa *ike,
 				     key_pad_str, sizeof(key_pad_str) - 1,
 				     PR_FALSE, NULL, 0,
 				     msk.ptr, msk.len) != SECSuccess) {
-		llog_nss_error(RC_LOG, logger, "Keying material export failed");
-		return STF_FATAL;
+		return record_v2N_eap_failed(ike, md, "keying material export failed");
 	}
 
 	/*
@@ -834,21 +839,16 @@ stf_status process_v2_IKE_AUTH_request_EAP_final(struct ike_sa *ike,
 						   &msk);
 
 	if (d != NULL) {
-		llog(RC_LOG, ike->sa.logger, "%s", str_diag(d));
+		stf_status s = record_v2N_eap_failed(ike, md, "%s", str_diag(d));
 		pfree_diag(&d);
-		ldbg(ike->sa.logger, "EAP AUTH failed");
-		record_v2N_response(ike->sa.logger, ike, md,
-				    v2N_AUTHENTICATION_FAILED, empty_shunk/*no data*/,
-				    ENCRYPTED_PAYLOAD);
-		pstat_sa_failed(&ike->sa, REASON_AUTH_FAILED);
-		return STF_FATAL;
+		return s;
 	}
 
 	/* construct final response */
 
 	bool send_redirect = false;
 	if (!v2_ike_sa_auth_responder_establish(ike, &send_redirect)) {
-		return STF_FATAL;
+		return record_v2N_eap_failed(ike, md, "invalid responder");
 	}
 
 	/* make sure HDR is at start of a clean buffer */
@@ -899,12 +899,9 @@ stf_status process_v2_IKE_AUTH_request_EAP_final(struct ike_sa *ike,
 					ike, &ike->sa.st_v2_id_payload.mac,
 					&signed_octets);
 	if (d != NULL) {
-		llog(RC_LOG, ike->sa.logger, "%s", str_diag(d));
+		stf_status s = record_v2N_eap_failed(ike, md, "%s", str_diag(d));
 		pfree_diag(&d);
-		record_v2N_response(ike->sa.logger, ike, md,
-				    v2N_AUTHENTICATION_FAILED, empty_shunk/*no data*/,
-				    ENCRYPTED_PAYLOAD);
-		return STF_FATAL;
+		return s;
 	}
 
 	if (LDBGP(DBG_CRYPT, logger)) {
