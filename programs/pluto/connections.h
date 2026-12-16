@@ -434,7 +434,7 @@ struct config {
 
 	bool session_resumption;	/* RFC 5723 - IKEv2 Session
 					 * Resumption */
-				
+
 	struct {
 		char *interface;
 		bool routing;		/* should updown perform
