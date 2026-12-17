@@ -4,5 +4,5 @@
 /testing/x509/import.sh real/mainca/nic.end.cert
 
 ipsec start
-ipsec auto --add rw-eap
+ipsec add rw-eap
 echo "initdone"

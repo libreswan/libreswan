@@ -18,7 +18,7 @@ east #
  ipsec start
 Redirecting to: [initsystem]
 east #
- ipsec auto --add rw-eap
+ ipsec add rw-eap
 "rw-eap": added oriented IKEv2 connection
 east #
  echo "initdone"
