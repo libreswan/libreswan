@@ -85,6 +85,7 @@ jobs:
             git patch python3-pexpect curl tar diffutils \
             gawk diffstat iptables iproute2 iputils-ping kmod openssl \
             util-linux ccache diffstat \
+            valgrind \
             strongswan strongswan-charon strongswan-swanctl \
             libstrongswan-standard-plugins libcharon-extauth-plugins \
             locales
