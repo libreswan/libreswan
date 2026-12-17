@@ -1,4 +1,4 @@
-ipsec auto --up westnet-eastnet-ipv4-psk-ikev2-gcm-c
+ipsec up westnet-eastnet-ipv4-psk-ikev2-gcm-c
 MIN_IKEV2_NONCE_SHA2_512="32"
 emit_nonce=$(sed -n -e 's/.* emitting \([0-9]*\) raw bytes of IKEv2 nonce .*$/\1/p' /tmp/pluto.log)
 recv_nonce=$(expr $(grep -A 3 'parse IKEv2 Nonce Payload:' /tmp/pluto.log | sed -n -e 's/^.*length: \([^ ]\+\) .*$/\1/p') - 4)

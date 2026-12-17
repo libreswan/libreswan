@@ -6,13 +6,13 @@ Redirecting to: [initsystem]
 west #
  ../../guestbin/wait-until-pluto-started
 west #
- ipsec auto --add westnet-eastnet-ipv4-psk-ikev2-gcm-c
+ ipsec add westnet-eastnet-ipv4-psk-ikev2-gcm-c
 "westnet-eastnet-ipv4-psk-ikev2-gcm-c": added oriented IKEv2 connection
 west #
  echo "initdone"
 initdone
 west #
- ipsec auto --up westnet-eastnet-ipv4-psk-ikev2-gcm-c
+ ipsec up westnet-eastnet-ipv4-psk-ikev2-gcm-c
 "westnet-eastnet-ipv4-psk-ikev2-gcm-c" #1: initiating IKEv2 connection to 192.1.2.23 using UDP
 "westnet-eastnet-ipv4-psk-ikev2-gcm-c" #1: sent IKE_SA_INIT request to 192.1.2.23:UDP/500
 "westnet-eastnet-ipv4-psk-ikev2-gcm-c" #1: processed IKE_SA_INIT response from 192.1.2.23:UDP/500 {cipher=AES_GCM_16_256 integ=n/a prf=HMAC_SHA2_512 ke=DH19}, initiating IKE_AUTH

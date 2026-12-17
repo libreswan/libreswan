@@ -6,7 +6,7 @@ Redirecting to: [initsystem]
 east #
  ../../guestbin/wait-until-pluto-started
 east #
- ipsec auto --add westnet-eastnet-ipv4-psk-ikev2-gcm-c
+ ipsec add westnet-eastnet-ipv4-psk-ikev2-gcm-c
 "westnet-eastnet-ipv4-psk-ikev2-gcm-c": added oriented IKEv2 connection
 east #
  echo "initdone"
