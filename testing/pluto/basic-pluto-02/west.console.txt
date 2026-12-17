@@ -23,7 +23,7 @@ Redirecting to: [initsystem]
 west #
  ../../guestbin/wait-until-pluto-started
 west #
- ipsec auto --add westnet-all
+ ipsec add westnet-all
 "westnet-all": added oriented IKEv1 connection
 west #
  ../../guestbin/ip-route.sh list
@@ -37,7 +37,7 @@ default via 192.1.2.254 dev eth1
 192.168.1.2 via 192.1.2.45 dev eth1
 192.168.1.16/28 via 192.1.2.45 dev eth1
 west #
- for i in `seq 1 12`; do ipsec auto --add orient$i; done
+ for i in `seq 1 12`; do ipsec add orient$i; done
 "orient1": added oriented IKEv1 connection
 "orient2": added oriented IKEv1 connection
 "orient3": added oriented IKEv1 connection
@@ -51,7 +51,7 @@ west #
 "orient11": added oriented IKEv1 connection
 "orient12": added oriented IKEv1 connection
 west #
- ipsec auto --status |grep "[.][.][.]"
+ ipsec status |grep "[.][.][.]"
 "orient1": 192.1.2.45---192.1.2.254...%any; unrouted; my_ip=unset; their_ip=unset;
 "orient10": 192.1.2.45---192.1.2.254...8.8.8.8; unrouted; my_ip=unset; their_ip=unset;
 "orient11": 192.1.2.45---192.1.2.254...8.8.8.8; unrouted; my_ip=unset; their_ip=unset;
@@ -71,7 +71,7 @@ west #
  echo "initdone"
 initdone
 west #
- ipsec auto --up westnet-all
+ ipsec up westnet-all # sanitize-retransmits
 "westnet-all" #1: initiating IKEv1 Main Mode connection
 "westnet-all" #1: sent Main Mode request
 "westnet-all" #1: sent Main Mode I2
@@ -81,6 +81,9 @@ west #
 "westnet-all" #1: ISAKMP SA established {auth=RSA_SIG cipher=AES_CBC_256 integ=HMAC_SHA2_256 group=MODP2048}
 "westnet-all" #2: initiating Quick Mode IKEv1+RSASIG+ENCRYPT+TUNNEL+PFS+UP+IKE_FRAG_ALLOW+ESN_NO+ESN_YES {using isakmp#1 msgid:MSGID proposal=AES_CBC-HMAC_SHA1_96, AES_CBC-HMAC_SHA2_512_256, AES_CBC-HMAC_SHA2_256_128, AES_GCM_16_128, AES_GCM_16_256, 3DES_CBC-HMAC_SHA1_96, 3DES_CBC-HMAC_SHA2_512_256, 3DES_CBC-HMAC_SHA2_256_128 pfsgroup=MODP2048 192.0.1.0/24===0.0.0.0/0}
 "westnet-all" #2: sent Quick Mode request
+"westnet-all" #2: IPsec SA established tunnel mode {ESP=>0xESPESP <0xESPESP xfrm=AES_CBC_128-HMAC_SHA1_96 DPD=passive}
+west #
+ ../../guestbin/wait-for.sh --match '#2: IPsec SA established' -- cat OUTPUT/east.pluto.log
 "westnet-all" #2: IPsec SA established tunnel mode {ESP=>0xESPESP <0xESPESP xfrm=AES_CBC_128-HMAC_SHA1_96 DPD=passive}
 west #
  ../../guestbin/ping-once.sh --up -I 192.0.1.254 192.0.2.254
@@ -102,14 +105,14 @@ default via 192.1.2.254 dev eth1
 west #
  # testing re-orienting
 west #
- ipsec auto --replace westnet-all
+ ipsec replace westnet-all
 "westnet-all": terminating SAs using this connection
 "westnet-all" #2: deleting IPsec SA (QUICK_I2) and sending notification using ISAKMP SA #1
 "westnet-all" #2: ESP traffic information: in=84B out=84B
 "westnet-all" #1: deleting ISAKMP SA (MAIN_I4) and sending notification
 "westnet-all": added oriented IKEv1 connection
 west #
- ipsec auto --status |grep westnet
+ ipsec connectionstatus westnet-all
 "westnet-all": 192.0.1.0/24===192.1.2.45[@west]...192.1.2.23[@east]===0.0.0.0/0; unrouted; my_ip=unset; their_ip=unset;
 "westnet-all":   host: oriented; local: 192.1.2.45; remote: 192.1.2.23;
 "westnet-all":   my_updown=ipsec _updown; my_updown-config=noasync,noexec;

@@ -9,9 +9,9 @@
 ../../guestbin/ip-route.sh add 25.2.0.0/16 via 192.1.2.45
 ipsec start
 ../../guestbin/wait-until-pluto-started
-ipsec auto --add westnet-all
+ipsec add westnet-all
 ../../guestbin/ip-route.sh list
-for i in `seq 1 12`; do ipsec auto --add orient$i; done
-ipsec auto --status |grep "[.][.][.]"
+for i in `seq 1 12`; do ipsec add orient$i; done
+ipsec status |grep "[.][.][.]"
 ipsec whack --impair suppress_retransmits
 echo "initdone"
