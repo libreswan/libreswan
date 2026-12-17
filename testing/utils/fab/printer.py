@@ -48,7 +48,6 @@ class Print(argutil.List):
     OUTPUT_DIRECTORY = "output-directory"
     PATH = "path"
     RESULT = "result"
-    SAVED_OUTPUT_DIRECTORY = "saved-output-directory"
     TESTINGDIR = "testingdir"
 
 
@@ -119,13 +118,7 @@ def build_result(logger, result, what_to_print, b):
     for p in what_to_print:
         match p:
             case Print.PATH:
-                # When the path given on the command line explicitly
-                # specifies a test's output directory (found in
-                # RESULT.TEST.SAVED_OUTPUT_DIRECTORY), print that; otherwise
-                # print the path to the test's directory.
-                b.add(p, (result.test.saved_output_directory
-                          and result.test.saved_output_directory
-                          or result.test.directory))
+                b.add(p, result.test.directory)
             case Print.TEST_DIRECTORY:
                 b.add(p, result.test.directory)
             case Print.TEST_STATUS:
@@ -154,8 +147,6 @@ def build_result(logger, result, what_to_print, b):
                 b.add(p, result.issues)
             case Print.TESTINGDIR:
                 b.add(p, result.test.testingdir)
-            case Print.SAVED_OUTPUT_DIRECTORY:
-                b.add(p, result.test.saved_output_directory)
             case Print.TEST_COMMANDS:
                 b.add(p, result.test.commands)
             case Print.START_TIME:

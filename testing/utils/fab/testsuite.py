@@ -25,7 +25,6 @@ from pathlib import Path
 class Test:
 
     def __init__(self, test_directory,
-                 saved_test_output_directory=None,
                  kind="kvmplutotest",
                  status="good",
                  logger=None):
@@ -58,21 +57,6 @@ class Test:
         # Directory where the next test run's output should be
         # written.
         self.output_directory = os.path.join(self.directory, "OUTPUT")
-
-        # Directory containing saved output from a previous test run.
-        # If the test's output directory was explicitly specified, say
-        # as a parameter to kvmrunner.py vis:
-        #
-        #   kvmresults.py testing/pluto/<test>/OUTPUT.OLD
-        #   kvmresults.py testing/pluto/OUTPUT/<test>
-        #
-        # than that directory, and not the next output-directory, will
-        # be passed in and saved here.  Otherwise it is None, and the
-        # OUTPUT_DIRECTORY should be used.
-        if saved_test_output_directory:
-            self.saved_output_directory = saved_test_output_directory
-        else:
-            self.saved_output_directory = None
 
         # Get an ordered list of {guest_name:,command:} to run.
         self.guests, self.commands = scripts.commands(self.directory, logger)
@@ -219,16 +203,10 @@ def _load_testlist(logger, log_level, args, directory):
 def append_test(logger, log_level, tests, args, directory,
                 message,
                 test=None,
-                test_directory=None,
-                saved_test_output_directory=None):
+                test_directory=None):
     """If it looks like a test, append it"""
 
     logger.debug("does '%s' contain %s?", directory, message)
-
-    # simple checks
-    if saved_test_output_directory \
-    and not is_test_output_directory(saved_test_output_directory):
-        return False
 
     if test:
         assert not test_directory
@@ -241,7 +219,6 @@ def append_test(logger, log_level, tests, args, directory,
         return False
 
     test = Test(test_directory=test_directory,
-                saved_test_output_directory=saved_test_output_directory,
                 logger=logger)
     logger.log(log_level, "directory '%s' contains %s '%s'", directory, message, test.name)
     tests.append(test)
@@ -285,55 +262,20 @@ def load_testsuite_or_tests(logger, directories, args,
         if os.path.basename(directory) == "OUTPUT" \
         and append_test(logger, log_level, tests, args, directory,
                        "output from the test",
-                       test_directory=os.path.dirname(directory),
-                       saved_test_output_directory=directory):
+                       test_directory=os.path.dirname(directory)):
             continue
 
         # rm testing/pluto/<test>/OUTPUT/* ; kvmrunner.py testing/pluto/<test>/OUTPUT/
+        #
         # ???
+        #
+        # This works when OUTPUT is empty?!?
 
         # kvmrunner.py BACKUP/YYYYMMDD/<test>/OUTPUT
         if os.path.basename(directory) == "OUTPUT" \
         and append_test(logger, log_level, tests, args, directory,
                        "saved output from the test",
-                       test=os.path.basename(os.path.dirname(directory)),
-                       saved_test_output_directory=directory):
-            continue
-
-        # kvmrunner.py BACKUP/YYYYMMDD/<test> [/OUTPUT/]
-        if append_test(logger, log_level, tests, args, directory,
-                       "OUTPUT/ which contains saved output from the test",
-                       test=os.path.basename(directory),
-                       saved_test_output_directory=os.path.join(directory, "OUTPUT")):
-            continue
-
-        # cp testing/pluto/<test>/OUTPUT <test> ; kvmrunner.py <test>
-        if append_test(logger, log_level, tests, args, directory,
-                       "saved output from the test",
-                       test=os.path.basename(directory),
-                       saved_test_output_directory=directory):
-            continue
-
-        # kvmrunner.py BACKUP/YYYYMMDD/ [<test>/OUTPUT]
-        found = False
-        for subdir in os.listdir(directory):
-            if append_test(logger, log_level, tests, args, directory,
-                           subdir + "/OUTPUT/ which contains saved output from the test",
-                           test=subdir,
-                           saved_test_output_directory=os.path.join(directory, subdir, "OUTPUT")):
-                found = True
-        if found:
-            continue
-
-        # kvmrunner.py BACKUP/YYYYMMDD/ [<test:OUTPUT>]
-        found = False
-        for subdir in os.listdir(directory):
-            if append_test(logger, log_level, tests, args, directory,
-                           subdir + "/ which contains saved output from the test",
-                           test=subdir,
-                           saved_test_output_directory=os.path.join(directory, subdir)):
-                found = True
-        if found:
+                       test=os.path.basename(os.path.dirname(directory))):
             continue
 
         # rm testing/pluto/TESTLIST ; kvmrunner.py testing/pluto/

@@ -136,7 +136,6 @@ def results(logger, tests, args, result_stats):
             # as the test's name takes far longer than one would
             # expect.
             result = post.mortem(test, args, logger,
-                                 output_directory=test.saved_output_directory,
                                  quick=args.quick)
             if args.update:
                 result.save()
