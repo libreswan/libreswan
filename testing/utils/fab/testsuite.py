@@ -56,7 +56,7 @@ class Test:
 
         # Directory where the next test run's output should be
         # written.
-        self.output_directory = os.path.join(self.directory, "OUTPUT")
+        self.output_directory = Path(self.directory, "OUTPUT")
 
         # Get an ordered list of {guest_name:,command:} to run.
         self.guests, self.commands = scripts.commands(self.directory, logger)
@@ -94,14 +94,6 @@ def is_test_directory(directory):
         if os.path.exists(os.path.join(directory, h)):
             return True
     return False
-
-def is_test_output_directory(directory):
-    """Heuristic to detect a test output directory"""
-    for h in ["debug.log", "east.console.verbose.txt"]:
-        if os.path.exists(os.path.join(directory, h)):
-            return True
-    return False
-
 
 def _load_testlist(logger, log_level, args, directory):
 

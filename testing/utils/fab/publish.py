@@ -82,9 +82,9 @@ def _add(counts, *keys):
 def _mkdir_test(logger, args, result):
     if not args.publish_resultsdir:
         return None
-    dstdir = os.path.join(args.publish_resultsdir, result.test.name)
+    dstdir = Path(args.publish_resultsdir, result.test.name)
     try:
-        os.mkdir(dstdir)
+        dstdir.mkdir()
     except FileExistsError:
         logger.debug("directory %s already exists", dstdir)
     return dstdir
@@ -93,28 +93,28 @@ def _mkdir_test_output(logger, args, result):
     testdir = _mkdir_test(logger, args, result);
     if not testdir:
         return None
-    outdir = os.path.join(testdir, "OUTPUT")
+    outdir = testdir.joinpath("OUTPUT")
     try:
-        os.mkdir(outdir)
+        outdir.mkdir()
     except FileExistsError:
-        logger.debug("directory %s already exists", outdir)
+        logger.debug(f"directory {outdir} already exists")
     return outdir
 
 def _copy_new_file(src, dst, logger):
     if not os.path.isfile(src):
         logger.error("source file '%s' does not exist; we're confused", src)
         return
-    if os.path.isdir(dst):
+    if dst.is_dir():
         logger.error("destination file '%s' is a directory; we're confused", dst)
         return
     # .samefile() only works when dst exists
-    if os.path.isfile(dst) \
+    if dst.is_file() \
     and os.path.samefile(src, dst):
         return
     # heuristic to avoid re-copy; since mtime is being preserved
     # identical files should have identical mtimes (or that failed and
     # dst, as a copy, is newer).
-    if os.path.isfile(dst) \
+    if dst.is_file() \
     and os.path.getsize(src) == os.path.getsize(dst) \
     and os.path.getmtime(src) <= os.path.getmtime(dst):
         return
@@ -157,22 +157,21 @@ def test_output_files(logger, args, result, files={}):
     if not outdir:
         return None
     # Only when there is an output directory does it need copying.
-    if os.path.isdir(result.output_directory):
+    if result.test.output_directory.is_dir():
         # copy plain text files
         text_name = re.compile(r"(\.txt|\.diff|^RESULT|\.json)$")
         log_name = re.compile(r"(\.log)$")
-        for name in os.listdir(result.output_directory):
-            output_name = "OUTPUT/"+name
+        for src in result.test.output_directory.iterdir():
+            output_name = "OUTPUT/"+src.name
             files[output_name] = output_name
             # copy simple files
-            src = os.path.join(result.output_directory, name)
-            dst = os.path.join(outdir, name)
+            dst = os.path.join(outdir, src.name)
             if text_name.search(name):
                 _copy_new_file(src, dst, logger)
                 continue
             # copy compressed files; gzip is used as that works with
             # the web's deflate?!?
-            if log_name.search(name):
+            if log_name.search(src.name):
                 dst_gz = dst + ".gz"
                 # heuristic to avoid re-compression
                 if os.path.isfile(dst) \

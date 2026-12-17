@@ -119,8 +119,8 @@ class TestDomain:
     def open(self):
         # open the output file
         guest = self.guest
-        output = os.path.join(self.test.output_directory,
-                              guest.host.name + ".console.verbose.txt")
+        output = self.test.output_directory.joinpath(guest.host.name +
+                                                     ".console.verbose.txt")
         # buffering=1 is line buffered
         self.verbose_txt = open(output, "w", buffering=1)
 
@@ -229,9 +229,9 @@ def _test_domains(logger, test, domain_prefix):
     return test_domains
 
 def _backup_directory(args, task):
-    return os.path.join(args.backup_directory,
-                        task.test.name,
-                        timing.START_TIME.strftime("%Y-%m-%d-%H%M%S"))
+    return Path(args.backup_directory,
+                task.test.name,
+                timing.START_TIME.strftime("%Y-%m-%d-%H%M%S"))
 
 def _ignore_test(task, args, logger):
 
@@ -245,12 +245,11 @@ def _ignore_test(task, args, logger):
         #
         # The isdir() test followed by a simple move, while racy,
         # should be good enough.
-        if os.path.isdir(test.output_directory):
+        if test.output_directory.is_dir():
             test_backup_directory = _backup_directory(args, task)
-            logger.info("moving '%s' to '%s'", test.output_directory,
-                        test_backup_directory)
+            logger.info(f"moving '{test.output_directory}' to '{test_backup_directory}'")
             # create BACKUP/<test> then move OUTPUT/ to BACKUP/<test>/<date>
-            os.makedirs(os.path.dirname(test_backup_directory), exist_ok=True)
+            os.makedirs(test_backup_directory.parent, exist_ok=True)
             os.rename(test.output_directory, test_backup_directory)
         publish.everything(logger, args, post.mortem(test, args, logger, quick=True))
         return Result("ignored", (test, ignored,))
@@ -356,25 +355,23 @@ def _process_test(worker, task, logger):
             # not under testing/pluto/ this problem is avoided.
 
             try:
-                os.mkdir(test.output_directory)
+                test.output_directory.mkdir()
             except FileExistsError:
                 test_backup_directory = _backup_directory(args, task);
-                logger.info("moving contents of '%s' to '%s'",
-                            test.output_directory, test_backup_directory)
+                logger.info(f"moving contents of '{test.output_directory}' to '{test_backup_directory}'")
                 # Even if OUTPUT/ is empty, create a backup.
-                os.makedirs(test_backup_directory, exist_ok=True)
-                for name in os.listdir(test.output_directory):
-                    src = os.path.join(test.output_directory, name)
-                    dst = os.path.join(test_backup_directory, name)
-                    logger.debug("moving '%s' to '%s'", src, dst)
-                    os.replace(src, dst)
+                test_backup_directory.mkdir(parents=True, exist_ok=True)
+                for src in test.output_directory.iterdir():
+                    dst = test_backup_directory.joinpath(src.name)
+                    logger.debug(f"moving '{src}' to '{dst}'")
+                    src.replace(dst)
 
             # Now that the OUTPUT directory is empty, start a debug
             # log writing to that directory; include timing for this
             # test run.
 
             with logger.debug_time("testing %s", task.prefix,
-                                   logfile=os.path.join(test.output_directory, "debug.log"),
+                                   logfile=test.output_directory.joinpath("debug.log"),
                                    loglevel=logutil.INFO):
 
                 # boot the domains
@@ -403,7 +400,7 @@ def _process_test(worker, task, logger):
                     #
                     # Should output file be opened in binary mode?
 
-                    with open(os.path.join(test.output_directory, "all.console.verbose.txt"), "w") as all_verbose_txt:
+                    with open(test.output_directory.joinpath("all.console.verbose.txt"), "w") as all_verbose_txt:
 
                         # open the consoles
                         for test_domain in test_domains.values():

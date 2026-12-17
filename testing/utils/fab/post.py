@@ -215,7 +215,7 @@ class TestResult:
         """
         return self.resolution in [resolution.PASSED, resolution.FAILED, resolution.UNRESOLVED]
 
-    def __init__(self, logger, test, quick, output_directory=None):
+    def __init__(self, logger, test, quick):
 
         # Set things up for passed
         self.logger = logger
@@ -225,7 +225,6 @@ class TestResult:
         self.diff_output = {}
         self.sanitized_output = {}
         self._file_contents_cache = {}
-        self.output_directory = output_directory or test.output_directory
         # times
         self._start_time = None
         self._stop_time = None
@@ -237,9 +236,9 @@ class TestResult:
         # If there is no OUTPUT directory the result is UNTESTED -
         # presence of the OUTPUT is a clear indicator that some
         # attempt was made to run the test.
-        if not os.path.exists(self.output_directory):
+        if not self.test.output_directory.is_dir():
             self.resolution.untested()
-            self.logger.debug("output directory missing: %s", self.output_directory)
+            self.logger.debug(f"output directory missing: {self.test.output_directory}")
             return
 
         # Start out assuming that it passed and then prove otherwise.
@@ -376,10 +375,8 @@ class TestResult:
 
         for host_name in sanitize:
 
-            sanitized_filename = host_name + ".console.txt"
-            sanitized_path = os.path.join(self.output_directory, sanitized_filename)
-            raw_filename = host_name + ".console.verbose.txt"
-            raw_path = os.path.join(self.output_directory, raw_filename)
+            sanitized_path = self.test.output_directory.joinpath(host_name + ".console.txt")
+            raw_path = self.test.output_directory.joinpath(host_name + ".console.verbose.txt")
 
             if not os.path.exists(raw_path):
                 self.logger.debug("skipping sanitize as no raw output: %s", raw_path)
@@ -391,7 +388,7 @@ class TestResult:
                 sanitized_output = self._file_contents(sanitized_path)
             if sanitized_output is None:
                 sanitized_output = _sanitize_output(self.logger,
-                                                    os.path.join(self.output_directory, raw_filename),
+                                                    raw_path,
                                                     test)
             if sanitized_output is None:
                 self.issues.add(Issues.SANITIZER_FAILED, host_name)
@@ -464,22 +461,21 @@ class TestResult:
                 else:
                     self.issues.add(Issues.OUTPUT_DIFFERENT, host_name)
 
-    def save(self, output_directory=None):
-        output_directory = output_directory or self.output_directory
-        if not os.path.exists(self.output_directory):
-            self.logger.debug("output directory missing: %s", output_directory)
+    def save(self):
+        if not self.test.output_directory.is_dir():
+            self.logger.debug(f"output directory missing: {self.test.output_directory}")
             return
         # write the sanitized console output
         for host_name, sanitized_output in self.sanitized_output.items():
-            sanitized_filename = host_name + ".console.txt"
-            sanitized_path = os.path.join(output_directory, sanitized_filename)
-            self.logger.debug("writing sanitized output file: %s", sanitized_path)
+            sanitized_path = self.test.output_directory.joinpath(host_name +
+                                                                 ".console.txt")
+            self.logger.debug(f"writing sanitized output file: {sanitized_path}")
             with open(sanitized_path, "wb") as f:
                 f.write(sanitized_output)
         # write the diffs
         for host_name, diff_output in self.diff_output.items():
-            diff_filename = host_name + ".console.diff"
-            diff_path = os.path.join(output_directory, diff_filename)
+            diff_path = self.test.output_directory.joinpath(host_name +
+                                                            ".console.diff")
             self.logger.debug("writing diff file %s", diff_path)
             with open(diff_path, "wb") as f:
                 if diff_output:
@@ -489,7 +485,7 @@ class TestResult:
 
         # Convert the result into json, and save it
         json = self.json()
-        result_file = os.path.join(output_directory, "result.json")
+        result_file = self.test.output_directory.joinpath("result.json")
         self.logger.debug("writing %s to %s", json, result_file)
         with open(result_file, "w") as output:
             jsonutil.dump(json, output)
@@ -502,7 +498,7 @@ class TestResult:
         # resolved so the file isn't created.
         #
         # XXX: this should go away.
-        result_file = os.path.join(output_directory, "RESULT")
+        result_file = self.test.output_directory.joinpath("RESULT")
         if self.resolution.isresolved():
             RESULT = {
                 jsonutil.result.testname: self.test.name,
@@ -533,8 +529,8 @@ class TestResult:
 
     def _grub(self, filename, regex=None, cast=None):
         """Grub around FILENAME to find regex"""
-        self.logger.debug("grubbing '%s' for '%s'", filename, regex)
-        path = os.path.join(self.output_directory, filename)
+        self.logger.debug(f"grubbing '{filename}' for '{regex}'")
+        path = self.test.output_directory.joinpath(filename)
         contents = self._file_contents(path)
         if regex is None:
             return contents # could be None
@@ -628,7 +624,6 @@ class TestResult:
 # XXX: given that most of args are passed in unchagned, this should
 # change to some type of result factory.
 
-def mortem(test, args, logger, output_directory=None, quick=False):
+def mortem(test, args, logger, quick=False):
 
-    return TestResult(logger, test, quick,
-                      output_directory=output_directory)
+    return TestResult(logger, test, quick)
