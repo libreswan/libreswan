@@ -1,4 +1,4 @@
-ipsec up eastnet-any # sanitise-retransmits
+ipsec up eastnet-any # sanitize-retransmits
 ../../guestbin/ping-once.sh --up -I 100.64.13.2 192.0.2.254
 ipsec trafficstatus
 # check to see if our resolv.conf got updated
