@@ -532,6 +532,14 @@ struct child_sa *submit_v2_CREATE_CHILD_SA_rekey_child(struct ike_sa *ike,
 	larval_child->sa.st_policy = capture_child_rekey_policy(&child_being_replaced->sa);
 	larval_child->sa.st_v2_rekey_pred = child_being_replaced->sa.st_serialno;
 
+	/*
+	 * RFC 9611 Section 4: the rekeyed Child SA keeps the resource
+	 * binding of the Child SA being rekeyed.
+	 */
+	if (child_being_replaced->sa.st_v2_resource_info.resource_id != RESOURCE_ID_NONE) {
+		larval_child->sa.st_v2_resource_info = child_being_replaced->sa.st_v2_resource_info;
+	}
+
 	larval_child->sa.st_v2_create_child_sa_proposals =
 		get_v2_CREATE_CHILD_SA_rekey_child_proposals(ike, child_being_replaced, verbose);
 	larval_child->sa.st_pfs_kem =
@@ -562,6 +570,92 @@ struct child_sa *submit_v2_CREATE_CHILD_SA_rekey_child(struct ike_sa *ike,
 
 	return larval_child;
 }
+
+/*
+ * Find the Initial Child SA (RFC 9611): the established Child SA with
+ * no resource binding.
+ */
+struct child_sa *find_v2_initial_child_sa(const struct ike_sa *ike)
+{
+	struct state_filter sf = {
+		.clonedfrom = ike->sa.st_serialno,
+		.search = {
+			.order = NEW2OLD,
+			.where = HERE,
+		},
+	};
+	while (next_state(&sf)) {
+		struct child_sa *child = IS_CHILD_SA(sf.st) ? pexpect_child_sa(sf.st) : NULL;
+		if (child != NULL &&
+		    child->sa.st_v2_resource_info.state == RESOURCE_INFO_DONE &&
+		    child->sa.st_v2_resource_info.resource_id == RESOURCE_ID_NONE) {
+			return child;
+		}
+	}
+	return NULL;
+}
+
+/*
+ * Create Additional Child SA (RFC 9611)
+ *
+ * Creates an Additional Child SA with identical Traffic Selectors as
+ * the Initial SA but bound to a specific resource (e.g. a CPU) via
+ * resource_type/resource_id. TS and lifetime are re-used from the
+ * Initial SA but the proposals come from the connection configuration.
+ *
+ * An Additional Child SA is a new Child SA. It is only distinguished
+ * from an ordinary new Child SA by st_v2_resource_info binding and
+ * reused Initial SA Traffic Selectors.
+ */
+struct child_sa *submit_v2_CREATE_CHILD_SA_additional_child(struct ike_sa *ike,
+							      struct child_sa *initial_sa,
+							      enum ipsec_resource_type resource_type,
+							      uint32_t resource_id)
+{
+	ldbg(ike->sa.logger, "initiating Additional Child SA (resource=%u)", resource_id);
+
+	struct child_sa *larval_child = new_v2_child_sa(initial_sa->sa.st_connection, ike, CHILD_SA,
+							 SA_INITIATOR,
+							 STATE_V2_NEW_CHILD_I0);
+	whack_attach(&larval_child->sa, initial_sa->sa.logger);
+	struct verbose verbose = VERBOSE(DEBUG_STREAM, larval_child->sa.logger, NULL);
+
+	free_chunk_content(&larval_child->sa.st_ni);
+	free_chunk_content(&larval_child->sa.st_nr);
+
+	/* Mark as Additional SA (ie. resource_id != RESOURCE_ID_NONE) */
+	larval_child->sa.st_v2_resource_info.resource_type = resource_type;
+	larval_child->sa.st_v2_resource_info.resource_id = resource_id;
+	larval_child->sa.st_v2_resource_info.state = RESOURCE_INFO_DONE;
+	larval_child->sa.st_v2_resource_info.initial_sa = initial_sa->sa.st_serialno;
+
+	/* Use same policy as Initial SA */
+	larval_child->sa.st_policy = capture_child_rekey_policy(&initial_sa->sa);
+	/*
+	 * RFC 9611 Section 3: Additional Child SAs use the Initial
+	 * Child SA's Traffic Selectors but their own keying material
+	 * negotiated as a regular Child SA.
+	 */
+	larval_child->sa.st_v2_create_child_sa_proposals =
+		get_v2_CREATE_CHILD_SA_additional_child_proposals(initial_sa, verbose);
+	larval_child->sa.st_pfs_kem =
+		ikev2_proposals_first_kem(larval_child->sa.st_v2_create_child_sa_proposals, verbose);
+
+	/* Synchronize lifetime with Initial SA */
+	larval_child->sa.st_replace_margin = initial_sa->sa.st_replace_margin;
+
+	ldbg(larval_child->sa.logger,
+	     "submitting crypto for Additional Child SA (resource=%u) using IKE SA "PRI_SO,
+	     resource_id, pri_so(ike->sa.st_serialno));
+
+	submit_ke_and_nonce(&larval_child->sa, &larval_child->sa, NULL,
+			    larval_child->sa.st_pfs_kem,
+			    queue_v2_CREATE_CHILD_SA_new_child_request,
+			    false, HERE);
+
+	return larval_child;
+}
+
 
 void llog_success_initiate_v2_CREATE_CHILD_SA_child_request(struct ike_sa *ike,
 							    const struct msg_digest *md)
@@ -854,6 +948,116 @@ stf_status initiate_v2_CREATE_CHILD_SA_rekey_child_request(struct ike_sa *ike,
 	return STF_OK; /* IKE */
 }
 
+/*
+ * Count established Additional Child SAs for a connection (RFC 9611).
+ *
+ * Notes:
+ *
+ * - Any SA with resource_id != RESOURCE_ID_NONE is Additional.
+ * - Larval SAs and SAs being torn down are deliberately ignored.
+ */
+static uint32_t count_additional_sas(struct connection *c)
+{
+	uint32_t count = 0;
+	struct state_filter sf = {
+		.connection_serialno = c->serialno,
+		.search = {
+			.order = NEW2OLD,
+			.where = HERE,
+		},
+	};
+
+	while (next_state(&sf)) {
+		struct child_sa *child = IS_CHILD_SA(sf.st) ? pexpect_child_sa(sf.st) : NULL;
+		if (child != NULL &&
+		    child->sa.st_v2_resource_info.resource_id != RESOURCE_ID_NONE &&
+		    IS_CHILD_SA_ESTABLISHED(&child->sa)) {
+			count++;
+		}
+	}
+
+	return count;
+}
+
+/*
+ * Number of distinct resources available for this connection (RFC 9611).
+ *
+ * Generic over the resource type.
+ */
+uint32_t connection_num_resources(struct connection *c)
+{
+	uint32_t requested = connection_resource_count(c);
+	switch (connection_resource_type(c)) {
+	case RESOURCE_TYPE_CPU:
+	{
+		uint32_t actual_cpus = nr_processors_online();
+		return (requested < actual_cpus) ? requested : actual_cpus;
+	}
+	case RESOURCE_TYPE_NONE:
+		return 0;
+	}
+	return 0;
+}
+
+/*
+ * Maximum number of Additional Child SAs per connection (RFC 9611).
+ *
+ * RFC 9611 Section 6 RECOMMENDS to allow at the very least double the
+ * number of available resources; the headroom covers the corner case
+ * where, during Child SA rekeying, all the new Additional Child SAs
+ * are created before the old Child SAs are torn down. Requests beyond
+ * the limit are rejected with TS_MAX_QUEUE.
+ */
+static uint32_t connection_max_additional_sas(struct connection *c)
+{
+	return connection_num_resources(c) * 2;
+}
+
+/*
+ * Find first unused resource, e.g. a CPU (RFC 9611)
+ *
+ * Notes:
+ *
+ *  - once all resources are used, round-robin follows
+ *  - no load-balancing between connections
+ *
+ */
+static uint32_t assign_least_loaded_resource(struct connection *c, uint32_t sa_index)
+{
+	uint32_t num_resources = connection_num_resources(c);
+	bool *used = alloc_things(bool, num_resources, "used resource IDs");
+
+	/* Mark which resource IDs are in use for this connection */
+	struct state_filter sf = {
+		.connection_serialno = c->serialno,
+		.search = {
+			.order = NEW2OLD,
+			.where = HERE,
+		},
+	};
+
+	while (next_state(&sf)) {
+		struct child_sa *child = IS_CHILD_SA(sf.st) ? pexpect_child_sa(sf.st) : NULL;
+		if (child != NULL &&
+		    child->sa.st_v2_resource_info.resource_id != RESOURCE_ID_NONE &&
+		    child->sa.st_v2_resource_info.resource_id < num_resources) {
+			used[child->sa.st_v2_resource_info.resource_id] = true;
+		}
+	}
+
+	uint32_t resource_id;
+	for (resource_id = 0; resource_id < num_resources; resource_id++) {
+		if (!used[resource_id]) {
+			pfree(used);
+			return resource_id;
+		}
+	}
+	pfree(used);
+
+	/* All resources used - round-robin (normal when multiple SAs per resource) */
+	return (num_resources > 0 ? sa_index % num_resources : 0);
+}
+
 stf_status process_v2_CREATE_CHILD_SA_rekey_child_request(struct ike_sa *ike,
 							  struct child_sa *unused_child,
 							  struct msg_digest *md)
@@ -881,16 +1085,68 @@ stf_status process_v2_CREATE_CHILD_SA_rekey_child_request(struct ike_sa *ike,
 	struct verbose verbose = VERBOSE(DEBUG_STREAM, larval_child->sa.logger, NULL);
 
 	larval_child->sa.st_v2_rekey_pred = predecessor->sa.st_serialno;
+
+	/*
+	 * RFC 9611 Section 4: During the CREATE_CHILD_SA rekey for the
+	 * Child SA, the SA_RESOURCE_INFO notification MAY be included,
+	 * but regardless of whether or not it is included, the rekeyed
+	 * Child SA should be bound to the same resource(s) as the Child
+	 * SA that is being rekeyed.
+	 */
+	if (predecessor->sa.st_v2_resource_info.resource_id != RESOURCE_ID_NONE) {
+		larval_child->sa.st_v2_resource_info = predecessor->sa.st_v2_resource_info;
+		ldbg(larval_child->sa.logger,
+		     "rekeyed Child SA inherits resource binding %u from "PRI_SO,
+		     larval_child->sa.st_v2_resource_info.resource_id,
+		     pri_so(predecessor->sa.st_serialno));
+	} else if (predecessor->sa.st_v2_resource_info.state == RESOURCE_INFO_DONE) {
+		larval_child->sa.st_v2_resource_info.state = RESOURCE_INFO_DONE;
+	}
+
 	larval_child->sa.st_v2_create_child_sa_proposals =
 		get_v2_CREATE_CHILD_SA_rekey_child_proposals(ike, predecessor, verbose);
 
 	if (!verify_rekey_child_request_ts(larval_child, md)) {
-		record_v2N_response(ike->sa.logger, ike, md,
-				    v2N_TS_UNACCEPTABLE, empty_shunk/*no data*/,
-				    ENCRYPTED_PAYLOAD);
-		delete_child_sa(&larval_child);
-		ike->sa.st_v2_msgid_windows.responder.wip_sa = NULL;
-		return STF_OK; /*IKE*/
+
+		/* Check if this is an Additional SA request (RFC 9611) */
+		if (md->v2N_status[v2N_status_SA_RESOURCE_INFO] != NULL &&
+		    ike->sa.st_v2_resource_info.state == RESOURCE_INFO_DONE) {
+			ldbg(ike->sa.logger, "duplicate TS allowed for Additional Child SA");
+			larval_child->sa.st_v2_resource_info.state = RESOURCE_INFO_DONE;
+
+			/* Limit Additional Child SAs, reject more with TS_MAX_QUEUE */
+			struct connection *cc = larval_child->sa.st_connection;
+			uint32_t count = count_additional_sas(cc);
+			uint32_t limit = connection_max_additional_sas(cc);
+			if (count >= limit) {
+				llog_sa(RC_LOG, larval_child,
+					"refusing Additional Child SA %u (limit=%u)",
+					count + 1, limit);
+				record_v2N_response(ike->sa.logger, ike, md,
+						   v2N_TS_MAX_QUEUE, empty_shunk,
+						   ENCRYPTED_PAYLOAD);
+				delete_child_sa(&larval_child);
+				ike->sa.st_v2_msgid_windows.responder.wip_sa = NULL;
+				return STF_OK;
+			}
+
+			larval_child->sa.st_v2_resource_info.resource_type =
+				connection_resource_type(cc);
+			larval_child->sa.st_v2_resource_info.resource_id =
+				assign_least_loaded_resource(cc, count);
+			larval_child->sa.st_v2_resource_info.initial_sa =
+				cc->established_child_sa;
+
+			ldbg(larval_child->sa.logger,
+			     "assigned Additional Child SA %u to resource %u",
+			     count, larval_child->sa.st_v2_resource_info.resource_id);
+		} else {
+			record_v2N_response(ike->sa.logger, ike, md,
+				v2N_TS_UNACCEPTABLE, empty_shunk/*no data*/, ENCRYPTED_PAYLOAD);
+			delete_child_sa(&larval_child);
+			ike->sa.st_v2_msgid_windows.responder.wip_sa = NULL;
+			return STF_OK; /*IKE*/
+		}
 	}
 
 	return process_v2_CREATE_CHILD_SA_request(ike, larval_child, md);
@@ -1137,9 +1393,6 @@ stf_status process_v2_CREATE_CHILD_SA_new_child_request(struct ike_sa *ike,
 				STATE_V2_NEW_CHILD_R0);
 	struct verbose verbose = VERBOSE(DEBUG_STREAM, larval_child->sa.logger, NULL);
 
-	larval_child->sa.st_v2_create_child_sa_proposals =
-		get_v2_CREATE_CHILD_SA_new_child_proposals(ike, larval_child, verbose);
-
 	/* state m/c created CHILD SA */
 	pexpect(larval_child->sa.st_v2_ike_pred == SOS_NOBODY);
 	pexpect(larval_child->sa.st_v2_rekey_pred == SOS_NOBODY);
@@ -1157,13 +1410,69 @@ stf_status process_v2_CREATE_CHILD_SA_new_child_request(struct ike_sa *ike,
 	}
 
 	if (!process_v2TS_request_payloads(ike, larval_child, md)) {
-		/* already logged */
-		record_v2N_response(larval_child->sa.logger, ike, md,
-				    v2N_TS_UNACCEPTABLE, empty_shunk/*no-data*/,
-				    ENCRYPTED_PAYLOAD);
-		delete_child_sa(&larval_child);
-		ike->sa.st_v2_msgid_windows.responder.wip_sa = NULL;
-		return STF_OK; /*IKE*/
+		/* Check if this is an Additional SA request (RFC 9611) */
+		if (md->v2N_status[v2N_status_SA_RESOURCE_INFO] != NULL &&
+		    connection_resource_type(larval_child->sa.st_connection) != RESOURCE_TYPE_NONE) {
+			ldbg(ike->sa.logger, "duplicate TS allowed for Additional Child SA");
+		} else {
+			/* already logged */
+			record_v2N_response(larval_child->sa.logger, ike, md,
+					    v2N_TS_UNACCEPTABLE, empty_shunk/*no-data*/,
+					    ENCRYPTED_PAYLOAD);
+			delete_child_sa(&larval_child);
+			ike->sa.st_v2_msgid_windows.responder.wip_sa = NULL;
+			return STF_OK; /*IKE*/
+		}
+	}
+
+	/* Handle SA_RESOURCE_INFO for Additional Child SAs (RFC 9611) */
+	if (md->v2N_status[v2N_status_SA_RESOURCE_INFO] != NULL &&
+	    connection_resource_type(larval_child->sa.st_connection) != RESOURCE_TYPE_NONE) {
+		larval_child->sa.st_v2_resource_info.state = RESOURCE_INFO_DONE;
+
+		struct connection *cc = larval_child->sa.st_connection;
+		uint32_t count = count_additional_sas(cc);
+		uint32_t limit = connection_max_additional_sas(cc);
+		if (count >= limit) {
+			llog_sa(RC_LOG, larval_child,
+				"refusing Additional Child SA %u (limit=%u)",
+				count + 1, limit);
+			record_v2N_response(ike->sa.logger, ike, md,
+					   v2N_TS_MAX_QUEUE, empty_shunk,
+					   ENCRYPTED_PAYLOAD);
+			delete_child_sa(&larval_child);
+			ike->sa.st_v2_msgid_windows.responder.wip_sa = NULL;
+			return STF_OK;
+		}
+
+		larval_child->sa.st_v2_resource_info.resource_type =
+			connection_resource_type(cc);
+		larval_child->sa.st_v2_resource_info.resource_id =
+			assign_least_loaded_resource(cc, count);
+		larval_child->sa.st_v2_resource_info.initial_sa =
+			cc->established_child_sa;
+
+		ldbg(larval_child->sa.logger,
+		     "assigned Additional Child SA %u to resource %u (initial_sa="PRI_SO")",
+		     count, larval_child->sa.st_v2_resource_info.resource_id,
+		     pri_so(larval_child->sa.st_v2_resource_info.initial_sa));
+	}
+
+	/*
+	 * RFC 9611 Section 3: Additional Child SAs are negotiated as
+	 * regular Child SAs (just with identical Traffic Selectors,
+	 * but with their own keying material).
+	 */
+	{
+		struct child_sa *family_initial = find_v2_initial_child_sa(ike);
+		if (family_initial != NULL &&
+		    connection_resource_type(family_initial->sa.st_connection) == RESOURCE_TYPE_CPU) {
+			larval_child->sa.st_v2_create_child_sa_proposals =
+				get_v2_CREATE_CHILD_SA_additional_child_proposals(family_initial, verbose);
+		} else {
+			larval_child->sa.st_v2_create_child_sa_proposals =
+				get_v2_CREATE_CHILD_SA_new_child_proposals(ike, larval_child, verbose);
+		}
 	}
 
 	return process_v2_CREATE_CHILD_SA_request(ike, larval_child, md);

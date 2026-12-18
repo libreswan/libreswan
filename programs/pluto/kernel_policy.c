@@ -35,6 +35,7 @@
 #include "kernel.h"
 #include "kernel_ops.h"
 #include "updown.h"
+#include "connections.h"
 
 static bool install_inbound_ipsec_kernel_policy(struct child_sa *child, struct spd *spd,
 						where_t where);
@@ -259,6 +260,14 @@ static struct kernel_policy kernel_policy_from_state(const struct child_sa *chil
 								    &nic_offload,
 								    child->sa.logger,
 								    where);
+	/*
+	 * RFC 9611: keep asking for per-CPU ACQUIREs after the
+	 * Initial Child SA is installed (the kernel only reports a
+	 * CPU id once an SA already exists), as strongSwan does.
+	 */
+	kernel_policy.cpu_acquire =
+		(direction == DIRECTION_OUTBOUND &&
+		 connection_resource_type(child->sa.st_connection) == RESOURCE_TYPE_CPU);
 	return kernel_policy;
 }
 
@@ -366,6 +375,19 @@ bool add_spd_kernel_policy(const struct spd *spd,
 	if (kernel_policy.nr_rules > 0) {
 		kernel_policy.rule[0].reqid = c->child.reqid;
 	}
+
+	/*
+	 * RFC 9611: for a per-resource (per-CPU) connection, ask the
+	 * kernel to generate per-resource ACQUIRE messages from this
+	 * outbound ondemand/negotiation trap policy.  Each such ACQUIRE
+	 * carries the resource (CPU) id and triggers negotiation of an
+	 * Additional Child SA bound to that resource.
+	 */
+	kernel_policy.cpu_acquire =
+		(direction == DIRECTION_OUTBOUND &&
+		 (shunt_kind == SHUNT_KIND_ONDEMAND ||
+		  shunt_kind == SHUNT_KIND_NEGOTIATION) &&
+		 connection_resource_type(c) == RESOURCE_TYPE_CPU);
 
 	if (!kernel_ops_policy_add(op, direction,
 				   &kernel_policy.src.client,

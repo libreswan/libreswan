@@ -1,0 +1,5 @@
+Test that rekeying Initial Child SA also recreates Additional Child SAs (RFC 9611).
+
+Bring up connection with clones=3, verify Initial + 3 Additional SAs are created,
+then trigger a Child SA rekey via whack and verify that Additional SAs are recreated
+for the new Initial SA.
