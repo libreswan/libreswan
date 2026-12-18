@@ -77,6 +77,6 @@ jobs:
 
       - name: Perform CodeQL Analysis
         # pinning to full commit hash from tagged version v2.20.4
-        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934
+        uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c
         with:
           category: "/language:${{matrix.language}}"
