@@ -155,6 +155,18 @@ def wipe_old(dst):
     # else: #no existing file
     #   print("cannot wipe unknown type %s" % dst)
 
+def empty_old(dst):
+    dstdir = Path(dst).resolve()
+    if not dstdir.is_dir():
+        print(f"cannot empty {dst}")
+        os.exit(1)
+
+    for sub in dstdir.glob("*"):
+        if sub.is_dir():
+            shutil.rmtree(sub)
+        else:
+            os.unlink(sub)
+
 def shell(command, out=False):
     """Run command as a sub-process and report failures"""
     if args.verbose:
@@ -367,11 +379,20 @@ match args.userland:
 wipe_old(configfile)
 wipe_old(secretsfile)
 shutil.rmtree(f"{ipsecdir}/policies", ignore_errors=True);
-wipe_old("/etc/strongswan")
 
 if args.namespace:
     wipe_old(resolve_conf)
     wipe_old(etc_hosts)
+
+# Rebuild strongswn's directory tree.
+#
+# see https://docs.strongswan.org/docs/latest/swanctl/swanctlDir.html
+# list is ordered to match above table
+#
+# Only when --userland strongswan will the tree be populated with
+# config files (and then messed with to accomodate Debian).
+
+empty_old("/etc/strongswan")
 
 # if using systemd, ensure we don't restart pluto on crash
 if os.path.isfile("/lib/systemd/system/ipsec.service") and not args.namespace:
@@ -445,23 +466,25 @@ match args.userland:
         # required to write log file in /tmp
         subprocess.getoutput("setenforce 0")
 
+        # see https://docs.strongswan.org/docs/latest/swanctl/swanctlDir.html
+        # below list is ordered to match that table
+
         for directory in ("swanctl/",
                           "swanctl/x509",
-                          "swanctl/x509ac",
                           "swanctl/x509ca",
-                          "swanctl/x509ocsp",
                           "swanctl/x509aa",
+                          "swanctl/x509ocsp",
                           "swanctl/x509crl",
+                          "swanctl/x509ac",
                           "swanctl/pubkey",
-                          "swanctl/private",
                           "swanctl/rsa",
                           "swanctl/ecdsa",
                           "swanctl/pkcs8",
+                          "swanctl/private",
                           "swanctl/pkcs12"):
             dst = os.path.join("/etc/strongswan", directory)
-            if os.path.isdir(dst):
-                shutil.rmtree(dst)
             os.mkdir(dst)
+
         copy_config_file(hostname, testpath, "/etc/strongswan/strongswan.conf", strict=True)
         copy_config_file(hostname, testpath, "/etc/strongswan/swanctl/swanctl.conf", strict=True, optional=True)
 
