@@ -1,0 +1,29 @@
+iptables -t nat -F
+nic #
+ iptables -F
+nic #
+ iptables -t nat -A POSTROUTING --source 192.1.3.0/24 --destination 0.0.0.0/0 -j SNAT --to-source 192.1.2.254
+nic #
+ iptables -N LOGDROP
+nic #
+ iptables -A LOGDROP -j LOG
+nic #
+ iptables -A LOGDROP -j DROP
+nic #
+ iptables -I FORWARD 1 --proto 50 -j LOGDROP
+nic #
+ iptables -I FORWARD 2 --destination 192.0.2.0/24 -j LOGDROP
+nic #
+ iptables -I FORWARD 3 --source 192.0.2.0/24 -j LOGDROP
+nic #
+ iptables -I INPUT 1 --destination 192.0.2.0/24 -j LOGDROP
+nic #
+ sysctl -w net.netfilter.nf_conntrack_udp_timeout=10
+net.netfilter.nf_conntrack_udp_timeout = 10
+nic #
+ sysctl -w net.netfilter.nf_conntrack_udp_timeout_stream=10
+net.netfilter.nf_conntrack_udp_timeout_stream = 10
+nic #
+ echo "initdone"
+initdone
+nic #
