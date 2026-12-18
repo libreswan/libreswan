@@ -1505,6 +1505,18 @@ static bool setup_half_kernel_state(struct child_sa *child, enum direction direc
 		said_next->src.encap_port = encap_sport;
 		said_next->dst.encap_port = encap_dport;
 		said_next->encap_type = encap_type;
+		/*
+		 * Let the kernel send the NAT-T keepalives (outbound
+		 * ESP-in-UDP only); see need_nat_keepalive().
+		 */
+		if (direction == DIRECTION_OUTBOUND &&
+		    encap_type == &ip_encap_esp_in_udp &&
+		    nat_keepalive_offloaded(c)) {
+			said_next->sa_keepalive = deltasecs(nat_keepalive_period);
+			ldbg(child->sa.logger,
+			     "kernel: delegating NAT-T keepalive of %jds to kernel",
+			     (intmax_t) said_next->sa_keepalive);
+		}
 		said_next->story = said_str(route.dst.address,
 					    &ip_protocol_esp,
 					    esp_spi, &text_esp);

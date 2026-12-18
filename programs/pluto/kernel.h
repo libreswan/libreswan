@@ -160,6 +160,7 @@ struct kernel_state {
 	uint64_t sa_ipsec_max_packets;
 	uint64_t sa_max_soft_packets;
 	deltatime_t sa_lifetime; /* number of seconds until SA expires */
+	uint64_t sa_keepalive; /* seconds between kernel NAT-T keepalives; 0 is none */
 
 	struct nic_offload nic_offload;
 
