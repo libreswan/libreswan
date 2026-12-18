@@ -31,7 +31,7 @@ west #
 "westnet-eastnet-ipv4-psk-ikev2":   our idtype: FQDN; our id=@west; their idtype: FQDN; their id=@east
 "westnet-eastnet-ipv4-psk-ikev2":   sendca: all; our sendcert: always; their sendcert: always;
 "westnet-eastnet-ipv4-psk-ikev2":   liveness: passive; dpddelay:0s; retransmit-timeout:30s
-"westnet-eastnet-ipv4-psk-ikev2":   nat-traversal: encapsulation:auto; keepalive:20s
+"westnet-eastnet-ipv4-psk-ikev2":   nat-traversal: encapsulation:auto; keepalive:20s (kernel)
 "westnet-eastnet-ipv4-psk-ikev2":   routing: unrouted;
 "westnet-eastnet-ipv4-psk-ikev2":   reqid: REQID;
 "westnet-eastnet-ipv4-psk-ikev2":   conn serial: $1;

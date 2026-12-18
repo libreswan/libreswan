@@ -12,7 +12,7 @@ road #
  # should show encaps no, natt payloads none
 road #
  ipsec status | grep encapsulation:
-"road-eastnet-nonat":   nat-traversal: encapsulation:no; keepalive:20s; ikev1-method:none
+"road-eastnet-nonat":   nat-traversal: encapsulation:no; keepalive:20s (kernel); ikev1-method:none
 road #
  echo "initdone"
 initdone

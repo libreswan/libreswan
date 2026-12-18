@@ -28,7 +28,7 @@ east #
 "east":   our idtype: FQDN; our id=@east; their idtype: %none; their id=(none)
 "east":   sendca: all; our sendcert: always; their sendcert: always;
 "east":   liveness: passive; dpddelay:0s; retransmit-timeout:30s
-"east":   nat-traversal: encapsulation:auto; keepalive:20s
+"east":   nat-traversal: encapsulation:auto; keepalive:20s (kernel)
 "east":   routing: unrouted;
 "east":   conn serial: $1;
 east #

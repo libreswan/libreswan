@@ -47,7 +47,7 @@ Connection list:
 "a":   our idtype: FQDN; our id=@west; their idtype: FQDN; their id=@east
 "a":   sendca: all; our sendcert: always; their sendcert: always;
 "a":   liveness: passive; dpddelay:0s; retransmit-timeout:10s
-"a":   nat-traversal: encapsulation:auto; keepalive:20s
+"a":   nat-traversal: encapsulation:auto; keepalive:20s (kernel)
 "a":   routing: routed-tunnel; owner: Child SA #2; established IKE SA: #3; established Child SA: #2;
 "a":   reqid: REQID;
 "a":   conn serial: $1;
@@ -72,7 +72,7 @@ Connection list:
 "b":   our idtype: FQDN; our id=@west; their idtype: FQDN; their id=@east
 "b":   sendca: all; our sendcert: always; their sendcert: always;
 "b":   liveness: passive; dpddelay:0s; retransmit-timeout:10s
-"b":   nat-traversal: encapsulation:auto; keepalive:20s
+"b":   nat-traversal: encapsulation:auto; keepalive:20s (kernel)
 "b":   routing: routed-tunnel; owner: Child SA #4; established Child SA: #4;
 "b":   reqid: REQID;
 "b":   conn serial: $2;

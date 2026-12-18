@@ -1996,7 +1996,7 @@ static bool netlink_add_sa(const struct kernel_state *sa,
 		ldbg(logger, "%s() setting XFRM NAT keepalive interval to %ju seconds",
 		     __func__, (uintmax_t) sa->sa_keepalive);
 		nl_addattr32(&req.n, sizeof(req.data), XFRMA_NAT_KEEPALIVE_INTERVAL,
-			     (uint32_t) sa->sa_keepalive);
+			     sa->sa_keepalive);
 	}
 
 	if (sa->level == 0 && sa->iptfs != NULL) {

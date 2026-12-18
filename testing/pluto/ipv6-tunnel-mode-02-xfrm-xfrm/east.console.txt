@@ -123,7 +123,7 @@ Connection list:
 "v6-tunnel":   our idtype: FQDN; our id=@east; their idtype: FQDN; their id=@west
 "v6-tunnel":   sendca: all; our sendcert: always; their sendcert: always;
 "v6-tunnel":   dpd: passive; delay:0s; timeout:0s
-"v6-tunnel":   nat-traversal: encapsulation:auto; keepalive:20s; ikev1-method:rfc+drafts
+"v6-tunnel":   nat-traversal: encapsulation:auto; keepalive:20s (kernel); ikev1-method:rfc+drafts
 "v6-tunnel":   routing: unrouted;
 "v6-tunnel":   reqid: REQID;
 "v6-tunnel":   conn serial: $1;
