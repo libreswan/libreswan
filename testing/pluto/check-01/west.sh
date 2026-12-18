@@ -10,7 +10,7 @@ valgrind --quiet $(ipsec -n _keyidcheck) > /dev/null || echo failed
 valgrind --quiet $(ipsec -n _timecheck) > /dev/null || echo failed
 valgrind --quiet $(ipsec -n _ttodatacheck -r)
 
-# Need to disable DNS tests; localhost is ok
+# Need to disable DNS tests; localhost is ok.
 valgrind --quiet $(ipsec -n _ipcheck --dns=hosts-file) > /dev/null || echo failed
 
 # Test seedbits and seeddev option handling
