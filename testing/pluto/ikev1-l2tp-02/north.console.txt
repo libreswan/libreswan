@@ -28,7 +28,7 @@ north #
  ../../guestbin/wait-until-pluto-started
 north #
  ipsec add north-east-l2tp
-"north-east-l2tp": added oriented IKEv1 connection
+"north-east-l2tp": added oriented IKEv1 permanent connection
 north #
  ../../guestbin/l2tpd.sh
 'north.xl2tpd.conf' -> '/etc/xl2tpd/xl2tpd.conf'

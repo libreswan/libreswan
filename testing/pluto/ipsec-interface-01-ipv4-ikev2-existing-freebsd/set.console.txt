@@ -59,7 +59,7 @@ set #
 "rise-set": command "ifconfig" output: \treqid: 100
 "rise-set": command "ifconfig" output: \tnd6 options=29<PERFORMNUD,IFDISABLED,AUTO_LINKLOCAL>
 "rise-set": command "ifconfig": exited normally
-"rise-set": added oriented IKEv2 connection
+"rise-set": added oriented IKEv2 permanent connection
 set #
  ../../guestbin/ping-once.sh --up -I 198.18.15.15 198.18.12.12
 up

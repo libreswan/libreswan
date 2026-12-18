@@ -59,7 +59,7 @@ rise #
 "rise-set": command "ifconfig" output: \treqid: 100
 "rise-set": command "ifconfig" output: \tnd6 options=29<PERFORMNUD,IFDISABLED,AUTO_LINKLOCAL>
 "rise-set": command "ifconfig": exited normally
-"rise-set": added oriented IKEv2 connection
+"rise-set": added oriented IKEv2 permanent connection
 rise #
  ipsec up rise-set # sanitize-retransmits
 "rise-set" #1: initiating IKEv2 connection to 198.18.1.15 using UDP

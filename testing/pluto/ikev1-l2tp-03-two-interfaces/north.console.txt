@@ -43,7 +43,7 @@ north #
  ../../guestbin/wait-until-pluto-started
 north #
  ipsec add l2tp-north-to-east-on-north
-"l2tp-north-to-east-on-north": added oriented IKEv1 connection
+"l2tp-north-to-east-on-north": added oriented IKEv1 permanent connection
 north #
  ../../guestbin/l2tpd.sh
 'north.xl2tpd.conf' -> '/etc/xl2tpd/xl2tpd.conf'
