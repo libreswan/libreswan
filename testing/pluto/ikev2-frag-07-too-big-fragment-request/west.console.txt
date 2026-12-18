@@ -29,7 +29,7 @@ west #
  ipsec whack --impair add_fragments:64:100
 west #
  ipsec add west-east
-"west-east": added oriented IKEv2 connection
+"west-east": added oriented IKEv2 permanent connection
 west #
  echo "initdone"
 initdone

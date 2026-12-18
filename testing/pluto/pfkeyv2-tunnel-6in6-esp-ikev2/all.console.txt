@@ -9,7 +9,7 @@ east# ../../guestbin/wait-until-pluto-started
 
 east# ipsec add eastnet-westnet-ikev2
 
-"eastnet-westnet-ikev2": added oriented IKEv2 connection
+"eastnet-westnet-ikev2": added oriented IKEv2 permanent connection
 
 east# ipsec whack --impair suppress_retransmits
 
@@ -30,7 +30,7 @@ west# ../../guestbin/wait-until-pluto-started
 
 west# ipsec add eastnet-westnet-ikev2
 
-"eastnet-westnet-ikev2": added oriented IKEv2 connection
+"eastnet-westnet-ikev2": added oriented IKEv2 permanent connection
 
 west# echo "initdone"
 

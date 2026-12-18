@@ -7,7 +7,7 @@ east #
  ../../guestbin/wait-until-pluto-started
 east #
  ipsec add road-east-ikev2
-"road-east-ikev2": added oriented IKEv2 connection
+"road-east-ikev2": added oriented IKEv2 permanent connection
 east #
  ipsec connectionstatus road-east-ikev2
 "road-east-ikev2": 2001:db8:1:2::23[@east]...2001:db8:1:3::209[@road.testing.libreswan.org]; unrouted; my_ip=unset; their_ip=unset;
