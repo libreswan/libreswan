@@ -49,14 +49,13 @@ jobs:
       # fails on the loaded runner)
       #
       # XXX: This should run check-*/ but doesn't.  The following
-      # require valgrind:
+      # still fail on the runner:
       #
-      #  check-01                requires valgrind
-      #  check-02-namecheck      requires valgrind
-      #  check-03-vendoridcheck  requires valgrind
+      #  check-01                needs UNBOUND/root.key for DNS lookups
+      #  check-03-vendoridcheck  version string is git hash, not 5.4
       #
       # and the remainder use all.*.sh.
-      TESTS: ${{ github.event.inputs.tests || 'check-0[4789]* check-08-documentation ikev2-0* interop-ikev2-strongswan-01-[ae]* interop-ikev2-strongswan-0[2-689]* ikev1-rw-multiple-subnets x509-pluto-0* ikev2-ike-rekey-0[1-4]* ikev2-intermediate-*' }}
+      TESTS: ${{ github.event.inputs.tests || 'check-0[24789]* check-08-documentation ikev2-0* interop-ikev2-strongswan-01-[ae]* interop-ikev2-strongswan-0[2-689]* ikev1-rw-multiple-subnets x509-pluto-0* ikev2-ike-rekey-0[1-4]* ikev2-intermediate-*' }}
 
     steps:
       - name: Checkout repository
