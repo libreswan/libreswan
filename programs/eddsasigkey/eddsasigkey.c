@@ -60,9 +60,6 @@
 #include "ipsecconf/keywords.h"		/* for KSF_NSSDIR */
 #include "ipsecconf/setup.h"
 
-#ifndef DEVICE
-# define DEVICE  "/dev/random"
-#endif
 #ifndef MAXBITS
 # define MAXBITS 521
 #endif

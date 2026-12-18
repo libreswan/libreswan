@@ -67,9 +67,6 @@
  */
 #define MIN_KEYBIT 2192
 
-#ifndef DEVICE
-# define DEVICE  "/dev/random"
-#endif
 #ifndef MAXBITS
 # define MAXBITS 20000
 #endif
