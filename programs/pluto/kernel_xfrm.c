@@ -1985,6 +1985,20 @@ static bool netlink_add_sa(const struct kernel_state *sa,
 		nl_addattr8(&req.n, sizeof(req.data), XFRMA_SA_DIR, sa_dir);
 	}
 
+	/*
+	 * Linux >= 6.12 supports offloading NAT keepalives for outbound
+	 * ESP-in-UDP SAs to the kernel; the attribute needs XFRMA_SA_DIR.
+	 */
+	if (sa->sa_keepalive != 0 &&
+	    sa->direction == DIRECTION_OUTBOUND &&
+	    sa->encap_type == &ip_encap_esp_in_udp &&
+	    xfrm_direction_supported != XFRM_DIR_SUP_NO) {
+		ldbg(logger, "%s() setting XFRM NAT keepalive interval to %ju seconds",
+		     __func__, (uintmax_t) sa->sa_keepalive);
+		nl_addattr32(&req.n, sizeof(req.data), XFRMA_NAT_KEEPALIVE_INTERVAL,
+			     sa->sa_keepalive);
+	}
+
 	if (sa->level == 0 && sa->iptfs != NULL) {
 		unsigned short maxlen = sizeof(req.data);
 

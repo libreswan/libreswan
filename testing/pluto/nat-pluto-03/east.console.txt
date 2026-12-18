@@ -10,7 +10,7 @@ east #
 "road-eastnet": added oriented IKEv1 connection
 east #
  ipsec status | grep encapsulation:
-"road-eastnet":   nat-traversal: encapsulation:auto; keepalive:20s; ikev1-method:rfc+drafts
+"road-eastnet":   nat-traversal: encapsulation:auto; keepalive:20s (kernel); ikev1-method:rfc+drafts
 east #
  echo "initdone"
 initdone

@@ -26,6 +26,8 @@
 struct hash_desc;
 
 extern deltatime_t nat_keepalive_period;
+struct connection;
+bool nat_keepalive_offloaded(const struct connection *c); /* kernel sends them */
 
 /*
  *  NAT-Traversal defines for nat_traversal type from nat_traversal.h

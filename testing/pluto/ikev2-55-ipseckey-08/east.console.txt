@@ -29,7 +29,7 @@ east #
 "east-any":   our idtype: IPV4_ADDR; our id=192.1.2.23; their idtype: %none; their id=(none)
 "east-any":   sendca: all; our sendcert: always; their sendcert: always;
 "east-any":   liveness: passive; dpddelay:0s; retransmit-timeout:30s
-"east-any":   nat-traversal: encapsulation:auto; keepalive:20s
+"east-any":   nat-traversal: encapsulation:auto; keepalive:20s (kernel)
 "east-any":   routing: unrouted;
 "east-any":   reqid: REQID;
 "east-any":   conn serial: $1;

@@ -135,7 +135,7 @@ Connection list:
 "failureshunt":   our idtype: IPV4_ADDR; our id=192.1.2.23; their idtype: IPV4_ADDR; their id=192.1.2.45
 "failureshunt":   sendca: all; our sendcert: always; their sendcert: always;
 "failureshunt":   liveness: passive; dpddelay:0s; retransmit-timeout:30s
-"failureshunt":   nat-traversal: encapsulation:auto; keepalive:20s
+"failureshunt":   nat-traversal: encapsulation:auto; keepalive:20s (kernel)
 "failureshunt":   routing: unrouted;
 "failureshunt":   reqid: REQID;
 "failureshunt":   conn serial: $1;
@@ -158,7 +158,7 @@ Connection list:
 "westnet-eastnet":   our idtype: IPV4_ADDR; our id=192.1.2.23; their idtype: IPV4_ADDR; their id=192.1.2.45
 "westnet-eastnet":   sendca: all; our sendcert: always; their sendcert: always;
 "westnet-eastnet":   liveness: passive; dpddelay:0s; retransmit-timeout:30s
-"westnet-eastnet":   nat-traversal: encapsulation:auto; keepalive:20s
+"westnet-eastnet":   nat-traversal: encapsulation:auto; keepalive:20s (kernel)
 "westnet-eastnet":   routing: unrouted;
 "westnet-eastnet":   reqid: REQID;
 "westnet-eastnet":   conn serial: $2;

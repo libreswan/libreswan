@@ -86,7 +86,7 @@ Connection list:
 "road-east":   our idtype: DER_ASN1_DN; our id=C=CA, ST=Ontario, L=Toronto, O=Libreswan, OU=Test Department, CN=road.testing.libreswan.org, E=user-road@testing.libreswan.org; their idtype: DER_ASN1_DN; their id=C=CA, ST=Ontario, L=Toronto, O=Libreswan, OU=Test Department, CN=east.testing.libreswan.org, E=user-east@testing.libreswan.org
 "road-east":   sendca: all; our sendcert: always; their sendcert: always;
 "road-east":   liveness: passive; dpddelay:0s; retransmit-timeout:30s
-"road-east":   nat-traversal: encapsulation:auto; keepalive:20s
+"road-east":   nat-traversal: encapsulation:auto; keepalive:20s (kernel)
 "road-east":   routing: routed-tunnel; owner: Child SA #4; established IKE SA: #3; established Child SA: #4;
 "road-east":   conn serial: $1;
 "road-east":   IKEv2 algorithm newest: AES_GCM_16_256-HMAC_SHA2_512-DH19

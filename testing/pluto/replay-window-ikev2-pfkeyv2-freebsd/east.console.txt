@@ -29,7 +29,7 @@ east #
 "westnet-eastnet-null":   our idtype: FQDN; our id=@east; their idtype: FQDN; their id=@west
 "westnet-eastnet-null":   sendca: all; our sendcert: always; their sendcert: always;
 "westnet-eastnet-null":   liveness: passive; dpddelay:0s; retransmit-timeout:30s
-"westnet-eastnet-null":   nat-traversal: encapsulation:auto; keepalive:20s
+"westnet-eastnet-null":   nat-traversal: encapsulation:auto; keepalive:20s (kernel)
 "westnet-eastnet-null":   routing: unrouted;
 "westnet-eastnet-null":   reqid: REQID;
 "westnet-eastnet-null":   conn serial: $7;

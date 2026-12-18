@@ -69,7 +69,7 @@ Connection list:
 "east-any":   our idtype: DER_ASN1_DN; our id=C=CA, ST=Ontario, L=Toronto, O=Libreswan, OU=Test Department, CN=east.testing.libreswan.org, E=user-east@testing.libreswan.org; their idtype: %fromcert; their id=%fromcert
 "east-any":   sendca: all; our sendcert: always; their sendcert: always;
 "east-any":   liveness: passive; dpddelay:0s; retransmit-timeout:30s
-"east-any":   nat-traversal: encapsulation:auto; keepalive:20s
+"east-any":   nat-traversal: encapsulation:auto; keepalive:20s (kernel)
 "east-any":   routing: unrouted;
 "east-any":   reqid: REQID;
 "east-any":   conn serial: $1;

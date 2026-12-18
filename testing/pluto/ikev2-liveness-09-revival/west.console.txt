@@ -101,7 +101,7 @@ west #
 "westnet-eastnet-ikev2":   our idtype: FQDN; our id=@west; their idtype: FQDN; their id=@east
 "westnet-eastnet-ikev2":   sendca: all; our sendcert: always; their sendcert: always;
 "westnet-eastnet-ikev2":   liveness: active; dpddelay:3s; retransmit-timeout:10s
-"westnet-eastnet-ikev2":   nat-traversal: encapsulation:auto; keepalive:20s
+"westnet-eastnet-ikev2":   nat-traversal: encapsulation:auto; keepalive:20s (kernel)
 "westnet-eastnet-ikev2":   routing: routed-ondemand;
 "westnet-eastnet-ikev2":   reqid: REQID;
 "westnet-eastnet-ikev2":   conn serial: $1;
@@ -137,7 +137,7 @@ west #
 "westnet-eastnet-ikev2":   our idtype: FQDN; our id=@west; their idtype: FQDN; their id=@east
 "westnet-eastnet-ikev2":   sendca: all; our sendcert: always; their sendcert: always;
 "westnet-eastnet-ikev2":   liveness: active; dpddelay:3s; retransmit-timeout:10s
-"westnet-eastnet-ikev2":   nat-traversal: encapsulation:auto; keepalive:20s
+"westnet-eastnet-ikev2":   nat-traversal: encapsulation:auto; keepalive:20s (kernel)
 "westnet-eastnet-ikev2":   routing: routed-negotiation; owner: IKE SA #3; negotiating IKE SA: #3;
 "westnet-eastnet-ikev2":   reqid: REQID;
 "westnet-eastnet-ikev2":   conn serial: $1;
