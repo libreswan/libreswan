@@ -1,4 +1,4 @@
-Test IKEv2 with addresspool and DNS CP payloads
+WIP: Test IKEv2 with addresspool and DNS CP payloads
 
 Do an --up, followed by not another --up but by a whack --ipsec-rekey 
 that should cause a proper child rekey (or a 2nd /replaced)

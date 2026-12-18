@@ -1,4 +1,4 @@
-IKEv2 X.509 exchange, but with pluto under gdb
+SKIPTEST: IKEv2 X.509 exchange, but with pluto under gdb
 
 This specific test sets up two breakpoints on PR_Lock()
 

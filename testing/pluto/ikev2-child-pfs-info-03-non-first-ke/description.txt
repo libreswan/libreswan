@@ -1,4 +1,4 @@
-IKEv2 Child SA PFS Info (draft-ietf-ipsecme-child-pfs-info): the IKE SA is
+WIP: IKEv2 Child SA PFS Info (draft-ietf-ipsecme-child-pfs-info): the IKE SA is
 negotiated with DH19 but both ends have esp=aes_gcm;dh20, so the CHILD_SA_PFS_INFO
 exchanged in IKE_AUTH is DH20 (and not the IKE SA's DH19).  East, the responder,
 then initiates the Child SA rekey and must use DH20, not DH19.

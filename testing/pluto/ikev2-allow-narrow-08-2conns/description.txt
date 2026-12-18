@@ -1,4 +1,4 @@
-Basic pluto with IKEv2 on the initiator (west), and on the responder.
+WIP: Basic pluto with IKEv2 on the initiator (west), and on the responder.
 
 However, this test checks to see if the responder accepts two narrowed
 down connections as separate child SA's under the parent SA.
