@@ -12,10 +12,18 @@
       causes the IKE_AUTH exchange to fail.  IKEv2 only.
     </para>
     <para>
-      &auto;, the default, proposes the extension and uses it when the
-      peer also supports it, otherwise falling back to standard IKEv2.
-      &yes; additionally requires it: the connection fails if the peer
-      does not agree.  &no; neither proposes nor accepts it.
+      &no;, the default, neither proposes nor accepts the extension.
+      &auto; proposes the extension and uses it when the peer also
+      supports it, otherwise falling back to standard IKEv2.  &yes;
+      additionally requires it: the connection fails if the peer does
+      not agree.
+    </para>
+    <para>
+      &draft-ietf-ipsecme-ikev2-downgrade-prevention; is still a draft
+      and its notify payload has no official number assigned, so
+      proposing the extension by default would hurt interoperability.
+      Set this to &auto; or &yes; only when both peers are known to
+      agree on the number.
     </para>
     <para>
       Protection applies only when both peers support the extension and
@@ -29,7 +37,7 @@
       &Libreswan; 5.5.
     </para>
     <para>
-      The default is &auto;.
+      The default is &no;.
     </para>
   </listitem>
 </varlistentry>
