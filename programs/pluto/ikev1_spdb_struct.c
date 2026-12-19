@@ -1333,7 +1333,7 @@ static diag_t decode_attr_value(const struct isakmp_attribute *a,
 
 	case ISAKMP_ATTR_AF_TLV:
 	{
-		shunk_t sval;
+		shunk_t sval = {0};
 		name_buf tb;
 		diag_t d = pbs_in_shunk(pbs, a->isaat_lv, &sval, str_enum_long(type_names, type, &tb));
 		if (d != NULL) {

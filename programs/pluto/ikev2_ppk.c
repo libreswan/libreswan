@@ -87,7 +87,7 @@ bool extract_v2N_ppk_identity(const struct pbs_in *notify_pbs,
 
 	/* read in and verify the first (type) byte */
 
-	uint8_t id_byte;
+	uint8_t id_byte = 0;
 	d = pbs_in_thing(&pbs, id_byte, "PPK_ID type");
 	if (d != NULL) {
 		llog(RC_LOG, ike->sa.logger, "reading PPK ID: %s", str_diag(d));
@@ -159,7 +159,7 @@ bool extract_v2N_ppk_id_key(const struct pbs_in *notify_pbs,
 	struct pbs_in pbs = *notify_pbs;
 	zero(payl);
 
-	uint8_t id_byte;
+	uint8_t id_byte = 0;
 	d = pbs_in_thing(&pbs, id_byte, "PPK_ID type");
 	if (d != NULL) {
 		llog(RC_LOG, ike->sa.logger,
