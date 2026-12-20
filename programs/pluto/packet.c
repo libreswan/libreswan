@@ -1389,7 +1389,7 @@ diag_t pbs_in_address(struct pbs_in *input_pbs,
 	switch (ipv->af) {
 	case AF_INET:
 	{
-		struct in_addr ip;
+		struct in_addr ip = {0};
 		diag_t d = pbs_in_thing(input_pbs, ip, what);
 		if (d != NULL) {
 			*address = unset_address;
@@ -1400,7 +1400,7 @@ diag_t pbs_in_address(struct pbs_in *input_pbs,
 	}
 	case AF_INET6:
 	{
-		struct in6_addr ip;
+		struct in6_addr ip = {0};
 		diag_t d = pbs_in_thing(input_pbs, ip, what);
 		if (d != NULL) {
 			*address = unset_address;

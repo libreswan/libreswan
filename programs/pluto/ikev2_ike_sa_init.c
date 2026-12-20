@@ -131,7 +131,7 @@ static bool save_v2N_SIGNATURE_HASH_ALGORITHMS(struct ike_sa *ike,
 	ike->sa.st_seen_hashnotify = true;
 	while (pbs_left(&pbs) > 0) {
 
-		uint16_t nh_value;
+		uint16_t nh_value = 0;
 		passert(sizeof(nh_value) == RFC_7427_HASH_ALGORITHM_IDENTIFIER_SIZE);
 		diag_t d = pbs_in_thing(&pbs, nh_value,
 					"hash algorithm identifier (network ordered)");

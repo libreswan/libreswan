@@ -208,6 +208,7 @@ static chunk_t section_5_keymat(const struct prf_desc *prf,
 		/* finally */
 		keymat_n = crypt_prf_final_mac(&ctx, NULL);
 		/* gro */
+		passert(keymat_n.len <= sizeof(keymat_n.ptr/*array*/));
 		append_chunk_hunk("KEYMAT += KEYMAT_n", &keymat, keymat_n);
 	} while (keymat.len < required_keymat);
 	/*
