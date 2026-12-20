@@ -22,6 +22,7 @@ v5.5 (unreleased)
   - log improvements [Atharva Jain, #3039]
 * Building:
   - fix USE_IKEv1=false [Paul, Andrew, Tuomo]
+  - fix Arch Linux + GCC 16.2.1 20260810 warnings [Nekomario, #3169]
 * Testing:
   - fix KVM testing with SELinux enabled [Ondrej]
 
