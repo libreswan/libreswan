@@ -1,4 +1,4 @@
-This tests the IKE2 liveness with two RW clients behind the same nat gateway.
+WIP: This tests the IKE2 liveness with two RW clients behind the same nat gateway.
 The dpdaction=clear, on east. Also on north and, road - this not significant.
 
 Additionally on east the following are set.

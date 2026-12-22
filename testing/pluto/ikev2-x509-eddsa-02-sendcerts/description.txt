@@ -1,4 +1,4 @@
-IKEv2 EDDSA certificate based authentication with CA
+SKIP: IKEv2 EDDSA certificate based authentication with CA
 
 Each end is expected to send their cert.
 

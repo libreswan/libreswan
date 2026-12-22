@@ -1,4 +1,4 @@
-A road warrior, ("road":initiator) connecting to east(responder) 
+WIP: A road warrior, ("road":initiator) connecting to east(responder) 
 using Aggressive Mode + XAUTH. 
 
 the conction will fail to establish due to

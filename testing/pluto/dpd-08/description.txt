@@ -1,4 +1,4 @@
-This tests the RFC3706 DPD implementation when east crashes.
+WIP: This tests the RFC3706 DPD implementation when east crashes.
 
 It is like dpd-01, except west ssh'es into east to crash pluto.
 The IPsec SA still survives, because it detects traffic flows

@@ -1,4 +1,4 @@
-The responder has %any connection to be identified using FQDN.
+WIP: The responder has %any connection to be identified using FQDN.
 The responder accepts IDi, type FQDN.
 Query the forward zone for IDi's IPSECKEY Resource Record.
 

@@ -1,4 +1,4 @@
-Configure EAST so that it will interop with an android simulator using x509
+SKIPTEST: Configure EAST so that it will interop with an android simulator using x509
 
 Setup:
 

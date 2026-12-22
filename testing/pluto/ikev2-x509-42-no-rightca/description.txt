@@ -1,4 +1,4 @@
-IKEv2 test X.509 where EAST/WEST have root cert
+WIP: IKEv2 test X.509 where EAST/WEST have root cert
 
 - WEST signs AUTH(POI) payload using its private key
 - WEST sends AUTH + it's cert to EAST

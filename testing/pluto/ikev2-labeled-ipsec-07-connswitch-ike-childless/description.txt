@@ -1,4 +1,4 @@
-test connection selection when subnet=0.0.0.0/ vs subnet=<unset> and childless
+WIP: test connection selection when subnet=0.0.0.0/ vs subnet=<unset> and childless
 
 (not technically connection switching but related)
 

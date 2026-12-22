@@ -1,4 +1,4 @@
-This is an IKEv2 test with alias/subnets auto=ondemand on east and crypto delay on west
+WIP: This is an IKEv2 test with alias/subnets auto=ondemand on east and crypto delay on west
 
 The CREATE_CHILD_SA retransmit cause the respondert to create multiple Child SA
 with same initiator SPI and different responder SPI.

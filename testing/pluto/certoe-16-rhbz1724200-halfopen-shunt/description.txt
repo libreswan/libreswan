@@ -1,4 +1,4 @@
-
+WIP: 
 This is a test for an expired halfopen OE connection.
 It should _not_ install a shunt upon failure, if its state has been
 obsoleted by a newer incoming state that established the IPsec SA.

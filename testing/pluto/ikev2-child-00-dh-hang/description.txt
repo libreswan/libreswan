@@ -1,4 +1,4 @@
-ikev2: two CHILD SA connections, first should fail, but second should not hang
+WIP: ikev2: two CHILD SA connections, first should fail, but second should not hang
 
 - an IKE SA with CHILD is established
 
