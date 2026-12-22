@@ -32,6 +32,11 @@ west #
  ipsec whack --trafficstatus
 #2: "westnet-eastnet-ipv4-psk-ikev2", type=ESP, add_time=1234567890, inBytes=84, outBytes=84, maxBytes=2^63B, id='@east'
 west #
+ # confirm we sent the Notify
+west #
+ grep FULL_TRANSCRIPT /tmp/pluto.log
+|    Notify Message Type: v2N_IKE_SA_INIT_FULL_TRANSCRIPT_AUTH (16447, 0x403f)
+west #
  echo done
 done
 west #
