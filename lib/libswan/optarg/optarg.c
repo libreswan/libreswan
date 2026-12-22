@@ -35,6 +35,23 @@ unsigned verbose;
 static bool options_extracted;
 static char options[10];
 
+/*
+ * Return the index in OPTARG_OPTIONS of the entry that parses to C, or
+ * -1 when there is none.
+ *
+ * Needed because getopt_long() only reports the index of a long option;
+ * a short option is reported by its value alone.
+ */
+static int optarg_index_of(int c)
+{
+	for (int i = 0; optarg_options[i].name != NULL; i++) {
+		if (optarg_options[i].val == c) {
+			return i;
+		}
+	}
+	return -1;
+}
+
 int optarg_getopt(struct logger *logger, int argc, char **argv)
 {
 	if (!options_extracted) {
@@ -61,7 +78,13 @@ int optarg_getopt(struct logger *logger, int argc, char **argv)
 	}
 
 	while (true) {
-		int c = getopt_long(argc, argv, options, optarg_options, &optarg_index);
+		/*
+		 * getopt_long() only records the index of a long option,
+		 * so don't let a short option inherit the index of an
+		 * earlier --option.
+		 */
+		int index = -1;
+		int c = getopt_long(argc, argv, options, optarg_options, &index);
 		if (c < 0) {
 			return c;
 		}
@@ -71,6 +94,17 @@ int optarg_getopt(struct logger *logger, int argc, char **argv)
 			llog(PRINTF_STREAM, logger, "For usage information: %s --help", argv[0]);
 			exit(PLUTO_EXIT_FAIL);
 		}
+		if (index < 0) {
+			/*
+			 * A short option: getopt_long() only sets the
+			 * index for a long option, so look the entry up
+			 * by value instead of reading optarg_options[-1],
+			 * which is outside the table.
+			 */
+			index = optarg_index_of(c);
+			passert(index >= 0);
+		}
+		optarg_index = index;
 		const char *optname = optarg_options[optarg_index].name;
 		const char *optmeta = optname + strlen(optname);	/* at '\0?' */
 
