@@ -24,6 +24,7 @@
 #include "ike_spi.h"
 
 struct hash_desc;
+struct ip_encap;
 
 extern deltatime_t nat_keepalive_period;
 
@@ -75,6 +76,11 @@ extern deltatime_t nat_keepalive_period;
  */
 bool nat_traversal_detected(const struct state *st);
 
+const struct ip_encap *child_esp_encap(const struct state *st);
+
+bool esp_path_endpoints(const struct state *st,
+			ip_endpoint *local, ip_endpoint *remote);
+
 void init_nat_traversal_timer(deltatime_t keep_alive_period, struct logger *logger);
 
 /**
@@ -102,6 +108,7 @@ struct crypt_mac natd_hash_address_port(const struct hash_desc *hasher,
 /**
  * NAT-keep_alive
  */
+void nat_traversal_send_keepalive(struct state *st, const char *where);
 void schedule_v2_nat_keepalive(struct ike_sa *ike, where_t where);
 void schedule_v1_nat_keepalive(struct state *st);
 void event_v1_nat_keepalive(struct state *st);

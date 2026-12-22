@@ -260,10 +260,19 @@ bool send_pbs_out_using_state(struct state *st, const char *where, struct pbs_ou
  */
 bool send_keepalive_using_state(struct state *st, const char *where)
 {
+	return send_keepalive_using_endpoint(st, st->st_iface_endpoint,
+					     st->st_remote_endpoint, where);
+}
+
+bool send_keepalive_using_endpoint(struct state *st,
+				   const struct iface_endpoint *interface,
+				   ip_endpoint remote_endpoint,
+				   const char *where)
+{
 	static unsigned char ka_payload = 0xff;
 
-	return send_shunks(where, true, st->st_serialno, st->st_iface_endpoint,
-			   st->st_remote_endpoint,
+	return send_shunks(where, true, st->st_serialno, interface,
+			   remote_endpoint,
 			   THING_AS_SHUNK(ka_payload), null_shunk,
 			   st->logger);
 }

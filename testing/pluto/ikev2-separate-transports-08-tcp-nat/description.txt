@@ -1,0 +1,1 @@
+separate-transports with IKE_SA_INIT over TCP from the start, through a NAT: ESP is UDP encapsulated on 4500 and keep-alives hold its mapping open.
