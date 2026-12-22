@@ -35,7 +35,7 @@ road #
 "road-eastnet-nonat":   our idtype: FQDN; our id=@road; their idtype: FQDN; their id=@east
 "road-eastnet-nonat":   sendca: all; our sendcert: always; their sendcert: always;
 "road-eastnet-nonat":   liveness: passive; dpddelay:0s; retransmit-timeout:30s
-"road-eastnet-nonat":   nat-traversal: encapsulation:auto; keepalive:20s
+"road-eastnet-nonat":   nat-traversal: encapsulation:auto; keepalive:20s (kernel)
 "road-eastnet-nonat":   routing: unrouted;
 "road-eastnet-nonat":   reqid: REQID;
 "road-eastnet-nonat":   conn serial: $1;

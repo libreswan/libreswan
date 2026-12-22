@@ -29,7 +29,7 @@ west #
 "order-test":   our idtype: FQDN; our id=@foo; their idtype: FQDN; their id=@bar
 "order-test":   sendca: all; our sendcert: always; their sendcert: always;
 "order-test":   liveness: passive; dpddelay:0s; retransmit-timeout:30s
-"order-test":   nat-traversal: encapsulation:auto; keepalive:20s
+"order-test":   nat-traversal: encapsulation:auto; keepalive:20s (kernel)
 "order-test":   routing: unrouted;
 "order-test":   reqid: REQID;
 "order-test":   conn serial: $1;

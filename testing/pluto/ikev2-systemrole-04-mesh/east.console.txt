@@ -201,7 +201,7 @@ Connection list:
 "private":   our idtype: DER_ASN1_DN; our id=C=CA, ST=Ontario, L=Toronto, O=Libreswan, OU=Test Department, CN=east.testing.libreswan.org, E=user-east@testing.libreswan.org; their idtype: %fromcert; their id=%fromcert
 "private":   sendca: all; our sendcert: always; their sendcert: always;
 "private":   liveness: passive; dpddelay:0s; retransmit-timeout:2s
-"private":   nat-traversal: encapsulation:auto; keepalive:20s
+"private":   nat-traversal: encapsulation:auto; keepalive:20s (kernel)
 "private":   routing: unrouted;
 "private":   reqid: REQID;
 "private":   conn serial: $1;
@@ -226,7 +226,7 @@ Connection list:
 "private#10.1.0.0/24":   our idtype: DER_ASN1_DN; our id=C=CA, ST=Ontario, L=Toronto, O=Libreswan, OU=Test Department, CN=east.testing.libreswan.org, E=user-east@testing.libreswan.org; their idtype: %fromcert; their id=%fromcert
 "private#10.1.0.0/24":   sendca: all; our sendcert: always; their sendcert: always;
 "private#10.1.0.0/24":   liveness: passive; dpddelay:0s; retransmit-timeout:2s
-"private#10.1.0.0/24":   nat-traversal: encapsulation:auto; keepalive:20s
+"private#10.1.0.0/24":   nat-traversal: encapsulation:auto; keepalive:20s (kernel)
 "private#10.1.0.0/24":   routing: routed-ondemand;
 "private#10.1.0.0/24":   reqid: REQID;
 "private#10.1.0.0/24":   conn serial: $4, instantiated from: $1;
@@ -251,7 +251,7 @@ Connection list:
 "private-or-clear":   our idtype: DER_ASN1_DN; our id=C=CA, ST=Ontario, L=Toronto, O=Libreswan, OU=Test Department, CN=east.testing.libreswan.org, E=user-east@testing.libreswan.org; their idtype: %fromcert; their id=%fromcert
 "private-or-clear":   sendca: all; our sendcert: always; their sendcert: always;
 "private-or-clear":   liveness: passive; dpddelay:0s; retransmit-timeout:2s
-"private-or-clear":   nat-traversal: encapsulation:auto; keepalive:20s
+"private-or-clear":   nat-traversal: encapsulation:auto; keepalive:20s (kernel)
 "private-or-clear":   routing: unrouted;
 "private-or-clear":   reqid: REQID;
 "private-or-clear":   conn serial: $2;
@@ -276,7 +276,7 @@ Connection list:
 "private-or-clear#192.1.2.0/24":   our idtype: DER_ASN1_DN; our id=C=CA, ST=Ontario, L=Toronto, O=Libreswan, OU=Test Department, CN=east.testing.libreswan.org, E=user-east@testing.libreswan.org; their idtype: %fromcert; their id=%fromcert
 "private-or-clear#192.1.2.0/24":   sendca: all; our sendcert: always; their sendcert: always;
 "private-or-clear#192.1.2.0/24":   liveness: passive; dpddelay:0s; retransmit-timeout:2s
-"private-or-clear#192.1.2.0/24":   nat-traversal: encapsulation:auto; keepalive:20s
+"private-or-clear#192.1.2.0/24":   nat-traversal: encapsulation:auto; keepalive:20s (kernel)
 "private-or-clear#192.1.2.0/24":   routing: routed-ondemand;
 "private-or-clear#192.1.2.0/24":   reqid: REQID;
 "private-or-clear#192.1.2.0/24":   conn serial: $5, instantiated from: $2;

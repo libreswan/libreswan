@@ -12,7 +12,7 @@ road #
 "road-eastnet-encapsulation=yes": added oriented IKEv2 permanent connection
 road #
  ipsec status | grep encapsulation:
-"road-eastnet-encapsulation=yes":   nat-traversal: encapsulation:yes; keepalive:20s
+"road-eastnet-encapsulation=yes":   nat-traversal: encapsulation:yes; keepalive:20s (kernel)
 road #
  echo "initdone"
 initdone
@@ -31,6 +31,11 @@ up
 road #
  ipsec whack --trafficstatus
 #2: "road-eastnet-encapsulation=yes", type=ESP, add_time=1234567890, inBytes=84, outBytes=84, maxBytes=2^63B, id='@east'
+road #
+ # confirm kernel is handling keepalive
+road #
+ grep "setting XFRM NAT keepalive interval" /tmp/pluto.log
+| netlink_add_sa() setting XFRM NAT keepalive interval to 20 seconds
 road #
  echo done
 done

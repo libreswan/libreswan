@@ -133,7 +133,7 @@ Connection list:
 "westnet-eastnet-aes128":   our idtype: FQDN; our id=@west; their idtype: FQDN; their id=@east
 "westnet-eastnet-aes128":   sendca: all; our sendcert: always; their sendcert: always;
 "westnet-eastnet-aes128":   dpd: passive; delay:0s; timeout:0s
-"westnet-eastnet-aes128":   nat-traversal: encapsulation:auto; keepalive:20s; ikev1-method:rfc+drafts
+"westnet-eastnet-aes128":   nat-traversal: encapsulation:auto; keepalive:20s (kernel); ikev1-method:rfc+drafts
 "westnet-eastnet-aes128":   routing: unrouted;
 "westnet-eastnet-aes128":   reqid: REQID;
 "westnet-eastnet-aes128":   conn serial: $1;

@@ -41,6 +41,7 @@
 #include "iface.h"
 #include "state_db.h"		/* for state_by_ike_spis() */
 #include "show.h"
+#include "kernel_info.h"	/* for kernel_nat_keepalive_offload() */
 
 /* As per https://tools.ietf.org/html/rfc3948#section-4 */
 #define DEFAULT_KEEP_ALIVE_SECS  20
@@ -210,6 +211,17 @@ static void nat_traversal_send_ka(struct state *st)
  * Find ISAKMP States with NAT-T and send keep-alive
  */
 
+/*
+ * Linux >= 6.12 can send the NAT keepalives for ESP-in-UDP SAs
+ * itself (XFRMA_NAT_KEEPALIVE_INTERVAL).  In that case, pluto does
+ * not schedule its own keepalive event.
+ */
+bool nat_keepalive_offloaded(const struct connection *c)
+{
+	return (c->config->nat_keepalive &&
+		kernel_nat_keepalive_offload());
+}
+
 static bool need_nat_keepalive(struct state *st)
 {
 	const struct connection *c = st->st_connection;
@@ -221,6 +233,16 @@ static bool need_nat_keepalive(struct state *st)
 
 	if (!st->hidden_variables.st_nated_host) {
 		ldbg(st->logger, "NAT-keep-alive: not scheduled, not behind NAT");
+		return false;
+	}
+
+	/*
+	 * Only UDP is offloaded; TCP never needs keepalives so is
+	 * handled below.
+	 */
+	if (nat_keepalive_offloaded(c) &&
+	    st->st_iface_endpoint->io->protocol == &ip_protocol_udp) {
+		ldbg(st->logger, "NAT-keep-alive: not scheduled, kernel sends them");
 		return false;
 	}
 

@@ -31,7 +31,7 @@ east #
 "westnet-eastnet-subnets/1x1":   our idtype: FQDN; our id=@east; their idtype: FQDN; their id=@west
 "westnet-eastnet-subnets/1x1":   sendca: all; our sendcert: always; their sendcert: always;
 "westnet-eastnet-subnets/1x1":   dpd: passive; delay:0s; timeout:0s
-"westnet-eastnet-subnets/1x1":   nat-traversal: encapsulation:auto; keepalive:20s; ikev1-method:rfc+drafts
+"westnet-eastnet-subnets/1x1":   nat-traversal: encapsulation:auto; keepalive:20s (kernel); ikev1-method:rfc+drafts
 "westnet-eastnet-subnets/1x1":   routing: unrouted;
 "westnet-eastnet-subnets/1x1":   reqid: REQID;
 "westnet-eastnet-subnets/1x1":   conn serial: $1;
@@ -54,7 +54,7 @@ east #
 "westnet-eastnet-subnets/1x2":   our idtype: FQDN; our id=@east; their idtype: FQDN; their id=@west
 "westnet-eastnet-subnets/1x2":   sendca: all; our sendcert: always; their sendcert: always;
 "westnet-eastnet-subnets/1x2":   dpd: passive; delay:0s; timeout:0s
-"westnet-eastnet-subnets/1x2":   nat-traversal: encapsulation:auto; keepalive:20s; ikev1-method:rfc+drafts
+"westnet-eastnet-subnets/1x2":   nat-traversal: encapsulation:auto; keepalive:20s (kernel); ikev1-method:rfc+drafts
 "westnet-eastnet-subnets/1x2":   routing: unrouted;
 "westnet-eastnet-subnets/1x2":   reqid: REQID;
 "westnet-eastnet-subnets/1x2":   conn serial: $2;
@@ -77,7 +77,7 @@ east #
 "westnet-eastnet-subnets/2x1":   our idtype: FQDN; our id=@east; their idtype: FQDN; their id=@west
 "westnet-eastnet-subnets/2x1":   sendca: all; our sendcert: always; their sendcert: always;
 "westnet-eastnet-subnets/2x1":   dpd: passive; delay:0s; timeout:0s
-"westnet-eastnet-subnets/2x1":   nat-traversal: encapsulation:auto; keepalive:20s; ikev1-method:rfc+drafts
+"westnet-eastnet-subnets/2x1":   nat-traversal: encapsulation:auto; keepalive:20s (kernel); ikev1-method:rfc+drafts
 "westnet-eastnet-subnets/2x1":   routing: unrouted;
 "westnet-eastnet-subnets/2x1":   reqid: REQID;
 "westnet-eastnet-subnets/2x1":   conn serial: $3;
@@ -100,7 +100,7 @@ east #
 "westnet-eastnet-subnets/2x2":   our idtype: FQDN; our id=@east; their idtype: FQDN; their id=@west
 "westnet-eastnet-subnets/2x2":   sendca: all; our sendcert: always; their sendcert: always;
 "westnet-eastnet-subnets/2x2":   dpd: passive; delay:0s; timeout:0s
-"westnet-eastnet-subnets/2x2":   nat-traversal: encapsulation:auto; keepalive:20s; ikev1-method:rfc+drafts
+"westnet-eastnet-subnets/2x2":   nat-traversal: encapsulation:auto; keepalive:20s (kernel); ikev1-method:rfc+drafts
 "westnet-eastnet-subnets/2x2":   routing: unrouted;
 "westnet-eastnet-subnets/2x2":   reqid: REQID;
 "westnet-eastnet-subnets/2x2":   conn serial: $4;

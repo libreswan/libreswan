@@ -29,7 +29,7 @@ east #
 "road-east":   our idtype: FQDN; our id=@east; their idtype: FQDN; their id=@road.testing.libreswan.org
 "road-east":   sendca: all; our sendcert: always; their sendcert: always;
 "road-east":   liveness: passive; dpddelay:0s; retransmit-timeout:30s
-"road-east":   nat-traversal: encapsulation:auto; keepalive:20s
+"road-east":   nat-traversal: encapsulation:auto; keepalive:20s (kernel)
 "road-east":   routing: unrouted;
 "road-east":   reqid: REQID;
 "road-east":   conn serial: $1;

@@ -995,6 +995,9 @@ static void show_connection_status(struct show *s, const struct connection *c)
 		jam_string(buf, " keepalive:");
 		if (c->config->nat_keepalive) {
 			jam(buf, "%jds", deltasecs(nat_keepalive_period));
+			if (nat_keepalive_offloaded(c)) {
+				jam_string(buf, " (kernel)");
+			}
 		} else {
 			jam_string(buf, bool_str(false));
 		}
