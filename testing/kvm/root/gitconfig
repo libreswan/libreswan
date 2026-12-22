@@ -1,2 +1,3 @@
 [safe]
 	directory = /source
+	directory = /source/.git

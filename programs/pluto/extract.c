@@ -3421,7 +3421,7 @@ diag_t extract_connection(const struct whack_message *wm,
 		}
 	}
 
-	config->host.send_supported_auth_methods = 
+	config->host.send_supported_auth_methods =
 		extract_bool(kv(wm, END_ROOF, KWS_SEND_SUPPORTED_AUTH_METHODS),
 			     /*value_when_unset*/YN_NO,
 			     &d, verbose);

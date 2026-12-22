@@ -61,6 +61,7 @@ kvmplutotest	check-05-checksec		good
 kvmplutotest	check-06-dnssec			good
 kvmplutotest	check-07-testlist		good
 kvmplutotest	check-08-documentation		good
+kvmplutotest	check-09-code			good
 
 # per-os sniff tests
 
