@@ -188,6 +188,10 @@
 <!ENTITY ikev2 '<literal>ikev2</literal>'>
 <!ENTITY insist '<literal>insist</literal>'>
 <!ENTITY issuer '<literal>issuer</literal>'>
+<!ENTITY mldsa '<literal>mldsa</literal>'>
+<!ENTITY mldsa-44 '<literal>mldsa-44</literal>'>
+<!ENTITY mldsa-65 '<literal>mldsa-65</literal>'>
+<!ENTITY mldsa-87 '<literal>mldsa-87</literal>'>
 <!ENTITY never '<literal>never</literal>'>
 <!ENTITY never '<literal>never</literal>'>
 <!ENTITY no '<literal>no</literal>'>
