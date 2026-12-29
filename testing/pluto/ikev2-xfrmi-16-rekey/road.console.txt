@@ -61,7 +61,7 @@ road #
  sleep 5
 road #
  ../../guestbin/tcpdump.sh --stop -i ipsec1
-reading from file OUTPUT/road.ikev2-xfrmi-16-rekey.ipsec1.tcpdump.pcap, link-type RAW (Raw IP)
+reading from file OUTPUT/road.ikev2-xfrmi-16-rekey.ipsec1.tcpdump.pcap, link-type RAW (Raw IPv4/IPv6)
 road #
  # Check a re-add flushes old ipsec1.  TCPDUMP is stopped before doing
 road #
