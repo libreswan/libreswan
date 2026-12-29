@@ -308,9 +308,96 @@ static bool validate_address(struct p_dns_req *dnsr,
 	return true;
 }
 
-static err_t parse_rr(struct ike_sa *ike,
-		      struct p_dns_req *dnsr, ldns_pkt *ldnspkt,
-		      struct verbose verbose)
+/* Helper function to extract a matching DNS RR */
+static ldns_rr *extract_matching_rr(ldns_rr_list *answers,
+				    unsigned rr_nr,
+				    const struct p_dns_req *dnsr,
+				    struct verbose verbose)
+{
+	ldns_rr *ans = ldns_rr_list_rr(answers, rr_nr);
+	const unsigned rdf_nr = 0;
+	ldns_rdf *rdf = ldns_rr_rdf(ans, rdf_nr);
+	if (rdf == NULL) {
+		vdbg("RR %u, RDF %u: could not extract RDF",
+			 rr_nr, rdf_nr);
+		return NULL;
+	}
+
+	if (verbose.debug){
+		ldns_buffer *output = ldns_buffer_new((dnsr->wire_len * 8 / 6 + 2 + 1) * 2);
+		ldns_status status = ldns_rdf2buffer_str(output, rdf);
+		if (status == LDNS_STATUS_OK) {
+			VDBG_log("RR %u, RDF %u: %s", rr_nr, rdf_nr,
+					 ldns_buffer_begin(output));
+		} else {
+			VDBG_log("RR %u, RDF %u: invalid: %s (%d)",
+					 rr_nr, rdf_nr,
+					 ldns_get_errorstr_by_id(status),
+					 status);
+		}
+		ldns_buffer_free(output);
+		if (status != LDNS_STATUS_OK) {
+			return NULL;
+		}
+	}
+
+	verbose.level++;
+
+	ldns_rr_type qtype = ldns_rr_get_type(ans);
+	if (qtype != dnsr->qtype) {
+		/* dns server stuffed extra rr types, ignore */
+		name_buf db, qb;
+		vdbg("RR %u, RDF %u: qtype mismatch expect %s vs %s ignore this answer",
+			 rr_nr, rdf_nr, str_ldns_rr_type(dnsr->qtype, &db),
+			 str_ldns_rr_type(qtype, &qb));
+		return NULL;
+	}
+
+	ldns_rr_class qclass = ldns_rr_get_class(ans);
+	if (qclass != dnsr->qclass) {
+		ldns_lookup_table *class = ldns_lookup_by_id(ldns_rr_classes, qclass);
+		ldns_lookup_table *dclass = ldns_lookup_by_id(ldns_rr_classes, dnsr->qclass);
+		vdbg("RR %u, RDF %u: qclass mismatch expect %s vs %s ignore the answer now",
+			 rr_nr, rdf_nr,
+			 (dclass != NULL ? dclass->name : "<dclass>"),
+			 (class != NULL ? class->name : "<class>"));
+		/* unexpected qclass. possibly malfuctioning dns */
+		return NULL;
+	}
+	return ans;
+}
+
+static err_t parse_rr_address(struct ike_sa *ike,
+				    struct p_dns_req *dnsr, ldns_pkt *ldnspkt,
+				    struct verbose verbose)
+{
+	vassert(ike != NULL);
+
+	ldns_rr_list *answers = ldns_pkt_answer(ldnspkt);
+	dbg_log_dns_question(dnsr, ldnspkt);
+
+	unsigned level = verbose.level++;
+
+	for (unsigned rr_nr = 0; rr_nr < ldns_rr_list_rr_count(answers); rr_nr++) {
+		verbose.level = level + 1;
+
+		ldns_rr *ans = extract_matching_rr(answers, rr_nr, dnsr, verbose);
+		if (ans == NULL) {
+			continue;
+		}
+		ldns_rdf *rdf = ldns_rr_rdf(ans, 0);
+		vexpect(dnsr->forward_address.ip.is_set);
+		dnsr->forward_address_valid =
+			validate_address(dnsr, dnsr->forward_address,
+							 chunk2(ldns_rdf_data(rdf),
+									ldns_rdf_size(rdf)));
+	}
+	return NULL;
+}
+
+static err_t parse_rr_pubkeys(struct ike_sa *ike,
+				    struct p_dns_req *dnsr, ldns_pkt *ldnspkt,
+				    struct verbose verbose)
 {
 	vassert(ike != NULL);
 
@@ -323,80 +410,13 @@ static err_t parse_rr(struct ike_sa *ike,
 	for (unsigned rr_nr = 0; rr_nr < ldns_rr_list_rr_count(answers); rr_nr++) {
 
 		verbose.level = level + 1;
-		ldns_rr *ans = ldns_rr_list_rr(answers, rr_nr);
-
-		const unsigned rdf_nr = 0;
-		ldns_rdf *rdf = ldns_rr_rdf(ans, rdf_nr);
-		if (rdf == NULL) {
-			vdbg("RR %u, RDF %u: could not extract RDF",
-			     rr_nr, rdf_nr);
+		ldns_rr *ans = extract_matching_rr(answers, rr_nr, dnsr, verbose);
+		if (ans == NULL){
 			continue;
 		}
 
-		if (verbose.debug) {
-			ldns_buffer *output = ldns_buffer_new((dnsr->wire_len * 8/6 + 2 +1) * 2);
-			ldns_status status = ldns_rdf2buffer_str(output, rdf);
-			if (status == LDNS_STATUS_OK) {
-				VDBG_log("RR %u, RDF %u: %s", rr_nr, rdf_nr,
-					 ldns_buffer_begin(output));
-			} else {
-				VDBG_log("RR %u, RDF %u: invalid: %s (%d)",
-					 rr_nr, rdf_nr,
-					 ldns_get_errorstr_by_id(status),
-					 status);
-			}
-			ldns_buffer_free(output);
-			if (status != LDNS_STATUS_OK) {
-				continue;
-			}
-		}
-
-		verbose.level++;
-
-		ldns_rr_type qtype = ldns_rr_get_type(ans);
-		if (qtype != dnsr->qtype) {
-			/* dns server stuffed extra rr types, ignore */
-			name_buf db, qb;
-			vdbg("RR %u, RDF %u: qtype mismatch expect %s vs %s ignore this answer",
-			     rr_nr, rdf_nr, str_ldns_rr_type(dnsr->qtype, &db),
-			     str_ldns_rr_type(qtype, &qb));
-			continue;
-		}
-
-		ldns_rr_class qclass = ldns_rr_get_class(ans);
-		if (qclass != dnsr->qclass) {
-			ldns_lookup_table *class = ldns_lookup_by_id(ldns_rr_classes, qclass);
-			ldns_lookup_table *dclass = ldns_lookup_by_id(ldns_rr_classes, dnsr->qclass);
-			vdbg("RR %u, RDF %u: qclass mismatch expect %s vs %s ignore the answer now",
-			     rr_nr, rdf_nr,
-			     (dclass != NULL ? dclass->name : "<dclass>"),
-			     (class != NULL ? class->name : "<class>"));
-			/* unexpected qclass. possibly malfuctioning dns */
-			continue;
-		}
-
-		switch (qtype) {
-		case LDNS_RR_TYPE_A:
-		case LDNS_RR_TYPE_AAAA:
-			vexpect(dnsr->forward_address.ip.is_set);
-			dnsr->forward_address_valid =
-				validate_address(dnsr, dnsr->forward_address,
-						 chunk2(ldns_rdf_data(rdf),
-							ldns_rdf_size(rdf)));
-			break;
-		case LDNS_RR_TYPE_IPSECKEY:
-			extract_dns_pubkey(dnsr, rdf, ldns_rr_ttl(ans),
-					   &dns_pubkeys);
-			break;
-		default:
-		{
-			name_buf qb;
-			vlog_pexpect(HERE, "RR %u, RDF %u: unexpected type %s",
-				     rr_nr, rdf_nr, str_ldns_rr_type(qtype, &qb));
-			break;
-		}
-		}
-
+		ldns_rdf *rdf = ldns_rr_rdf(ans, 0);
+		extract_dns_pubkey(dnsr, rdf, ldns_rr_ttl(ans), &dns_pubkeys);
 	}
 
 	if (dns_pubkeys == NULL) {
@@ -437,19 +457,36 @@ err_t process_dns_resp(struct ike_sa *ike, struct p_dns_req *dnsr)
 	}
 
 	switch (dnsr->secure) {
-	default:	/* treat as bogus */
+	default:    /* treat as bogus */
 	case UB_EVENT_BOGUS:
 		return "unbound returned BOGUS response - ignored";
 
 	case UB_EVENT_INSECURE:
 		if (impair.allow_dns_insecure) {
 			llog(IMPAIR_STREAM, dnsr->logger, "allowing insecure DNS response");
-			return parse_rr(ike, dnsr, ldnspkt, verbose);
+			break;
 		}
 		return "unbound returned INSECURE response - ignored";
 
 	case UB_EVENT_SECURE:
-		return parse_rr(ike, dnsr, ldnspkt, verbose);
+		break;
+	}
+
+	switch (dnsr->qtype) {
+	case LDNS_RR_TYPE_A:
+	case LDNS_RR_TYPE_AAAA:
+		return parse_rr_address(ike, dnsr, ldnspkt, verbose);
+
+	case LDNS_RR_TYPE_IPSECKEY:
+		return parse_rr_pubkeys(ike, dnsr, ldnspkt, verbose);
+
+	default:
+	{
+		name_buf qb;
+		vlog_pexpect(HERE, "unexpected qtype %s",
+					 str_ldns_rr_type(dnsr->qtype, &qb));
+		return "unexpected DNS qtype";
+	}
 	}
 }
 
