@@ -31,7 +31,7 @@
 #include "server.h"		/* for call_global_event_inline() */
 #include "timer.h"		/* for call_state_event_inline() */
 #include "ikev2_liveness.h"	/* for submit_v2_liveness_exchange() */
-#include "send.h"		/* for send_keep_alive_using_state() */
+#include "nat_traversal.h"	/* for nat_traversal_send_keepalive() */
 #include "impair_message.h"
 #include "connection_event.h"
 
@@ -134,7 +134,7 @@ static void whack_impair_action(enum impair_action impairment_action,
 		struct logger *loggers = merge_loggers(st->logger,
 						       true/*detach_whack*/, logger);
 		llog(IMPAIR_STREAM, loggers, "sending keepalive");
-		send_keepalive_using_state(st, "inject keep-alive");
+		nat_traversal_send_keepalive(st, "inject keep-alive");
 		free_logger(&loggers, HERE);
 		break;
 	}

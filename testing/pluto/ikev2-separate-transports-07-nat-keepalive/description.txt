@@ -1,0 +1,1 @@
+separate-transports through a NAT: keep-alives hold the ESP path's mapping open while idle.

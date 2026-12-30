@@ -19,6 +19,7 @@
 
 #include "shunk.h"
 #include "ip_address.h"
+#include "ip_endpoint.h"
 
 struct iface_endpoint;
 struct state;
@@ -38,5 +39,10 @@ bool send_shunk_using_state(struct state *st, const char *where, shunk_t packet)
 	})
 
 bool send_keepalive_using_state(struct state *st, const char *where);
+
+bool send_keepalive_using_endpoint(struct state *st,
+				   const struct iface_endpoint *interface,
+				   ip_endpoint remote_endpoint,
+				   const char *where);
 
 #endif
