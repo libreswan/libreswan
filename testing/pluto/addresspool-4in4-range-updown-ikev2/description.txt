@@ -1,0 +1,11 @@
+IPv4 addresspool that is a range, and not a subnet; check updown's environment
+
+East, the server, initiates using the entire addresspool.  West
+rejects it and east runs updown's unroute.  Since there is no mask for
+192.3.1.50-192.3.1.250, PLUTO_PEER_CLIENT_MASK should not be set (it
+triggered an EXPECTATION FAILED).
+
+West then initiates and is assigned a single address.  This time
+PLUTO_PEER_CLIENT_MASK should be set.
+
+See github/3040.
