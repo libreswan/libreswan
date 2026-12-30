@@ -2726,10 +2726,19 @@ struct ikev2_proposals *get_v2_CREATE_CHILD_SA_new_child_proposals(struct ike_sa
 		 * DH to all or no proposals.
 		 *
 		 * This is the old 4.x behaviour.
+		 *
+		 * RFC 9611: an Additional Child SA is negotiated as
+		 * a regular Child SA and the peer matches the offer
+		 * against its own configured esp. The Initial Child SA,
+		 * negotiated as a part of IKE_AUTH, never has KE (RFC 7296).
+		 * (ie. its Additional Child SAs may differ by having KE).
 		 */
+		const struct ke_desc *default_kem =
+			connection_resource_type(cc) == RESOURCE_TYPE_CPU ?
+			&ike_alg_ke_none : ike_dh;
 		proposals = get_v2_child_proposals(cc, "pfs-rekey-workaround",
 						   /*strip_kem*/false,
-						   ike_dh, verbose);
+						   default_kem, verbose);
 	} else {
 		/*
 		 * Propose the full ESP= line with no PFS.
@@ -2748,6 +2757,24 @@ struct ikev2_proposals *get_v2_CREATE_CHILD_SA_new_child_proposals(struct ike_sa
 	llog_v2_proposals(LOG_STREAM/*not-whack*/, verbose.logger, proposals,
 			  "Child SA proposals (new child)");
 	return proposals;
+}
+
+/*
+ * Construct the proposal suite for an Additional Child SA (RFC 9611).
+ *
+ * RFC 9611 Section 3: Additional Child SAs are negotiated as regular
+ * Child SAs using the CREATE_CHILD_SA exchange; they share the Initial
+ * Child SA's Traffic Selectors but each derives its own keying material
+ * according to the regular IKEv2 process.
+ */
+struct ikev2_proposals *get_v2_CREATE_CHILD_SA_additional_child_proposals(struct child_sa *initial_sa,
+									   struct verbose verbose)
+{
+	struct connection *cc = initial_sa->sa.st_connection;
+	return get_v2_child_proposals(cc, "Additional Child SA",
+				      /*strip_kem*/false,
+				      /*default_kem*/&ike_alg_ke_none,
+				      verbose);
 }
 
 /*

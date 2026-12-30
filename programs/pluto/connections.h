@@ -944,6 +944,21 @@ struct connection {
 #define established_child_sa routing.owner[ESTABLISHED_CHILD_SA]
 	} routing;
 
+	/*
+	 * RFC 9611: CPUs that received a per-CPU on-demand ACQUIRE
+	 * while no Initial Child SA was established yet.  Once the
+	 * Initial Child SA is up only Additional Child SAs for these
+	 * CPUs are created (instead of one for every CPU).
+	 */
+#define PENDING_CPU_ACQUIRE_MAX 1024
+	uint64_t pending_cpu_acquire[PENDING_CPU_ACQUIRE_MAX / 64];
+	/*
+	 * The first ACQUIRE never carries a CPU id (the kernel only
+	 * adds it once an SA exists); so the connection was brought up
+	 * on demand and the Additional Child SAs follow per-CPU ACQUIREs.
+	 */
+	bool cpu_ondemand_initial;
+
 	struct addresspool *pool[IP_VERSION_ROOF];
 
 	uint16_t nflog_group;	/* NFLOG group - 0 means disabled */
@@ -1276,5 +1291,8 @@ void build_connection_proposals_from_hosts_and_configs(struct connection *c,
 void delete_connection_proposals(struct connection *c);
 
 reqid_t child_reqid(const struct config *config, const struct logger *logger);
+
+enum ipsec_resource_type connection_resource_type(const struct connection *c);
+unsigned connection_resource_count(const struct connection *c);
 
 #endif
