@@ -344,7 +344,7 @@ static char *get_nss_file_password(const char *token, const char *password_file,
  * least 460 bits (for FIPS) or 440 bits (for BSI).
  */
 
-void seed_prng(struct logger *logger)
+static void seed_prng(struct logger *logger)
 {
 	uintmax_t seedbits = config_setup_option(KBF_SEEDBITS);
 	if (seedbits == 0) {
@@ -355,9 +355,8 @@ void seed_prng(struct logger *logger)
 	unsigned char *buf = alloc_bytes(seedbytes, "TLA seedmix");
 
 	/*
-	 * lsw_random - get some random bytes from /dev/random (or
-	 * wherever) NOTE: This is only used for additional seeding of
-	 * the NSS RNG
+	 * Read the seed from the configured device (--seeddev or
+	 * seeddev=, default /dev/random).
 	 */
 	const char *device = config_setup_string(KSF_SEEDDEV);
 	PASSERT(logger, device != NULL);
