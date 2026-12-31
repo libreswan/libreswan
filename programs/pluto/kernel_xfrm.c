@@ -181,7 +181,7 @@ static void init_netlink_rtm_fd(struct logger *logger)
 
 	struct sockaddr_nl addr = {
 		.nl_family = AF_NETLINK,
-		.nl_pid = getpid(),
+		.nl_pid = 0, /* let kernel pick; PID can be in use */
 		.nl_groups = RTMGRP_IPV4_IFADDR | RTMGRP_IPV6_IFADDR |
 				 RTMGRP_IPV4_ROUTE | RTMGRP_IPV6_ROUTE | RTMGRP_LINK,
 	};
@@ -205,7 +205,7 @@ static void init_netlink_xfrm_fd(struct logger *logger)
 
 	struct sockaddr_nl addr;
 	addr.nl_family = AF_NETLINK;
-	addr.nl_pid = getpid();
+	addr.nl_pid = 0; /* let kernel pick; PID can be in use */
 	addr.nl_pad = 0; /* make coverity happy */
 	addr.nl_groups = XFRMGRP_ACQUIRE | XFRMGRP_EXPIRE;
 	if (bind(netlink_xfrm_fd, (struct sockaddr *)&addr, sizeof(addr)) != 0) {
