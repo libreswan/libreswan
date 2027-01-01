@@ -160,7 +160,10 @@ static bool build_updown_environ(struct updown_environ *environ,
 	JD("PLUTO_CLIENT_FAMILY", "ipv%s", selector_info(sr->local->client)->n_name);
 	JDemitter("PLUTO_MY_CLIENT", jam_selector_range(&jb, &sr->local->client));
 	JDipaddr("PLUTO_MY_CLIENT_NET", selector_prefix(sr->local->client));
-	JDipaddr("PLUTO_MY_CLIENT_MASK", selector_prefix_mask(sr->local->client));
+	/* no mask when non-CIDR; for instance, addresspool=<range> */
+	if (selector_prefix_len(sr->local->client) >= 0) {
+		JDipaddr("PLUTO_MY_CLIENT_MASK", selector_prefix_mask(sr->local->client));
+	}
 
 	if (cidr_is_specified(c->local->config->child.vti_ip)) {
 		JDemitter("VTI_IP", jam_cidr(&jb, &c->local->config->child.vti_ip));
@@ -203,7 +206,10 @@ static bool build_updown_environ(struct updown_environ *environ,
 		  child->sa.hidden_variables.st_nated_peer) ?
 		 c->remote->host.addr : selector_prefix(sr->remote->client));
 
-	JDipaddr("PLUTO_PEER_CLIENT_MASK", selector_prefix_mask(sr->remote->client));
+	/* no mask when non-CIDR; for instance, addresspool=<range> */
+	if (selector_prefix_len(sr->remote->client) >= 0) {
+		JDipaddr("PLUTO_PEER_CLIENT_MASK", selector_prefix_mask(sr->remote->client));
+	}
 	JDunsigned("PLUTO_PEER_PORT", sr->remote->client.hport);
 	JDunsigned("PLUTO_PEER_PROTOCOL", sr->remote->client.ipproto);
 

@@ -129,6 +129,8 @@
 	  <para>
 	    is the mask for our client net. If the client is just the host,
 	    this will be 255.255.255.255.
+	    Not set when <envar>PLUTO_MY_CLIENT</envar> is a range of addresses,
+	    such as an address pool, and not a subnet.
 	  </para>
 	</listitem>
       </varlistentry>
@@ -177,6 +179,8 @@
 	  <para>
 	    is  the  mask  for the peer's client net.  If the client is just
 	    the peer, this will be 255.255.255.255.
+	    Not set when <envar>PLUTO_PEER_CLIENT</envar> is a range of addresses,
+	    such as an address pool, and not a subnet.
 	  </para>
 	</listitem>
       </varlistentry>

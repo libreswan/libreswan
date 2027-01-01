@@ -1263,6 +1263,7 @@ kvmplutotest	addresspool-46in6-ikev2				good
 kvmplutotest	addresspool-46in6-4only-ikev2			good
 kvmplutotest	addresspool-46in6-6only-ikev2			good
 kvmplutotest	addresspool-4in4-ikev2				good
+kvmplutotest	addresspool-4in4-range-updown-ikev2		good	github/3040
 kvmplutotest	addresspool-4in6-ikev2				good
 kvmplutotest	addresspool-6in4-ikev2				good
 kvmplutotest	addresspool-6in6-ikev2				good

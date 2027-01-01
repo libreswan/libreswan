@@ -1,0 +1,63 @@
+/testing/guestbin/swan-prep --46
+east #
+ cp ../../guestbin/updown.sh /tmp
+east #
+ chmod a+x /tmp/updown.sh
+east #
+ ipsec start
+Redirecting to: [initsystem]
+east #
+ ../../guestbin/wait-until-pluto-started
+east #
+ ipsec whack --impair revival
+east #
+ ipsec add east
+"east": added oriented IKEv2 template connection
+east #
+ echo "initdone"
+initdone
+east #
+ # west rejects the range, east runs updown unroute
+east #
+ ipsec up east # sanitize-retransmits
+"east"[1] 192.1.2.45 #1: initiating IKEv2 connection to 192.1.2.45 using UDP
+"east"[1] 192.1.2.45 #1: sent IKE_SA_INIT request to 192.1.2.45:UDP/500
+"east"[1] 192.1.2.45 #1: processed IKE_SA_INIT response from 192.1.2.45:UDP/500 {cipher=AES_GCM_16_256 integ=n/a prf=HMAC_SHA2_512 ke=DH19}, initiating IKE_AUTH
+"east"[1] 192.1.2.45 #1: sent IKE_AUTH request to 192.1.2.45:UDP/500 with shared-key-mac and FQDN '@east'; Child SA #2 {ESP <0xESPESP} [192.0.2.0/24===192.3.1.50-192.3.1.250]
+"east"[1] 192.1.2.45 #1: processing IKE_AUTH response from 192.1.2.45:UDP/500 containing SK{IDr,AUTH,N(TS_UNACCEPTABLE)}
+"east"[1] 192.1.2.45 #1: initiator established IKE SA; authenticated peer using authby=secret and FQDN '@west'
+"east"[1] 192.1.2.45 #2: IKE_AUTH response rejected Child SA with TS_UNACCEPTABLE
+"east"[1] 192.1.2.45 #2: connection is supposed to remain up; revival attempt 1 scheduled in 0 seconds
+IMPAIR: "east"[1] 192.1.2.45 #2: revival: skip scheduling CONNECTION_REVIVAL event in 0 seconds
+east #
+ # PLUTO_PEER_CLIENT is a range so there is no PLUTO_PEER_CLIENT_MASK
+east #
+ grep -E '^PLUTO_(VERB|MY_CLIENT|PEER_CLIENT)' /tmp/updown.env | sort
+PLUTO_MY_CLIENT=192.0.2.0/24
+PLUTO_MY_CLIENT_MASK=255.255.255.0
+PLUTO_MY_CLIENT_NET=192.0.2.0
+PLUTO_PEER_CLIENT=192.3.1.50-192.3.1.250
+PLUTO_PEER_CLIENT_NET=192.3.1.50
+PLUTO_VERB=unroute-client
+east #
+ # delete the IKE SA so that west starts from scratch
+east #
+ ipsec down east
+"east"[1] 192.1.2.45: initiating delete of connection's IKE SA #1
+"east"[1] 192.1.2.45 #1: sent INFORMATIONAL request to delete IKE SA
+"east"[1] 192.1.2.45 #1: deleting IKE SA (established IKE SA)
+east #
+ # PLUTO_PEER_CLIENT is an address so there is a PLUTO_PEER_CLIENT_MASK
+east #
+ grep -E '^PLUTO_(VERB|MY_CLIENT|PEER_CLIENT)' /tmp/updown.env | sort
+PLUTO_MY_CLIENT=192.0.2.0/24
+PLUTO_MY_CLIENT_MASK=255.255.255.0
+PLUTO_MY_CLIENT_NET=192.0.2.0
+PLUTO_PEER_CLIENT=192.3.1.50/32
+PLUTO_PEER_CLIENT_MASK=255.255.255.255
+PLUTO_PEER_CLIENT_NET=192.3.1.50
+PLUTO_VERB=up-client
+east #
+ ipsec trafficstatus
+#4: "east"[2] 192.1.2.45, type=ESP, add_time=1234567890, inBytes=0, outBytes=0, maxBytes=2^63B, id='@west', lease=192.3.1.50/32
+east #
