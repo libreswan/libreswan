@@ -5,6 +5,7 @@ ipsec up north-east-sn # sanitize-retransmits
 ../../guestbin/ping-once.sh --up -I 192.1.3.33 192.1.2.23
 ../../guestbin/ping-once.sh --up -I 192.1.3.33 192.0.21.254
 ipsec trafficstatus
+ipsec briefconnectionstatus
 
 ipsec down north-east-sn # sanitize-retransmits
 ../../guestbin/ping-once.sh --up -I 192.1.3.33 192.1.2.23
