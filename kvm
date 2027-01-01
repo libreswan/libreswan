@@ -450,6 +450,7 @@ while test $# -gt 0 ; do
 		echo "unrecognized command: $1" 1>&2
 	    else
 		echo "not a directory: $1" 1>&2
+		exit 1
 	    fi
 	    ;;
     esac
