@@ -711,6 +711,10 @@ kvmplutotest	ikev2-x509-ecdsa-08-legacy-sha2_512			good
 kvmplutotest	ikev2-x509-eddsa-01-preloaded-cert	skip
 kvmplutotest	ikev2-x509-eddsa-02-sendcerts		skip
 
+kvmplutotest	ikev2-x509-mldsa-44-01			skip
+kvmplutotest	ikev2-x509-mldsa-65-01			skip
+kvmplutotest	ikev2-x509-mldsa-87-01			skip
+
 # Opportunstic Encryption using AUTH NULL
 kvmplutotest	newoe-01-whack				good
 kvmplutotest	newoe-02-whack-wrong-mode-initiator	good
@@ -1543,6 +1547,7 @@ kvmplutotest	whack-oppo-01-opporeqid			good
 kvmplutotest	whack-hostkey-01-ckaid-rsa		good
 kvmplutotest	whack-hostkey-01-ckaid-ecdsa		good
 kvmplutotest	whack-hostkey-01-ckaid-eddsa		good	github/2474
+kvmplutotest	whack-hostkey-01-ckaid-mldsa		skip
 
 kvmplutotest	whack-hostkey-02-ckaid-fips		good
 kvmplutotest	whack-hostkey-03-ckaid-nsspw		good

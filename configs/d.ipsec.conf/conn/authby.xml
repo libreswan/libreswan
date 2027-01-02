@@ -22,8 +22,8 @@
 	</term>
 	<listitem>
 	  <para>
-	    Allow authentication using an ECDSA, EdDSA, or RSA digital
-	    signature.  The exact choice is determined at run time
+	    Allow authentication using an ECDSA, EdDSA, ML-DSA, or RSA
+	    digital signature.  The exact choice is determined at run time
 	    based on the connections private key and supported
 	    algorithms.
 	  </para>
@@ -59,6 +59,29 @@
 	    Allow authentication using an EdDSA digital signature
 	    (based on curve 25519).
 	  </para>
+	</listitem>
+      </varlistentry>
+
+      <varlistentry>
+	<term>
+	  &mldsa;
+	</term>
+	<listitem>
+	  <para>
+	    Allow authentication using an ML-DSA (FIPS 204) digital
+	    signature; requires a certificate (&leftcert;).
+	  </para>
+	  <para>
+	    The parameter set can be narrowed further by specifying
+	    &mldsa-44;, &mldsa-65;, or &mldsa-87;.
+	  </para>
+	  <caution>
+	    <para>
+	      Experimental; requires building with
+	      <option>USE_MLDSA=true</option> and NSS with ML-DSA
+	      support.
+	    </para>
+	  </caution>
 	</listitem>
       </varlistentry>
 

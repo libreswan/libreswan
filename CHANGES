@@ -20,6 +20,7 @@ v5.5 (unreleased)
   - fix INTERNAL_IP6_DNS attribute to be 16, not 17 bytes [Wavie Hu, Paul, #3134]
   - limit memory allocated to fragments [miuAvlad, Andrew, #3079]
   - log improvements [Atharva Jain, #3039]
+  - experimental ML-DSA authentication, authby=mldsa (USE_MLDSA=true) [Sahana Prasad]
 * Building:
   - fix USE_IKEv1=false [Paul, Andrew, Tuomo]
   - fix Arch Linux + GCC 16.2.1 20260810 warnings [Nekomario, #3169]
